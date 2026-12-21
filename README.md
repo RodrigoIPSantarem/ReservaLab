@@ -1,1 +1,645 @@
 # ReservaLab
+ 
+Sistema de reservas de salas e equipamentos da escola, com aprovação de pedidos, grelha de ocupação em tempo real (WebSockets) e notificação de sistemas externos (webhooks).
+ 
+Projeto Aplicado de LEI022 — Laboratório de Desenvolvimento de Software · Licenciatura em Engenharia Informática · Escola Superior de Gestão e Tecnologia de Santarém · 2026/27
+ 
+> **Estado:** em desenvolvimento · **Entrega:** 30 de dezembro de 2026
+>
+> As secções abaixo descrevem a solução planeada e são revistas à medida que cada parte fica implementada. As marcadas com **A completar** são preenchidas até à entrega. A organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
+ 
+## Membros do grupo
+ 
+| Nome | Número | Áreas principais |
+| --- | --- | --- |
+| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, cliente de linha de comandos |
+| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN, WebSockets, webhooks, AsyncAPI |
+ 
+O enunciado prevê grupos de 3 estudantes; a realização por 2 foi autorizada pelo docente Filipe Madeira por email, a 21 de dezembro de 2026.
+ 
+## Índice
+ 
+1. [Problema, utilizadores e funcionalidades](#problema-utilizadores-e-funcionalidades)
+2. [Regras de negócio](#regras-de-negócio)
+3. [Arquitetura e tecnologias](#arquitetura-e-tecnologias)
+4. [Instalação, configuração e execução](#instalação-configuração-e-execução)
+5. [Credenciais de demonstração](#credenciais-de-demonstração)
+6. [Modelo de dados](#modelo-de-dados-prisma)
+7. [API REST](#api-rest-endpoints-e-erros)
+8. [WebSockets e webhooks](#websockets-e-webhooks-técnicas-alternativas)
+9. [Programa cliente independente](#programa-cliente-independente)
+10. [Autenticação, autorização e segurança](#autenticação-autorização-e-segurança)
+11. [Interface](#interface-páginas-componentes-e-aspeto-gráfico)
+12. [Testes](#testes)
+13. [Estrutura do repositório](#estrutura-do-repositório)
+14. [Limitações conhecidas](#limitações-conhecidas)
+15. [Distribuição do trabalho](#distribuição-do-trabalho)
+16. [Declaração de utilização de ferramentas de IA](#declaração-de-utilização-de-ferramentas-de-ia)
+ 
+## Problema, utilizadores e funcionalidades
+ 
+**Problema:** hoje, reservar uma sala de estudo, um laboratório fora de horas ou um equipamento (portátil, kit Arduino, câmara, projetor) faz-se por email ou papel. Há reservas em duplicado, ninguém sabe o que está livre e o técnico perde tempo a confirmar pedidos. O ReservaLab centraliza o catálogo, mostra a disponibilidade em tempo real, impede conflitos de horário e organiza a aprovação.
+ 
+### Tipos de utilizador
+ 
+| Papel | Quem é | O que pode fazer |
+| --- | --- | --- |
+| Visitante (sem sessão) | Qualquer pessoa | Ver catálogo de recursos e a grelha de ocupação (sem nomes de quem reservou); registar-se |
+| ESTUDANTE | Aluno registado | Criar reservas (ficam PENDENTE nos recursos que exigem aprovação), ver e cancelar as suas |
+| DOCENTE | Professor | Criar reservas aprovadas automaticamente, limites maiores, ver e cancelar as suas |
+| ADMIN | Técnico dos serviços | Gerir recursos, aprovar/rejeitar pedidos, ver todas as reservas, mudar papéis de utilizadores, gerir webhooks |
+ 
+O papel DOCENTE só é atribuído por um ADMIN; o registo público cria sempre ESTUDANTE.
+ 
+### Funcionalidades principais (demonstráveis de ponta a ponta)
+ 
+1. Registo, login e logout.
+2. Catálogo de recursos com pesquisa e filtro por tipo (SALA, EQUIPAMENTO), com paginação.
+3. Grelha semanal de disponibilidade de um recurso, atualizada ao vivo.
+4. Criar reserva a partir da grelha, com validação no formulário e no servidor.
+5. “As minhas reservas” com estado e opção de cancelar.
+6. Painel do técnico: pedidos pendentes, aprovar ou rejeitar com motivo.
+7. Gestão de recursos pelo técnico (criar, editar, desativar).
+8. Notificação imediata ao estudante quando o pedido é aprovado ou rejeitado.
+9. Subscrição de webhooks por sistemas externos.
+10. Cliente de linha de comandos independente que consulta e reserva.
+ 
+Fora do âmbito: reservas recorrentes, envio real de email, pagamentos.
+ 
+## Regras de negócio
+ 
+Todas as regras são verificadas no backend (camada de serviço), nunca só no frontend. Cada regra tem um código de erro próprio.
+ 
+Uma reserva só ocupa o recurso quando está PENDENTE ou APROVADA.
+ 
+```mermaid
+stateDiagram-v2
+    [*] --> PENDENTE: estudante + recurso com aprovação
+    [*] --> APROVADA: outros casos
+    PENDENTE --> APROVADA: admin aprova
+    PENDENTE --> REJEITADA: admin rejeita
+    PENDENTE --> CANCELADA: dono cancela
+    APROVADA --> CANCELADA: dono ou admin
+    REJEITADA --> [*]
+    CANCELADA --> [*]
+```
+ 
+REJEITADA e CANCELADA são estados finais. Nenhuma reserva é apagada: muda de estado, o que mantém o histórico.
+ 
+| Código | Regra | Erro devolvido |
+| --- | --- | --- |
+| R1 | Intervalo válido: fim depois do início; duração entre 30 min e 4 h; blocos de 30 min; início no futuro e até 30 dias de antecedência; dentro do horário 08:00–23:00 | 400 VALIDACAO |
+| R2 | Sem sobreposição: não pode existir outra reserva PENDENTE ou APROVADA do mesmo recurso com `novo.inicio < existente.fim` e `novo.fim > existente.inicio`. Verificado dentro de uma transação | 409 CONFLITO\_HORARIO |
+| R3 | Estudante: no máximo 2 reservas ativas (PENDENTE ou APROVADA) no futuro. Docente: 10 | 422 LIMITE\_RESERVAS |
+| R4 | Número de pessoas não pode exceder a capacidade da sala | 422 CAPACIDADE\_EXCEDIDA |
+| R5 | Recurso desativado não aceita novas reservas | 422 RECURSO\_INATIVO |
+| R6 | Estado inicial: estudante num recurso com `requerAprovacao` fica PENDENTE; nos restantes casos fica APROVADA | — |
+| R7 | Cancelar: só o dono e só até 1 h antes do início; o ADMIN pode sempre. Só PENDENTE ou APROVADA podem ser canceladas | 403 / 422 PRAZO\_CANCELAMENTO |
+| R8 | Aprovar/rejeitar: só ADMIN e só reservas PENDENTE; ao aprovar volta a verificar R2; rejeitar exige motivo (5 a 300 caracteres) | 403 / 409 / 422 |
+| R9 | Recurso com reservas futuras ativas não pode ser apagado, só desativado | 409 RECURSO\_COM\_RESERVAS |
+| R10 | Na grelha pública só se mostra ocupado/livre; nome de quem reservou só para o dono e o ADMIN | (filtro de DTO) |
+| R11 | Ver o detalhe de uma reserva alheia devolve 404 (não 403), para não revelar que existe | 404 NAO\_ENCONTRADO |
+ 
+## Arquitetura e tecnologias
+ 
+A solução tem quatro processos independentes: frontend React, API Node/Express (REST + WebSockets no mesmo servidor), PostgreSQL e o cliente de linha de comandos. O frontend e o cliente só falam com a API; nenhum toca na base de dados.
+ 
+Browser e cliente só chegam aos dados através da API.
+ 
+```mermaid
+flowchart TB
+    B["Browser<br/>React + Vite · porta 5173"]
+    C["Cliente reservalab<br/>linha de comandos (Node.js)"]
+    X["Sistemas externos<br/>recetor de webhooks · porta 4000"]
+    subgraph API["API Express · porta 3000"]
+        R["Rotas REST /api/v1<br/>auth, papel, Zod, limites"]
+        W["Servidor WebSocket /ws<br/>salas por recurso"]
+        S["Serviços<br/>regras R1 a R11, transações"]
+        E["Eventos internos<br/>emitidos após o commit"]
+        H["Envio de webhooks<br/>HMAC · 3 tentativas"]
+    end
+    D[("PostgreSQL 16<br/>Docker · porta 5432")]
+    B -->|REST| R
+    C -->|REST| R
+    B <-->|WebSocket| W
+    C <-->|WebSocket| W
+    R --> S
+    S --> E
+    E --> W
+    E --> H
+    H -->|POST assinado| X
+    S -->|Prisma ORM| D
+```
+ 
+Os serviços são o único sítio com regras de negócio; WebSockets e webhooks limitam-se a reagir aos eventos que eles emitem.
+ 
+### Camadas do backend
+ 
+Cada pedido passa sempre pelas mesmas camadas:
+ 
+1. **Rota** (`rotas/`): define método e caminho, aplica os middlewares e chama o serviço. Não tem regras de negócio.
+2. **Middlewares** (`middlewares/`): rate limiting, autenticação, verificação de papel, validação do corpo e dos parâmetros.
+3. **Serviço** (`servicos/`): aplica as regras R1 a R11, abre transações e fala com o Prisma. É a única camada que conhece o modelo de dados.
+4. **Prisma + PostgreSQL**: persistência.
+5. **Eventos** (`eventos/`): depois de uma alteração confirmada, o serviço emite um evento interno (por exemplo `reserva.aprovada`). O módulo de WebSockets e o módulo de webhooks escutam esses eventos. Assim o serviço de reservas não sabe que existem WebSockets nem webhooks, e cada técnica pode ser testada isoladamente.
+6. **Tratamento de erros** (`middlewares/erros`): um único sítio converte erros em respostas JSON com o formato comum, sem stack trace.
+ 
+É uma estrutura simples (rotas + serviços), sem controladores nem repositórios extra, para que o código se mantenha fácil de seguir.
+ 
+### Tecnologias
+ 
+| Componente | Tecnologia | Porquê |
+| --- | --- | --- |
+| Runtime | Node.js 24 LTS | Versão fixada em `.nvmrc` e em `engines` do `package.json` |
+| API | Express 5 | Trata erros de funções `async` sem código extra |
+| ORM e base de dados | Prisma + PostgreSQL 16 (em Docker Compose) | Migrações versionadas no Git; a base de dados arranca com um só comando |
+| Validação | Zod | O mesmo esquema valida e documenta os campos; erros com o caminho do campo |
+| Autenticação | JWT (`jsonwebtoken`) + `bcrypt` | Serve igual para o frontend e para o cliente de linha de comandos |
+| Proteções HTTP | `helmet`, `express-rate-limit`, `cors` | Medidas da aula de segurança aplicacional |
+| WebSockets | biblioteca `ws` | Protocolo WebSocket puro; o cliente de linha de comandos usa a mesma biblioteca |
+| Webhooks | `fetch` nativo + `node:crypto` (HMAC-SHA256) | Sem dependências extra |
+| Documentação da API | OpenAPI 3.0 (`docs/openapi.yaml`) + `swagger-ui-express` em `/api/docs`; AsyncAPI para eventos | Matéria das aulas 3 e 5 |
+| Frontend | React + Vite + React Router; CSS com variáveis (sem framework de UI) | Componentes e estilos próprios, sem dependências de UI |
+| Testes | `node:test` + `supertest`; coleção Postman | Executor de testes nativo do Node.js |
+| Qualidade | ESLint + Prettier, configuração partilhada | Código com o mesmo aspeto, independentemente de quem o escreveu |
+ 
+> **A completar:** versões exatas de cada dependência (Node.js, Express, Prisma, PostgreSQL, React, Vite, `ws`, Zod), tiradas dos `package-lock.json`.
+ 
+### Portas e endereços (desenvolvimento)
+ 
+| Componente | Endereço |
+| --- | --- |
+| API REST | `http://localhost:3000/api/v1` |
+| WebSockets | `ws://localhost:3000/ws` |
+| Swagger UI | `http://localhost:3000/api/docs` |
+| Frontend | `http://localhost:5173` |
+| PostgreSQL | `localhost:5432` (base `reservalab`; testes em `reservalab_teste`) |
+| Recetor de webhooks de demonstração | `http://localhost:4000/webhook` |
+ 
+Para a demonstração na rede local, a API escuta em `0.0.0.0` e o endereço é configurável por variável de ambiente.
+ 
+## Instalação, configuração e execução
+ 
+### Pré-requisitos
+ 
+- Node.js 24 LTS
+- Docker Desktop (em Windows, com WSL 2)
+- Git
+ 
+### Passos
+ 
+> **A completar:** confirmar cada comando quando os scripts existirem.
+ 
+1. Clonar o repositório e entrar na pasta.
+2. Copiar `.env.example` para `.env` (na raiz, em `backend/`, `frontend/` e `cliente/`, conforme aplicável) e preencher os valores. Nenhum ficheiro `.env` é versionado.
+3. Arrancar o PostgreSQL: `docker compose up -d`.
+4. Backend: em `backend/`, `npm install`, `npx prisma migrate deploy`, `npm run seed`, `npm run dev`. A API fica em `http://localhost:3000/api/v1` e o Swagger UI em `http://localhost:3000/api/docs`.
+5. Frontend: em `frontend/`, `npm install`, `npm run dev`. A interface fica em `http://localhost:5173`.
+6. Recetor de webhooks de demonstração: em `ferramentas/recetor-webhook/`, `npm install`, `npm start`.
+7. Cliente de linha de comandos: ver `cliente/README.md`.
+ 
+Só o PostgreSQL corre em Docker; a API, o frontend, o recetor e o cliente correm com Node.js. Para aceder a partir de outro computador da rede local, a API escuta em `0.0.0.0` e os endereços configuram-se nas variáveis de ambiente.
+ 
+## Credenciais de demonstração
+ 
+> **A completar:** contas criadas pelo seed (fictícias, só para demonstração).
+ 
+| Papel | Email | Palavra-passe |
+| --- | --- | --- |
+| ADMIN | (a preencher) | (a preencher) |
+| DOCENTE | (a preencher) | (a preencher) |
+| ESTUDANTE | (a preencher) | (a preencher) |
+ 
+## Modelo de dados (Prisma)
+ 
+Cinco entidades: três centrais (Utilizador, Recurso, Reserva) e duas de apoio (subscrições e entregas de webhooks). O esquema está em `backend/prisma/schema.prisma` e as migrações em `backend/prisma/migrations/`.
+ 
+### Entidades e atributos
+ 
+**Utilizador**
+ 
+| Atributo | Tipo | Restrições e notas |
+| --- | --- | --- |
+| id | inteiro | Chave primária, autoincremento |
+| nome | texto | Obrigatório, 2 a 80 caracteres |
+| email | texto | Único; guardado sempre em minúsculas |
+| passwordHash | texto | bcrypt (custo 12); nunca sai da camada de serviço |
+| papel | enum Papel (ESTUDANTE, DOCENTE, ADMIN) | Valor por omissão ESTUDANTE; nunca vem do corpo do pedido de registo |
+| ativo | booleano | Por omissão verdadeiro; utilizador inativo não faz login |
+| criadoEm | data/hora | Preenchido pela base de dados |
+ 
+**Recurso**
+ 
+| Atributo | Tipo | Restrições e notas |
+| --- | --- | --- |
+| id | inteiro | Chave primária |
+| nome | texto | Único, 3 a 100 caracteres (ex.: “Sala 2.14”, “Portátil 07”) |
+| tipo | enum TipoRecurso (SALA, EQUIPAMENTO) | Obrigatório |
+| descricao | texto | Opcional, até 500 caracteres |
+| localizacao | texto | Opcional (ex.: “Edifício B, piso 2”) |
+| capacidade | inteiro | Obrigatório para SALA (1 a 200); vazio para EQUIPAMENTO (regra validada no serviço) |
+| requerAprovacao | booleano | Por omissão falso |
+| ativo | booleano | Por omissão verdadeiro (R5, R9) |
+| criadoEm, atualizadoEm | data/hora | Automáticos |
+ 
+**Reserva**
+ 
+| Atributo | Tipo | Restrições e notas |
+| --- | --- | --- |
+| id | inteiro | Chave primária |
+| recursoId | inteiro | Chave estrangeira para Recurso |
+| utilizadorId | inteiro | Chave estrangeira para Utilizador (o dono) |
+| inicio, fim | data/hora | Guardadas em UTC; R1 |
+| numPessoas | inteiro | Só para SALA; 1 até à capacidade (R4) |
+| finalidade | texto | Obrigatório, 3 a 200 caracteres (ex.: “Estudo de grupo para AMI”) |
+| estado | enum EstadoReserva (PENDENTE, APROVADA, REJEITADA, CANCELADA) | R6 |
+| motivoRejeicao | texto | Só quando REJEITADA (R8) |
+| decididoPorId | inteiro | Chave estrangeira opcional para Utilizador (o ADMIN que aprovou ou rejeitou) |
+| decididoEm, canceladoEm, criadoEm | data/hora | Histórico |
+ 
+Índice em (recursoId, inicio, fim) para a verificação de sobreposição e para a grelha ficarem rápidas.
+ 
+**WebhookSubscricao**
+ 
+| Atributo | Tipo | Restrições e notas |
+| --- | --- | --- |
+| id | inteiro | Chave primária |
+| url | texto | http ou https; anfitrião tem de estar na lista permitida (proteção SSRF) |
+| eventos | lista de texto | Subconjunto dos eventos da secção de webhooks |
+| segredo | texto | Gerado pelo servidor; mostrado uma única vez, na criação |
+| ativo | booleano | |
+| criadoPorId | inteiro | Chave estrangeira para Utilizador (ADMIN) |
+ 
+**WebhookEntrega** (registo de cada tentativa de envio): id, subscricaoId, evento, payload (JSON), codigoHttp, tentativa, sucesso, erro, criadoEm. Serve para depurar e para confirmar as tentativas repetidas.
+ 
+### Relações
+ 
+- Utilizador 1 — N Reserva (dono).
+- Recurso 1 — N Reserva.
+- Utilizador 1 — N Reserva (decididoPor; segunda relação com nome próprio no Prisma).
+- Utilizador 1 — N WebhookSubscricao; WebhookSubscricao 1 — N WebhookEntrega.
+ 
+Apagar um Recurso ou Utilizador com reservas é impedido (`onDelete: Restrict`); por isso existem os campos `ativo`.
+ 
+### Sobreposição e concorrência (R2)
+ 
+Dois pedidos ao mesmo tempo para o mesmo horário poderiam passar ambos a verificação “não há conflito”. Por isso a verificação e a inserção correm dentro de uma transação Prisma com isolamento `Serializable`; se a base de dados abortar uma das transações, a API responde 409. Há um teste que dispara dois pedidos em simultâneo.
+ 
+### Preparação e dados iniciais
+ 
+- `docker compose up -d` arranca o PostgreSQL.
+- `npx prisma migrate deploy` cria as tabelas.
+- `npm run seed` carrega: 1 ADMIN, 2 DOCENTE, 3 ESTUDANTE, 8 recursos (5 salas, 3 equipamentos, 2 deles com `requerAprovacao`) e cerca de 15 reservas em todos os estados, com datas relativas a “hoje” para a grelha nunca aparecer vazia.
+- As credenciais de demonstração estão na secção [Credenciais de demonstração](#credenciais-de-demonstração).
+ 
+## API REST: endpoints e erros
+ 
+Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do projeto: o frontend e o cliente de linha de comandos usam exatamente os mesmos endpoints, descritos em `docs/openapi.yaml` e consultáveis no Swagger UI em `http://localhost:3000/api/docs`.
+ 
+**Autenticação:** `POST /auth/login` devolve um token JWT, válido 30 minutos, que se envia em todos os pedidos protegidos no cabeçalho `Authorization: Bearer <token>`. As operações marcadas como Público não precisam de token.
+ 
+### Endpoints
+ 
+| Método | Caminho | Acesso | O que faz |
+| --- | --- | --- | --- |
+| POST | /auth/registo | Público | Cria conta ESTUDANTE |
+| POST | /auth/login | Público | Devolve o token JWT e os dados públicos do utilizador |
+| GET | /auth/eu | Autenticado | Dados do utilizador da sessão |
+| GET | /recursos | Público | Lista com `?tipo=`, `?pesquisa=`, `?pagina=`, `?limite=` (máx. 50) |
+| GET | /recursos/:id | Público | Detalhe de um recurso |
+| GET | /recursos/:id/ocupacao | Público | Intervalos ocupados entre `?de=` e `?ate=` (máx. 14 dias), sem nomes (R10) |
+| POST | /recursos | ADMIN | Cria recurso |
+| PATCH | /recursos/:id | ADMIN | Edita, ativa ou desativa |
+| DELETE | /recursos/:id | ADMIN | Apaga, só sem reservas futuras ativas (R9) |
+| GET | /reservas | Autenticado | As minhas; o ADMIN vê todas, com filtros `?estado=` e `?recursoId=` |
+| GET | /reservas/:id | Dono ou ADMIN | Detalhe; reserva alheia dá 404 (R11) |
+| POST | /reservas | ESTUDANTE, DOCENTE | Cria reserva (R1 a R6) |
+| POST | /reservas/:id/cancelar | Dono ou ADMIN | Cancela (R7) |
+| POST | /reservas/:id/aprovar | ADMIN | Aprova (R8) |
+| POST | /reservas/:id/rejeitar | ADMIN | Rejeita com `motivo` (R8) |
+| GET | /utilizadores | ADMIN | Lista utilizadores (paginada) |
+| PATCH | /utilizadores/:id/papel | ADMIN | Muda o papel; um ADMIN não pode tirar o papel a si próprio |
+| GET, POST | /webhooks | ADMIN | Lista e cria subscrições |
+| DELETE | /webhooks/:id | ADMIN | Remove subscrição |
+| POST | /webhooks/:id/teste | ADMIN | Envia um evento `ping` de teste |
+| GET | /webhooks/:id/entregas | ADMIN | Últimas 50 tentativas de entrega |
+| GET | /saude | Público | Estado da API e da ligação à base de dados |
+ 
+**Porque são as transições ações (`POST /reservas/:id/aprovar`) e não `PATCH` com `{ "estado": "APROVADA" }`?** Porque assim o cliente nunca escolhe o estado: cada ação tem as suas regras e permissões, e é impossível um estudante enviar `estado: APROVADA`. Protege contra *mass assignment* (ver `docs/DECISOES.md`).
+ 
+### Formato das respostas
+ 
+- Sucesso com um objeto: o próprio objeto (DTO), por exemplo uma reserva com `recurso: { id, nome }` incluído.
+- Listas: `{ "dados": [...], "pagina": 1, "limite": 20, "total": 57 }`.
+- Erro, sempre igual: `{ "erro": { "codigo": "CONFLITO_HORARIO", "mensagem": "Já existe uma reserva neste horário.", "detalhes": [ ... ] } }`. O campo `detalhes` só aparece em erros de validação (campo e motivo).
+- Datas em ISO 8601 com fuso (`2027-01-15T14:00:00Z`); o frontend converte para a hora de Lisboa.
+- Os DTOs são criados por funções de mapeamento (`paraReservaPublica`, `paraUtilizadorPublico`). Nunca se devolve o objeto do Prisma diretamente, para não vazar `passwordHash` ou o segredo dos webhooks.
+ 
+### Códigos HTTP
+ 
+| Código | Quando |
+| --- | --- |
+| 200 / 201 / 204 | Sucesso / criado / sem conteúdo |
+| 400 VALIDACAO | Corpo ou parâmetros inválidos (formato, obrigatoriedade, limites) |
+| 401 NAO\_AUTENTICADO | Sem token, token inválido ou expirado, login falhado |
+| 403 SEM\_PERMISSAO | Autenticado mas sem o papel necessário |
+| 404 NAO\_ENCONTRADO | Não existe ou não pertence ao utilizador (R11) |
+| 409 | Conflito de estado: horário ocupado, email já registado, recurso com reservas |
+| 422 | Regra de negócio violada com dados bem formados (limite, capacidade, prazo) |
+| 429 DEMASIADOS\_PEDIDOS | Rate limiting |
+| 500 ERRO\_INTERNO | Erro inesperado; mensagem genérica, detalhe só no log do servidor |
+ 
+## WebSockets e webhooks (técnicas alternativas)
+ 
+O enunciado pede REST mais uma técnica alternativa (WebSockets) e uma alternativa assíncrona (webhooks), ambas com justificação funcional. As duas nascem dos mesmos eventos internos emitidos pelo serviço de reservas, depois de a transação ser confirmada.
+ 
+| Técnica | Problema que resolve | Quem usa |
+| --- | --- | --- |
+| REST | Operações pedido-resposta: consultar, criar, cancelar, aprovar | Frontend, cliente de linha de comandos, terceiros |
+| WebSockets | Quem está a ver a grelha de uma sala tem de ver a ocupação mudar no momento, sem recarregar; o estudante tem de saber logo que o pedido foi aprovado ou rejeitado | Frontend (grelha e notificações), cliente de linha de comandos (comando `ouvir`) |
+| Webhooks | Sistemas externos (calendário da escola, bot do Discord do curso) querem ser avisados quando algo muda, sem fazerem polling à API | Sistemas externos; na demonstração, o recetor de webhooks |
+ 
+### WebSockets
+ 
+Endereço: `ws://localhost:3000/ws` (o mesmo servidor HTTP do Express). Todas as mensagens são JSON com um campo `tipo`.
+ 
+| Sentido | Tipo | Conteúdo | Notas |
+| --- | --- | --- | --- |
+| Cliente para servidor | `autenticar` | `{ token }` | Opcional. O token vai na primeira mensagem e não no URL, porque os URLs ficam nos logs |
+| Cliente para servidor | `subscrever` | `{ recursoId }` | Entra na “sala” desse recurso; máximo de 10 subscrições por ligação |
+| Cliente para servidor | `anular_subscricao` | `{ recursoId }` | Sai da sala |
+| Servidor para cliente | `ocupacao.atualizada` | `{ recursoId, inicio, fim, ocupado }` | Para todos os subscritores do recurso; sem nomes (R10) |
+| Servidor para cliente | `reserva.decidida` | `{ reservaId, estado, motivoRejeicao? }` | Só para o dono, e só se a ligação estiver autenticada |
+| Servidor para cliente | `erro` | `{ codigo, mensagem }` | Mensagem inválida, recurso inexistente, token inválido |
+ 
+Regras de implementação:
+ 
+- Validar cada mensagem recebida (JSON válido, `tipo` conhecido, tamanho máximo de 1 kB); mensagens inválidas recebem `erro` e não derrubam o servidor.
+- Ping/pong a cada 30 s para fechar ligações mortas.
+- No frontend, se a ligação cair, voltar a ligar com espera crescente (1 s, 2 s, 4 s, até 30 s) e voltar a pedir a ocupação por REST, porque podem ter-se perdido eventos.
+- O WebSocket só notifica; as alterações fazem-se sempre por REST. Assim todas as regras e permissões ficam num único sítio.
+ 
+### Webhooks
+ 
+Eventos disponíveis: `reserva.criada`, `reserva.aprovada`, `reserva.rejeitada`, `reserva.cancelada`, `recurso.desativado` e `ping` (teste).
+ 
+Cada entrega é um `POST` JSON para o URL subscrito, com:
+ 
+- Corpo: `{ "id": "<id da entrega>", "evento": "reserva.aprovada", "ocorridoEm": "...", "dados": { ... } }`, sem dados pessoais além do id do utilizador.
+- Cabeçalho `X-ReservaLab-Evento` com o nome do evento.
+- Cabeçalho `X-ReservaLab-Assinatura` com o HMAC-SHA256 do corpo, calculado com o segredo da subscrição. O recetor recalcula e compara: prova que o pedido veio do ReservaLab e não foi alterado.
+- Cabeçalho `X-ReservaLab-Entrega` com o id da entrega, para o recetor ignorar repetições (idempotência).
+ 
+Regras de entrega:
+ 
+- Assíncrona: a resposta ao utilizador não espera pelo envio do webhook.
+- Limite de 5 s por tentativa; até 3 tentativas com espera de 1 s, 5 s e 25 s; cada tentativa fica registada em WebhookEntrega.
+- Proteção SSRF: só são aceites URLs cujo anfitrião esteja na variável `WEBHOOK_ANFITRIOES_PERMITIDOS` (na demonstração, `localhost`).
+- Limitação conhecida: as tentativas pendentes ficam em memória e perdem-se se a API reiniciar. Uma fila persistente fica fora do âmbito.
+ 
+Para a demonstração há um pequeno **recetor de webhooks** (`ferramentas/recetor-webhook`) que escuta na porta 4000, verifica a assinatura e escreve no terminal os eventos recebidos. Para testar as tentativas repetidas, aceita uma opção que o faz responder 500 às primeiras N entregas.
+ 
+### Documentação dos eventos
+ 
+Os canais WebSocket e os eventos de webhook ficam descritos em `docs/asyncapi.yaml` (matéria da aula 5): nome de cada mensagem, sentido, formato do conteúdo e exemplos.
+ 
+## Programa cliente independente
+ 
+O cliente é uma ferramenta de linha de comandos em Node.js, `reservalab`, na pasta `cliente/`, com o seu próprio `package.json` e o seu próprio README. Não importa nada do frontend nem do backend: só conhece a documentação da API (REST e WebSockets). As instruções próprias estão em `cliente/README.md`.
+ 
+### Comandos
+ 
+| Comando | Tipo | Exemplo |
+| --- | --- | --- |
+| `login` | Autenticação | `reservalab login --email ana@exemplo.pt` (palavra-passe pedida sem eco no terminal) |
+| `sair` | Autenticação | Apaga o token guardado |
+| `recursos` | Consulta | `reservalab recursos --tipo SALA --pesquisa 2.1` |
+| `disponibilidade` | Consulta | `reservalab disponibilidade 3 --dia 2027-01-15` (blocos livres desse dia) |
+| `reservar` | Alteração | `reservalab reservar 3 --inicio 2027-01-15T14:00 --fim 2027-01-15T16:00 --pessoas 4 --finalidade "Estudo AMI"` |
+| `minhas` | Consulta | Lista as minhas reservas |
+| `cancelar` | Alteração | `reservalab cancelar 12` |
+| `pendentes`, `aprovar`, `rejeitar` | Alteração (ADMIN) | `reservalab rejeitar 12 --motivo "Sala em manutenção"` |
+| `ouvir` | WebSockets | `reservalab ouvir 3` mostra ao vivo as alterações da grelha do recurso 3 e as decisões sobre as minhas reservas |
+ 
+Cumpre os mínimos do enunciado: consultas (`recursos`, `disponibilidade`), alterações (`reservar`, `cancelar`), respeito pelas permissões (um estudante a correr `aprovar` recebe a mensagem de 403) e uma técnica alternativa (`ouvir`, por WebSockets).
+ 
+### Decisões
+ 
+- Argumentos lidos com `parseArgs` de `node:util` e pedidos com `fetch` nativo: quase sem dependências, tudo fácil de explicar. O WebSocket usa a biblioteca `ws`.
+- Configuração por variáveis `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`, com valores por omissão para `localhost`, para correr noutro computador da rede local.
+- O token fica num ficheiro na pasta pessoal do utilizador, com permissões só para o dono, e nunca é escrito no terminal.
+- Saída em tabela legível; opção `--json` para quem quiser usar o resultado noutro programa.
+ 
+### Tratamento de erros
+ 
+| Situação | Mensagem ao utilizador | Código de saída |
+| --- | --- | --- |
+| API desligada (ligação recusada ou sem resposta em 5 s) | “Não foi possível contactar a API em http://... Confirme que está a correr.” | 2 |
+| 401 | “Sessão inexistente ou expirada. Execute: reservalab login” | 3 |
+| 403 | “Não tem permissão para esta operação.” | 3 |
+| 400, 409, 422 | A `mensagem` devolvida pela API e os `detalhes` por campo | 1 |
+| Argumentos em falta ou inválidos | Ajuda do comando | 64 |
+| WebSocket cai no `ouvir` | “Ligação perdida, a tentar de novo...” e nova ligação | — |
+ 
+## Autenticação, autorização e segurança
+ 
+A autenticação é feita com JWT no cabeçalho `Authorization: Bearer <token>`, igual para o frontend e para o cliente de linha de comandos. A autorização é decidida sempre no backend, com o papel lido da base de dados.
+ 
+### Autenticação
+ 
+- **Registo:** valida nome, email e palavra-passe (mínimo 10 caracteres, como na aula); normaliza o email para minúsculas; o papel é sempre ESTUDANTE, mesmo que o corpo traga `papel`.
+- **Login:** a mesma mensagem e o mesmo tempo de resposta para “email inexistente” e “palavra-passe errada” (compara-se com um hash fictício quando o email não existe), para não revelar que contas existem. Máximo de 5 tentativas por minuto por IP e email; as falhas ficam no log do servidor, sem a palavra-passe.
+- **Token:** JWT assinado com HS256, segredo na variável `JWT_SEGREDO` (mínimo 32 caracteres), validade de 30 minutos, conteúdo mínimo (`sub` = id do utilizador). Depois de expirar, volta-se a fazer login (refresh tokens ficam como limitação declarada).
+- **No frontend:** o token fica em `sessionStorage` (desaparece ao fechar o separador). O risco de XSS fica mitigado porque o React escapa o conteúdo e não se usa `dangerouslySetInnerHTML`. (ver `docs/DECISOES.md`).
+ 
+### Autorização
+ 
+- Middleware `exigirAutenticacao`: valida o token e **vai buscar o utilizador à base de dados** em cada pedido. Assim, se o ADMIN mudar o papel ou desativar a conta, o efeito é imediato; o papel nunca é lido do token nem do pedido.
+- Middleware `exigirPapel('ADMIN')`: RBAC por rota; cada rota privada declara explicitamente a sua política (“cobertura total”, como na aula).
+- **Propriedade dos dados:** as consultas de reservas filtram por `utilizadorId` no serviço (`where: { id, utilizadorId }`), o que impede IDOR; reserva alheia dá 404 (R11).
+- Os identificadores do utilizador vêm sempre de `req.utilizador`, nunca do corpo ou da query string.
+ 
+### Medidas de segurança (modelo STRIDE da aula)
+ 
+| Ameaça | Exemplo no ReservaLab | Controlo implementado |
+| --- | --- | --- |
+| Spoofing | Usar o token de outra pessoa | Tokens curtos (30 min), segredo forte, utilizador inativo bloqueado |
+| Tampering | Mudar o papel dentro do JWT ou o estado de uma reserva | Assinatura verificada; papel lido da base de dados; transições só por ações; listas fechadas de campos aceites (Zod em modo estrito) |
+| Repudiation | “Eu não cancelei essa reserva” | Log do servidor com quem, o quê e quando; datas e autor da decisão guardados na reserva |
+| Information disclosure | Ver reservas alheias; `passwordHash` na resposta | Filtro por dono, 404 para alheios, DTOs, grelha pública sem nomes, segredo do webhook mostrado só uma vez |
+| Denial of service | Milhares de logins por segundo; corpos enormes | `express-rate-limit` (global: 100 pedidos/min; login: 5/min), `express.json({ limit: '10kb' })`, paginação com máximo, limite de mensagens WebSocket |
+| Elevation of privilege | ESTUDANTE chama rotas de ADMIN | `exigirPapel` em todas as rotas de gestão, testado |
+ 
+Outras medidas:
+ 
+- `helmet` para cabeçalhos de segurança; CORS só para a origem do frontend (`CORS_ORIGEM`), sabendo que o CORS protege o browser e não a API.
+- Prisma com consultas parametrizadas; proibido usar `$queryRawUnsafe`.
+- Webhooks com assinatura HMAC e lista de anfitriões permitidos (SSRF).
+- Logs de pedidos sem o cabeçalho `Authorization`, sem corpos de login e sem segredos; erros 500 com mensagem genérica.
+- Segredos só em `.env` (no `.gitignore`); `.env.example` com nomes e valores de exemplo.
+- `npm audit` antes da entrega, com o resultado guardado nas evidências.
+ 
+### Variáveis de ambiente
+ 
+`PORTA`, `DATABASE_URL`, `DATABASE_URL_TESTE`, `JWT_SEGREDO`, `JWT_VALIDADE`, `CORS_ORIGEM`, `WEBHOOK_ANFITRIOES_PERMITIDOS`, `NIVEL_LOG`. No frontend: `VITE_API_URL` e `VITE_WS_URL`. No cliente: `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`.
+ 
+## Interface: páginas, componentes e aspeto gráfico
+ 
+A interface é uma aplicação React de página única com oito páginas e um formulário em janela modal, construída sobre um pequeno conjunto de componentes próprios. O aspeto é sóbrio e institucional, com a grelha semanal como peça central.
+ 
+### Páginas
+ 
+| Rota | Página | Quem vê | Conteúdo principal |
+| --- | --- | --- | --- |
+| `/` | Catálogo | Todos | Pesquisa, filtro por tipo, cartões de recursos, paginação |
+| `/recursos/:id` | Detalhe e grelha | Todos (reservar só com sessão) | Dados do recurso, grelha semanal ao vivo, navegação entre semanas |
+| `/recursos/:id` (modal) | Nova reserva | ESTUDANTE, DOCENTE | Formulário aberto ao clicar num bloco livre da grelha |
+| `/entrar`, `/registo` | Login e registo | Sem sessão | Formulários com validação |
+| `/as-minhas-reservas` | As minhas reservas | Autenticado | Separadores Próximas / Passadas, estado, cancelar |
+| `/admin/pedidos` | Pedidos pendentes | ADMIN | Lista de PENDENTE, aprovar, rejeitar com motivo |
+| `/admin/recursos` | Gestão de recursos | ADMIN | Tabela, criar, editar, desativar |
+| `*` | Página não encontrada | Todos | Mensagem e ligação para o catálogo |
+ 
+A gestão de webhooks e de utilizadores faz-se pela API (Swagger UI ou coleção Postman). As rotas de ADMIN ficam escondidas no menu para quem não é ADMIN, mas isso é só conveniência: a proteção real é a do backend.
+ 
+### Componentes reutilizáveis
+ 
+- **Base:** `Botao`, `CampoTexto`, `CampoSelecao`, `CampoDataHora`, `Cartao`, `EtiquetaEstado`, `Modal`, `Notificacao` (toast), `Tabela`, `Paginacao`.
+- **Estados de ecrã:** `Carregando` (esqueleto cinzento), `EstadoVazio` (mensagem e ação sugerida), `EstadoErro` (mensagem e botão “Tentar de novo”). Cada página usa os três, como o enunciado pede.
+- **Estrutura:** `Layout` (barra de topo e conteúdo), `BarraTopo` (logótipo, menu conforme o papel, utilizador, sair), `RotaProtegida` (redireciona para `/entrar` ou mostra “sem permissão”).
+- **Específicos:** `GrelhaSemanal`, `CartaoRecurso`, `FormularioReserva`, `FormularioRecurso`, `ListaReservas`.
+- **Lógica partilhada:** `servicos/api.js` (um único sítio que faz `fetch`, junta o token e converte erros), contexto `SessaoContexto` (utilizador e token), hook `useWebSocket` (liga, subscreve e volta a ligar).
+ 
+Os formulários validam no browser (obrigatoriedade, formatos, fim depois do início, número de pessoas) e mostram o erro junto do campo. Os erros devolvidos pelo servidor (`detalhes`) são mostrados nos mesmos campos, porque a validação do servidor é a que conta.
+ 
+### Aspeto gráfico
+ 
+- **Identidade:** nome ReservaLab com um logótipo simples de texto; tom profissional, próximo de um serviço da escola.
+- **Tipografia:** Inter (ou a fonte do sistema), 16 px no texto, títulos a 600 de espessura.
+- **Cores** (definidas como variáveis CSS num único ficheiro `estilos/tema.css`):
+ 
+| Variável | Cor | Utilização |
+| --- | --- | --- |
+| `--cor-primaria` | #1F5F8B (azul-petróleo) | Botões principais, ligações, bloco selecionado |
+| `--cor-fundo` | #F6F7F9 | Fundo das páginas |
+| `--cor-superficie` | #FFFFFF | Cartões, tabelas, modais |
+| `--cor-texto` | #1C2430 | Texto principal |
+| `--cor-texto-suave` | #5B6675 | Legendas e ajudas |
+| `--cor-sucesso` | #2E7D4F | APROVADA, mensagens de sucesso |
+| `--cor-aviso` | #B26A00 | PENDENTE |
+| `--cor-erro` | #B3261E | REJEITADA, erros |
+| `--cor-neutra` | #8A94A3 | CANCELADA, ocupado na grelha |
+ 
+- **Grelha semanal:** 7 colunas (dias) e linhas de 30 minutos entre as 08:00 e as 23:00. Livre a branco; ocupado a cinzento; a minha reserva aprovada a verde; a minha reserva pendente a âmbar com contorno tracejado; seleção a azul. Cada estado tem também texto ou padrão, para não depender só da cor (acessibilidade). Em ecrãs pequenos passa a mostrar um dia de cada vez.
+- **Espaçamento e forma:** múltiplos de 4 px (4, 8, 16, 24, 32); cantos arredondados de 8 px; sombras muito leves só em cartões e modais.
+- **Acessibilidade:** contraste mínimo de 4,5:1, foco visível com o teclado, `label` em todos os campos, modais que fecham com Esc.
+- **Responsivo:** pensado para portátil, a funcionar em telemóvel (menu recolhido, tabelas com deslocamento horizontal).
+ 
+## Testes
+ 
+Os testes automatizados correm com `npm test` numa base de dados de teste separada, limpa antes de cada execução.
+ 
+### Tipos de teste
+ 
+| Tipo | Ferramenta | O que cobre |
+| --- | --- | --- |
+| Integração da API | `node:test` + `supertest` | Endpoints REST, regras R1 a R11, autenticação e autorização |
+| Unitários | `node:test` | Funções puras: sobreposição de intervalos, validação de blocos de 30 min, assinatura HMAC |
+| WebSockets | `node:test` + `ws` | Um cliente subscreve um recurso, outro cria uma reserva por REST, o primeiro recebe `ocupacao.atualizada` |
+| Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500 |
+| Fluxos manuais | Coleção Postman em `postman/` | Os fluxos da demonstração |
+| Cliente independente | Script `cliente/testes/fluxo.test.js` | `login`, `recursos`, `reservar`, `minhas`, `cancelar` contra a API a correr |
+| Interface | Lista de verificação manual em `docs/testes-interface.md` | Estados de carregamento, vazio e erro; validação dos formulários; grelha ao vivo em dois browsers |
+ 
+### Evidências
+ 
+- Resultado de `npm test` guardado em `docs/evidencias/`.
+- Capturas de ecrã da grelha ao vivo (dois browsers lado a lado), do recetor de webhooks e do cliente.
+ 
+### Como correr
+ 
+> **A completar:** comandos exatos (preparar a base de teste, `npm test` no backend, teste do cliente com a API a correr, importar a coleção Postman) e resumo dos resultados.
+ 
+## Estrutura do repositório
+ 
+Todo o código entra no ramo `main` por pull request revisto pelo outro membro do grupo; a organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
+ 
+```text
+reservalab/
+  backend/
+    src/
+      app.js              configuração do Express (middlewares, rotas, erros)
+      servidor.js         arranque HTTP + WebSockets
+      config/             leitura e validação das variáveis de ambiente
+      rotas/              auth, recursos, reservas, utilizadores, webhooks
+      servicos/           regras de negócio e acesso ao Prisma
+      middlewares/        autenticação, papéis, validação, erros, rate limiting
+      validacao/          esquemas Zod
+      dto/                funções que escolhem o que sai nas respostas
+      eventos/            emissor de eventos internos
+      ws/                 servidor WebSocket e salas por recurso
+      webhooks/           envio, assinatura e novas tentativas
+      utils/              erros da aplicação, datas
+    prisma/
+      schema.prisma
+      migrations/
+      seed.js
+    testes/
+  frontend/
+    src/
+      paginas/
+      componentes/
+      contexto/
+      hooks/
+      servicos/
+      estilos/
+  cliente/                programa cliente independente (package.json e README próprios)
+  ferramentas/
+    recetor-webhook/
+  docs/
+    openapi.yaml
+    asyncapi.yaml
+    DECISOES.md
+    PLANO.md
+    IA.md
+    testes-interface.md
+    esbocos/
+    evidencias/
+  postman/
+  docker-compose.yml
+  .env.example
+  .gitignore
+  .nvmrc
+  README.md
+```
+ 
+## Limitações conhecidas
+ 
+- Sem refresh tokens: depois de 30 minutos é preciso voltar a fazer login.
+- As novas tentativas de entrega de webhooks ficam em memória e perdem-se se a API reiniciar.
+- Sem tabela de auditoria: as ações relevantes ficam apenas no log do servidor.
+- A gestão de webhooks e de utilizadores não tem páginas próprias no frontend; faz-se pela API.
+- Fora do âmbito: reservas recorrentes, envio real de email, pagamentos.
+ 
+> **A completar:** outras limitações encontradas durante o desenvolvimento.
+ 
+## Distribuição do trabalho
+ 
+| Área | Rodrigo Silva | Guilherme Caçador |
+| --- | --- | --- |
+| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores | Recursos, aprovação e rejeição, eventos internos, WebSockets, webhooks |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas | Catálogo, detalhe do recurso, pedidos pendentes, gestão de recursos, notificações ao vivo |
+| Outros programas | Cliente de linha de comandos | Recetor de webhooks |
+| Documentação | OpenAPI das suas rotas, instalação, modelo de dados, segurança | OpenAPI das suas rotas, AsyncAPI, arquitetura, testes |
+| Em conjunto | Modelo de dados, componentes base, `DECISOES.md`, revisão de todos os pull requests | |
+ 
+> **A completar:** confirmar no fim com o histórico Git.
+ 
+## Declaração de utilização de ferramentas de IA
+ 
+| Ferramenta | Quem | Finalidade | Contributo |
+| --- | --- | --- | --- |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento do projeto, a 21 de dezembro de 2026 | Proposta de tema, arquitetura, modelo de dados, divisão de tarefas e plano diário; estrutura inicial deste README e de `docs/PLANO.md`. Não gerou código do projeto |
+ 
+> **A completar:** restantes utilizações, a partir do registo em `docs/IA.md`.
+ 
