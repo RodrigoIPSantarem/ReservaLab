@@ -2,12 +2,12 @@
 
 Documento interno de organização do Projeto Aplicado de LEI022: quem faz o quê, por que ordem e com que regras. A descrição técnica da aplicação está no [README](../README.md); quando uma parte fica implementada, é lá que se atualiza.
 
-Grupo: Rodrigo Silva e Guilherme Caçador · Entrega: 30 de dezembro de 2026
+Grupo: Rodrigo Silva e Guilherme Caçador · Meta de entrega: 29 de dezembro de 2026, até às 23:59 · Prazo oficial: 30 de dezembro · Defesa: 4 de janeiro de 2027
 
 ## Avisos do grupo
 
 - **Grupo de dois autorizado pelo professor.** O enunciado pede 3 estudantes, mas o professor Filipe Madeira confirmou por email, a 21 de dezembro de 2026, que o projeto pode ser feito por 2 (Rodrigo e Guilherme). O email com a autorização fica guardado pelo grupo e está referido no README.
-- **Entrega a 30 de dezembro de 2026.** Ficam 9 dias, com o Natal pelo meio. O plano é diário e o âmbito foi reduzido ao que o enunciado exige (secção “Plano dia a dia até 30 de dezembro”).
+- **Prazo oficial a 30 de dezembro de 2026; a nossa meta é entregar a 29, até às 23:59.** O dia 30 fica como margem para imprevistos. O plano é diário e o âmbito foi reduzido ao que o enunciado exige (secção “Plano dia a dia”).
 - **A defesa é individual.** Cada um tem de saber explicar as partes do outro. Por isso a divisão é por funcionalidades completas (backend + frontend + testes) e todo o código entra por pull request revisto pelo colega.
 - **A utilização de IA tem de ser declarada** no README, mesmo que não usem.
 
@@ -53,8 +53,8 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | Área | Rodrigo | Guilherme |
 | --- | --- | --- |
 | Fundações | Docker Compose, Prisma (esquema, migrações, seed), configuração e erros do backend | Projeto React, tema CSS, `Layout`, `api.js`, componentes base, ESLint e Prettier |
-| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores, auditoria | Recursos (R5, R9), aprovação e rejeição (R8), eventos internos, WebSockets, webhooks, `/saude` |
-| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores | Catálogo, detalhe do recurso (sem grelha), pedidos pendentes, gestão de recursos, webhooks, notificações ao vivo |
+| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores | Recursos (R5, R9), aprovação e rejeição (R8), eventos internos, WebSockets, webhooks, `/saude` |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas | Catálogo, detalhe do recurso (sem grelha), pedidos pendentes, gestão de recursos, notificações ao vivo |
 | Outros programas | Cliente de linha de comandos | Recetor de webhooks de demonstração |
 | Documentação | OpenAPI das suas rotas; README: instalação, modelo de dados, segurança, cliente | OpenAPI das suas rotas; AsyncAPI; README: arquitetura, endpoints, técnicas alternativas, testes |
 | Testes | T01 a T18, T26 | T19 a T25; coleção Postman |
@@ -108,15 +108,13 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | `/as-minhas-reservas` | As minhas reservas | Rodrigo |
 | `/admin/pedidos` | Pedidos pendentes | Guilherme |
 | `/admin/recursos` | Gestão de recursos | Guilherme |
-| `/admin/utilizadores` | Utilizadores | Rodrigo |
-| `/admin/webhooks` | Webhooks | Guilherme |
 | `*` | Página não encontrada | Guilherme |
 
 As páginas `/admin/webhooks` e `/admin/utilizadores` foram cortadas por causa do prazo; essas operações demonstram-se pelo Swagger UI e pela coleção Postman.
 
-## Plano dia a dia até 30 de dezembro
+## Plano dia a dia
 
-A entrega é a 30 de dezembro de 2026: são 7 dias de trabalho efetivo, com 24 e 25 de folga. Cada dia acaba com tudo integrado em `main` e uma chamada de 15 minutos para cada um mostrar ao outro o que fez.
+A meta é entregar a 29 de dezembro de 2026, até às 23:59, um dia antes do prazo oficial: são 6 dias de trabalho efetivo, com o Natal pelo meio. Para o dia 29 caber, o README e a OpenAPI escrevem-se à medida que cada parte fica feita, e não no fim. Cada dia acaba com tudo integrado em `main` e uma chamada de 15 minutos para cada um mostrar ao outro o que fez.
 
 ### Cortes por causa do prazo
 
@@ -156,7 +154,8 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 ### Quinta e sexta, 24 e 25 de dezembro — Natal
 
-- [ ] Folga. Se houver tempo (até 2 h cada): rever os pull requests do outro e escrever as primeiras entradas de `docs/DECISOES.md`
+- [ ] Dia 24 de manhã, só se houver atrasos: acabar o que ficou por fazer de 22 e 23
+- [ ] Resto do dia 24 e dia 25: folga
 
 ### Sábado, 26 de dezembro — Reservas
 
@@ -175,26 +174,34 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 - [ ] Rodrigo: cliente de linha de comandos completo, com README próprio e teste T26; endpoint de mudar papel (T10)
 - [ ] Guilherme: recetor de webhooks; teste T25; AsyncAPI; coleção Postman com os fluxos da demonstração
-- [ ] Ambos (noite): OpenAPI completo e revisto
+- [ ] Ambos (noite): OpenAPI completo e revisto; secções do README quase fechadas
 
-### Terça, 29 de dezembro — Qualidade e segurança
+### Terça, 29 de dezembro — Qualidade e entrega
 
-- [ ] Ambos: README final; cada um instala tudo num clone limpo seguindo só o README
-- [ ] Ambos: revisão cruzada de segurança (IDOR, papel no corpo, token alterado, corpos enormes, mensagens WebSocket inválidas) e correção de defeitos; `npm audit`; T11
-- [ ] Ambos: às 20:00 congelar funcionalidades; a partir daí só correções
+- [ ] Ambos (manhã): cada um instala tudo num clone limpo, seguindo só o README, e corrige o que falhar
+- [ ] Ambos (manhã): revisão cruzada de segurança (IDOR, papel no corpo, token alterado, corpos enormes, mensagens WebSocket inválidas); `npm audit`; T11
+- [ ] Ambos: às 15:00 congelar funcionalidades; a partir daí só correções
+- [ ] Ambos (tarde): evidências em `docs/evidencias/` (saída de `npm test`, capturas da grelha ao vivo, do recetor e do cliente)
+- [ ] Ambos (tarde): limitações, declaração de IA e distribuição do trabalho no README
+- [ ] Ambos (noite): ensaiar a demonstração e gravar o vídeo, se o professor confirmar que é preciso (não vai para o repositório)
+- [ ] Rodrigo: confirmar que os professores aceitaram o convite para o repositório (os convites expiram ao fim de 7 dias)
+- [ ] Ambos: tag `v1.0` e submeter até às 23:59
 
-### Quarta, 30 de dezembro — Entrega
+### Quarta, 30 de dezembro — Margem
 
-- [ ] Ambos: evidências em `docs/evidencias/` (saída de `npm test`, capturas da grelha ao vivo, do recetor e do cliente)
-- [ ] Ambos: declaração de IA e distribuição do trabalho no README
-- [ ] Ambos: ensaiar a demonstração duas vezes
-- [ ] Ambos: tag `v1.0`, confirmar o acesso do professor e submeter antes da hora-limite
+- [ ] Só se algo falhou no dia 29: corrigir e submeter antes da hora-limite
+
+### Depois da entrega — Defesa a 4 de janeiro
+
+- [ ] 31 de dezembro e 1 de janeiro: folga
+- [ ] 2 de janeiro: cada um estuda a parte do outro, com o código aberto
+- [ ] 3 de janeiro: simulação da defesa, cada um sobre a parte do outro, com pequenas alterações ao código em direto
 
 ### Se o plano atrasar
 
 Cortar por esta ordem, sem tocar no que o enunciado exige: notificação de `reserva.decidida` no frontend (fica só no cliente `ouvir`), página Detalhe do recurso separada da grelha, registo de entregas de webhooks, teste de concorrência T15 (fica a transação, sem o teste). Cada corte vai para as limitações do README.
 
-A preparação da defesa (secção seguinte) continua depois da entrega, até à data da defesa.
+Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30: mais vale usar a margem do que entregar incompleto.
 
 ## Casos de teste obrigatórios
 
@@ -212,7 +219,7 @@ A preparação da defesa (secção seguinte) continua depois da entrega, até à
 - [ ] T07 Pedido sem token a rota protegida devolve 401; token adulterado ou expirado devolve 401
 - [ ] T08 ESTUDANTE em `POST /recursos` e em `POST /reservas/:id/aprovar` devolve 403
 - [ ] T09 ESTUDANTE a ver ou cancelar reserva de outro devolve 404
-- [ ] T10 Depois de o ADMIN desativar um utilizador, o token antigo deixa de funcionar
+- [ ] T10 Depois de um utilizador ser desativado (`ativo = false`, alterado pelo teste diretamente na base de dados), o token antigo deixa de funcionar
 - [ ] T11 A grelha pública não contém nomes nem emails
 
 **Reservas (Rodrigo)**
@@ -256,7 +263,7 @@ A revisão é a principal preparação para a defesa: quem revê só aprova quan
 
 ## Docker e trabalho em equipa
 
-Só o PostgreSQL corre em Docker. A API, o frontend, o cliente e o recetor de webhooks correm diretamente com Node.js (`npm run dev`): o recarregamento automático fica rápido em Windows e a depuração é mais simples. Um Dockerfile para a API fica como extra, só se sobrar tempo no dia 29.
+Só o PostgreSQL corre em Docker. A API, o frontend, o cliente e o recetor de webhooks correm diretamente com Node.js (`npm run dev`): o recarregamento automático fica rápido em Windows e a depuração é mais simples. Um Dockerfile para a API fica como extra, só se sobrar tempo.
 
 Cada um tem o seu próprio contentor e os seus próprios dados. Não há uma base de dados partilhada: o que se partilha pelo Git é a receita para a criar.
 
@@ -278,7 +285,7 @@ Regras para não haver conflitos:
 - Nunca se edita uma migração que já está em `main`; corrige-se com uma migração nova.
 - Se os dois criarem migrações ao mesmo tempo, quem faz merge em segundo apaga a sua migração local, atualiza o ramo e gera-a outra vez.
 - Nada pode depender de dados criados à mão: o que for preciso para testar ou demonstrar vai para o seed.
-- A porta do PostgreSQL vem do `.env` (`DB_PORTA`, 5432 por omissão), para quem já tiver outro PostgreSQL instalado poder usar outra.
+- A porta do PostgreSQL vem do `.env` (`POSTGRES_PORT`, 5432 por omissão), para quem já tiver outro PostgreSQL instalado poder usar outra.
 - Na demonstração conta a base de dados do computador que apresenta, preparada antes com `npx prisma migrate reset`.
 
 ## Comentários, decisões e utilização de IA
@@ -315,7 +322,7 @@ Cada entrada de `docs/DECISOES.md` tem: número e título, data, autor e revisor
 5. ADMIN aprova o pedido: o estudante recebe a notificação e o recetor de webhooks escreve o evento com assinatura válida.
 6. Estudante tenta abrir uma página de ADMIN e chamar a API de ADMIN: 403.
 7. Cliente de linha de comandos: `login`, `disponibilidade`, `reservar`, `ouvir`; desligar a API e mostrar a mensagem de indisponibilidade.
-8. `npm test` e relatório Newman.
+8. `npm test` e coleção Postman.
 
 ## Lista de verificação do enunciado
 
