@@ -53,8 +53,8 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | Área | Rodrigo | Guilherme |
 | --- | --- | --- |
 | Fundações | Docker Compose, Prisma (esquema, migrações, seed), configuração e erros do backend | Projeto React, tema CSS, `Layout`, `api.js`, componentes base, ESLint e Prettier |
-| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores, auditoria | Recursos (R5, R9), aprovação e rejeição (R8), eventos internos, WebSockets, webhooks, `/saude` |
-| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores | Catálogo, detalhe do recurso (sem grelha), pedidos pendentes, gestão de recursos, webhooks, notificações ao vivo |
+| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores | Recursos (R5, R9), aprovação e rejeição (R8), eventos internos, WebSockets, webhooks, `/saude` |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas | Catálogo, detalhe do recurso (sem grelha), pedidos pendentes, gestão de recursos, notificações ao vivo |
 | Outros programas | Cliente de linha de comandos | Recetor de webhooks de demonstração |
 | Documentação | OpenAPI das suas rotas; README: instalação, modelo de dados, segurança, cliente | OpenAPI das suas rotas; AsyncAPI; README: arquitetura, endpoints, técnicas alternativas, testes |
 | Testes | T01 a T18, T26 | T19 a T25; coleção Postman |
@@ -108,8 +108,6 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | `/as-minhas-reservas` | As minhas reservas | Rodrigo |
 | `/admin/pedidos` | Pedidos pendentes | Guilherme |
 | `/admin/recursos` | Gestão de recursos | Guilherme |
-| `/admin/utilizadores` | Utilizadores | Rodrigo |
-| `/admin/webhooks` | Webhooks | Guilherme |
 | `*` | Página não encontrada | Guilherme |
 
 As páginas `/admin/webhooks` e `/admin/utilizadores` foram cortadas por causa do prazo; essas operações demonstram-se pelo Swagger UI e pela coleção Postman.
@@ -221,7 +219,7 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 - [ ] T07 Pedido sem token a rota protegida devolve 401; token adulterado ou expirado devolve 401
 - [ ] T08 ESTUDANTE em `POST /recursos` e em `POST /reservas/:id/aprovar` devolve 403
 - [ ] T09 ESTUDANTE a ver ou cancelar reserva de outro devolve 404
-- [ ] T10 Depois de o ADMIN desativar um utilizador, o token antigo deixa de funcionar
+- [ ] T10 Depois de um utilizador ser desativado (`ativo = false`, alterado pelo teste diretamente na base de dados), o token antigo deixa de funcionar
 - [ ] T11 A grelha pública não contém nomes nem emails
 
 **Reservas (Rodrigo)**
@@ -287,7 +285,7 @@ Regras para não haver conflitos:
 - Nunca se edita uma migração que já está em `main`; corrige-se com uma migração nova.
 - Se os dois criarem migrações ao mesmo tempo, quem faz merge em segundo apaga a sua migração local, atualiza o ramo e gera-a outra vez.
 - Nada pode depender de dados criados à mão: o que for preciso para testar ou demonstrar vai para o seed.
-- A porta do PostgreSQL vem do `.env` (`DB_PORTA`, 5432 por omissão), para quem já tiver outro PostgreSQL instalado poder usar outra.
+- A porta do PostgreSQL vem do `.env` (`POSTGRES_PORT`, 5432 por omissão), para quem já tiver outro PostgreSQL instalado poder usar outra.
 - Na demonstração conta a base de dados do computador que apresenta, preparada antes com `npx prisma migrate reset`.
 
 ## Comentários, decisões e utilização de IA
@@ -324,7 +322,7 @@ Cada entrada de `docs/DECISOES.md` tem: número e título, data, autor e revisor
 5. ADMIN aprova o pedido: o estudante recebe a notificação e o recetor de webhooks escreve o evento com assinatura válida.
 6. Estudante tenta abrir uma página de ADMIN e chamar a API de ADMIN: 403.
 7. Cliente de linha de comandos: `login`, `disponibilidade`, `reservar`, `ouvir`; desligar a API e mostrar a mensagem de indisponibilidade.
-8. `npm test` e relatório Newman.
+8. `npm test` e coleção Postman.
 
 ## Lista de verificação do enunciado
 
