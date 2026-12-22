@@ -1,0 +1,335 @@
+# ReservaLab — Plano de trabalho do grupo
+
+Documento interno de organização do Projeto Aplicado de LEI022: quem faz o quê, por que ordem e com que regras. A descrição técnica da aplicação está no [README](../README.md); quando uma parte fica implementada, é lá que se atualiza.
+
+Grupo: Rodrigo Silva e Guilherme Caçador · Entrega: 30 de dezembro de 2026
+
+## Avisos do grupo
+
+- **Grupo de dois autorizado pelo professor.** O enunciado pede 3 estudantes, mas o professor Filipe Madeira confirmou por email, a 21 de dezembro de 2026, que o projeto pode ser feito por 2 (Rodrigo e Guilherme). O email com a autorização fica guardado pelo grupo e está referido no README.
+- **Entrega a 30 de dezembro de 2026.** Ficam 9 dias, com o Natal pelo meio. O plano é diário e o âmbito foi reduzido ao que o enunciado exige (secção “Plano dia a dia até 30 de dezembro”).
+- **A defesa é individual.** Cada um tem de saber explicar as partes do outro. Por isso a divisão é por funcionalidades completas (backend + frontend + testes) e todo o código entra por pull request revisto pelo colega.
+- **A utilização de IA tem de ser declarada** no README, mesmo que não usem.
+
+## Porquê este tema
+
+O tema foi escolhido por justificar **naturalmente** cada requisito do enunciado, em vez de maximizar funcionalidades. O enunciado avisa que as técnicas alternativas “têm de ter justificação funcional e não podem ser uma demonstração isolada”, e que “não se pretende maximizar o número de funcionalidades”.
+
+### O que já sabem fazer (TP do semestre)
+
+| TP | O que fizeram | Onde volta a ser usado |
+| --- | --- | --- |
+| TP1 | API REST em Node/Express, testes com node:test e Postman | Base do backend e dos testes |
+| TP2 | WebSockets sobre o domínio livros | Grelha de ocupação ao vivo e notificações |
+| TP3 | PostgreSQL + Prisma, relações | Modelo de dados e migrações |
+| TP4 | Frontend React (Vite) sobre a API | Interface Web |
+| TP5 | Segurança aplicacional: JWT, RBAC, propriedade, limites | Autenticação, autorização e testes de segurança |
+| Aulas 3 e 5 | OpenAPI 3.0, polling/SSE/WebSocket/webhook, AsyncAPI | Contrato da API pública e dos eventos |
+
+O tema escolhido tem de reaproveitar tudo isto sem esforço artificial.
+
+### Alternativas consideradas
+
+| Tema | Regras de negócio | Tempo real faz sentido? | Risco | Veredicto |
+| --- | --- | --- | --- | --- |
+| **ReservaLab** — reservas de salas e equipamentos da escola | Fortes: sobreposição de horários, aprovação, limites por papel, prazos de cancelamento | Sim: vários utilizadores a ver a mesma sala; decisão do técnico chega ao estudante | Baixo | **Recomendado** |
+| Encomendas de cantina/bar com painel da cozinha | Médias: estados da encomenda, stock | Sim | Médio: é quase o exemplo da aula 5 (encomenda expedida), parece cópia | Alternativa |
+| Helpdesk de tickets de informática | Médias: atribuição, prioridade, SLA | Sim | Médio: é o exemplo do mini manual do teste (tickets) | Alternativa |
+| Continuar a biblioteca (livros) dos TP | Fracas: empréstimo/devolução | Pouco | Parece reaproveitamento; o Guilherme teve outro domínio | Evitar |
+
+### Porque o ReservaLab
+
+- **A regra da sobreposição de horários** é uma regra de negócio a sério: dá testes interessantes, obriga a uma transação na base de dados (condição de corrida) e é ótima para a defesa.
+- **Três papéis com permissões diferentes** (estudante, docente, técnico/admin) mais propriedade dos dados (“só cancelas as tuas reservas”) cobrem tudo o que o TP5 ensinou.
+- **WebSockets têm justificação real:** dois estudantes a olhar para a mesma sala veem o horário ocupar-se no momento, e o cliente subscreve/cancela salas dinamicamente (comunicação nos dois sentidos).
+- **Webhooks têm justificação real:** sistemas externos (calendário da escola, bot do Discord do curso) querem saber quando uma reserva é aprovada sem fazer polling.
+- **O cliente independente é natural:** uma ferramenta de linha de comandos para consultar disponibilidade e reservar rapidamente.
+- **É próximo da realidade da ESGTS**, o que torna a apresentação convincente.
+
+## Divisão de trabalho Rodrigo / Guilherme
+
+A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a ponta (serviço, rota, validação, testes, página e documentação OpenAPI). O Rodrigo fica com a identidade e o núcleo das reservas; o Guilherme com o catálogo, a gestão do ADMIN e os mecanismos de eventos.
+
+| Área | Rodrigo | Guilherme |
+| --- | --- | --- |
+| Fundações | Docker Compose, Prisma (esquema, migrações, seed), configuração e erros do backend | Projeto React, tema CSS, `Layout`, `api.js`, componentes base, ESLint e Prettier |
+| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores, auditoria | Recursos (R5, R9), aprovação e rejeição (R8), eventos internos, WebSockets, webhooks, `/saude` |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores | Catálogo, detalhe do recurso (sem grelha), pedidos pendentes, gestão de recursos, webhooks, notificações ao vivo |
+| Outros programas | Cliente de linha de comandos | Recetor de webhooks de demonstração |
+| Documentação | OpenAPI das suas rotas; README: instalação, modelo de dados, segurança, cliente | OpenAPI das suas rotas; AsyncAPI; README: arquitetura, endpoints, técnicas alternativas, testes |
+| Testes | T01 a T18, T26 | T19 a T25; coleção Postman |
+| Em conjunto | Esquema de dados (revisto pelos dois antes da primeira migração), esboço da grelha, `DECISOES.md`, `IA.md`, ensaio da demonstração | |
+
+**Pontos de ligação entre as duas metades**, a combinar logo no primeiro dia:
+
+- O serviço de reservas (Rodrigo) emite os eventos; o Guilherme define os nomes e o conteúdo de cada evento em `eventos/` antes de o Rodrigo os usar.
+- A grelha (Rodrigo) usa o hook `useWebSocket` (Guilherme).
+- A aprovação (Guilherme) volta a chamar a verificação de sobreposição escrita pelo Rodrigo, em vez de a duplicar.
+
+**Cruzar conhecimento para a defesa individual:** cada um revê todos os pull requests do outro; na chamada diária, à vez, um explica ao outro, sem olhar para as notas, o percurso de um pedido da sua área (do clique no browser até à linha na base de dados e de volta). O Rodrigo explica WebSockets ao Guilherme no início, porque já os usou no TP2.
+
+**Se entrar um terceiro elemento:** fica com o cliente de linha de comandos, a coleção Postman, a OpenAPI completa e a gestão de utilizadores (backend e frontend). O Rodrigo passa a fazer também o opcional da identidade externa, se houver tempo.
+
+### Responsáveis por endpoint
+
+| Método | Caminho | Responsável |
+| --- | --- | --- |
+| POST | /auth/registo | Rodrigo |
+| POST | /auth/login | Rodrigo |
+| GET | /auth/eu | Rodrigo |
+| GET | /recursos | Guilherme |
+| GET | /recursos/:id | Guilherme |
+| GET | /recursos/:id/ocupacao | Rodrigo |
+| POST | /recursos | Guilherme |
+| PATCH | /recursos/:id | Guilherme |
+| DELETE | /recursos/:id | Guilherme |
+| GET | /reservas | Rodrigo |
+| GET | /reservas/:id | Rodrigo |
+| POST | /reservas | Rodrigo |
+| POST | /reservas/:id/cancelar | Rodrigo |
+| POST | /reservas/:id/aprovar | Guilherme |
+| POST | /reservas/:id/rejeitar | Guilherme |
+| GET | /utilizadores | Rodrigo |
+| PATCH | /utilizadores/:id/papel | Rodrigo |
+| GET, POST | /webhooks | Guilherme |
+| DELETE | /webhooks/:id | Guilherme |
+| POST | /webhooks/:id/teste | Guilherme |
+| GET | /webhooks/:id/entregas | Guilherme |
+| GET | /saude | Guilherme |
+
+### Responsáveis por página
+
+| Rota | Página | Responsável |
+| --- | --- | --- |
+| `/` | Catálogo | Guilherme |
+| `/recursos/:id` | Detalhe e grelha | Rodrigo |
+| `/recursos/:id` (modal) | Nova reserva | Rodrigo |
+| `/entrar`, `/registo` | Login e registo | Rodrigo |
+| `/as-minhas-reservas` | As minhas reservas | Rodrigo |
+| `/admin/pedidos` | Pedidos pendentes | Guilherme |
+| `/admin/recursos` | Gestão de recursos | Guilherme |
+| `/admin/utilizadores` | Utilizadores | Rodrigo |
+| `/admin/webhooks` | Webhooks | Guilherme |
+| `*` | Página não encontrada | Guilherme |
+
+As páginas `/admin/webhooks` e `/admin/utilizadores` foram cortadas por causa do prazo; essas operações demonstram-se pelo Swagger UI e pela coleção Postman.
+
+## Plano dia a dia até 30 de dezembro
+
+A entrega é a 30 de dezembro de 2026: são 7 dias de trabalho efetivo, com 24 e 25 de folga. Cada dia acaba com tudo integrado em `main` e uma chamada de 15 minutos para cada um mostrar ao outro o que fez.
+
+### Cortes por causa do prazo
+
+| O que sai ou fica mais simples | Em vez disso | No README |
+| --- | --- | --- |
+| Tabela RegistoAuditoria | Login falhado e decisões do ADMIN ficam no log do servidor, sem dados sensíveis | Limitação declarada |
+| Páginas `/admin/webhooks` e `/admin/utilizadores` | As operações existem na API e demonstram-se pelo Swagger UI e pela coleção Postman | Indicado na lista de páginas |
+| Restrição `EXCLUDE` no PostgreSQL, identidade externa no cliente, GitHub Actions | Ficam de fora | Trabalho futuro |
+| Relatório HTML do Newman | Coleção Postman exportada e capturas de ecrã | Evidências |
+| Esboços de três páginas | Só o esboço da grelha | — |
+
+Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, autenticação, autorização, validação, testes, cliente independente, OpenAPI e README.
+
+### Segunda, 21 de dezembro (à noite)
+
+- [ ] Ambos: ler este plano e combinar as horas de trabalho de cada dia
+- [ ] Ambos: perguntar ao professor a hora-limite de entrega e a data da defesa
+- [ ] Rodrigo: criar o repositório `reservalab`, convidar o Guilherme, proteger `main`, `.gitignore`, `.nvmrc`, `.env.example`, README inicial e `docs/PLANO.md`
+- [ ] Guilherme: GitHub Projects e Issues para cada tarefa abaixo, com responsável
+- [ ] Ambos: Node 24, WSL 2 e Docker Desktop instalados (testar com `docker run hello-world`); clonar e abrir o projeto
+
+### Terça, 22 de dezembro — Fundações
+
+- [ ] Ambos (manhã, 1 h): rever juntos as tabelas do modelo de dados e fechar o esquema
+- [ ] Rodrigo: `docker-compose.yml`, `schema.prisma`, primeira migração, `seed.js`
+- [ ] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
+- [ ] Guilherme: Vite + React Router, `tema.css`, `Layout`, `BarraTopo`, `api.js`, componentes base e os três estados de ecrã
+- [ ] Guilherme: ESLint + Prettier; `GET /saude`; esboço da grelha
+- [ ] Ambos: primeiro teste com `node:test` e `supertest` a passar
+
+### Quarta, 23 de dezembro — Identidade e catálogo
+
+- [ ] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
+- [ ] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
+- [ ] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
+- [ ] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI
+
+### Quinta e sexta, 24 e 25 de dezembro — Natal
+
+- [ ] Folga. Se houver tempo (até 2 h cada): rever os pull requests do outro e escrever as primeiras entradas de `docs/DECISOES.md`
+
+### Sábado, 26 de dezembro — Reservas
+
+- [ ] Rodrigo: serviço de reservas com R1 a R4, R6 e transação Serializable; cancelar (R7); listar e detalhe com filtro por dono (R11); `GET /recursos/:id/ocupacao` (R10)
+- [ ] Rodrigo: testes T09, T12 a T18
+- [ ] Guilherme: aprovar e rejeitar (R8), reutilizando a verificação de sobreposição; emissor de eventos internos
+- [ ] Guilherme: servidor WebSocket (salas por recurso, autenticação na primeira mensagem, ping/pong); testes T22 a T24
+
+### Domingo, 27 de dezembro — Interface das reservas e webhooks
+
+- [ ] Rodrigo: grelha semanal, formulário de reserva, As minhas reservas; ligar a grelha ao WebSocket
+- [ ] Guilherme: hook `useWebSocket`, notificação de `reserva.decidida`, páginas Pedidos pendentes e Detalhe do recurso
+- [ ] Guilherme: webhooks no backend (subscrições, HMAC, três tentativas, lista de anfitriões permitidos, registo de entregas)
+
+### Segunda, 28 de dezembro — Cliente e documentação
+
+- [ ] Rodrigo: cliente de linha de comandos completo, com README próprio e teste T26; endpoint de mudar papel (T10)
+- [ ] Guilherme: recetor de webhooks; teste T25; AsyncAPI; coleção Postman com os fluxos da demonstração
+- [ ] Ambos (noite): OpenAPI completo e revisto
+
+### Terça, 29 de dezembro — Qualidade e segurança
+
+- [ ] Ambos: README final; cada um instala tudo num clone limpo seguindo só o README
+- [ ] Ambos: revisão cruzada de segurança (IDOR, papel no corpo, token alterado, corpos enormes, mensagens WebSocket inválidas) e correção de defeitos; `npm audit`; T11
+- [ ] Ambos: às 20:00 congelar funcionalidades; a partir daí só correções
+
+### Quarta, 30 de dezembro — Entrega
+
+- [ ] Ambos: evidências em `docs/evidencias/` (saída de `npm test`, capturas da grelha ao vivo, do recetor e do cliente)
+- [ ] Ambos: declaração de IA e distribuição do trabalho no README
+- [ ] Ambos: ensaiar a demonstração duas vezes
+- [ ] Ambos: tag `v1.0`, confirmar o acesso do professor e submeter antes da hora-limite
+
+### Se o plano atrasar
+
+Cortar por esta ordem, sem tocar no que o enunciado exige: notificação de `reserva.decidida` no frontend (fica só no cliente `ouvir`), página Detalhe do recurso separada da grelha, registo de entregas de webhooks, teste de concorrência T15 (fica a transação, sem o teste). Cada corte vai para as limitações do README.
+
+A preparação da defesa (secção seguinte) continua depois da entrega, até à data da defesa.
+
+## Casos de teste obrigatórios
+
+**Autenticação (Rodrigo)**
+
+- [ ] T01 Registo válido devolve 201 sem `passwordHash`
+- [ ] T02 Registo com email já usado (com maiúsculas diferentes) devolve 409
+- [ ] T03 Registo com palavra-passe curta devolve 400 com o campo em `detalhes`
+- [ ] T04 Registo com `papel: "ADMIN"` no corpo cria ESTUDANTE
+- [ ] T05 Login com email inexistente e com palavra-passe errada dão a mesma resposta 401
+- [ ] T06 Sexta tentativa de login no mesmo minuto devolve 429
+
+**Autorização (Rodrigo e Guilherme)**
+
+- [ ] T07 Pedido sem token a rota protegida devolve 401; token adulterado ou expirado devolve 401
+- [ ] T08 ESTUDANTE em `POST /recursos` e em `POST /reservas/:id/aprovar` devolve 403
+- [ ] T09 ESTUDANTE a ver ou cancelar reserva de outro devolve 404
+- [ ] T10 Depois de o ADMIN desativar um utilizador, o token antigo deixa de funcionar
+- [ ] T11 A grelha pública não contém nomes nem emails
+
+**Reservas (Rodrigo)**
+
+- [ ] T12 Reserva válida devolve 201 com o estado certo (R6: PENDENTE ou APROVADA)
+- [ ] T13 R1: fim antes do início, duração fora de 30 min a 4 h, fora de blocos de 30 min, no passado, a mais de 30 dias, fora das 08:00–23:00
+- [ ] T14 R2: sobreposição devolve 409; reserva que começa exatamente quando outra acaba é aceite; reserva CANCELADA não bloqueia
+- [ ] T15 R2 em concorrência: dois pedidos simultâneos para o mesmo bloco, só um é criado
+- [ ] T16 R3: terceira reserva ativa de um ESTUDANTE devolve 422
+- [ ] T17 R4: mais pessoas do que a capacidade devolve 422
+- [ ] T18 R7: cancelar a menos de 1 h devolve 422; cancelar reserva já cancelada devolve 422
+
+**Recursos, aprovação e eventos (Guilherme)**
+
+- [ ] T19 CRUD de recursos pelo ADMIN; nome duplicado devolve 409
+- [ ] T20 R5: reservar recurso inativo devolve 422
+- [ ] T21 R9: apagar recurso com reservas futuras devolve 409
+- [ ] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
+- [ ] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
+- [ ] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
+- [ ] T25 Webhooks: assinatura HMAC confere; três tentativas com recetor em erro; URL fora da lista permitida devolve 400
+
+**Cliente (Rodrigo)**
+
+- [ ] T26 Fluxo completo do cliente com a API a correr; mensagem certa com a API desligada
+
+## Repositório e fluxo Git
+
+Repositório privado no GitHub (`reservalab`), com os dois como colaboradores e o professor convidado no fim.
+
+- `main` protegido: sem `push` direto; merge só por pull request com 1 aprovação e testes a passar.
+- Um ramo por tarefa: `feat/reservas-criar`, `feat/ws-grelha`, `fix/login-429`, `docs/readme-instalacao`.
+- Commits pequenos, em português, no formato `tipo(área): descrição`, por exemplo `feat(reservas): verificar sobreposição dentro de transação`. O histórico é avaliado.
+- GitHub Issues para cada tarefa do plano, com responsável e etiqueta da fase; GitHub Projects com colunas Por fazer, Em curso, Em revisão, Feito.
+- Integração frequente: nenhum ramo vive mais de 3 dias sem ir para `main`.
+- Opcional mas útil: GitHub Actions a correr ESLint e `npm test` em cada pull request.
+
+**Modelo de pull request** (`.github/pull_request_template.md`): o que muda; como testar; regras ou decisões envolvidas; lista de verificação com “testes incluídos”, “comentários do porquê nas partes não óbvias”, “OpenAPI ou AsyncAPI atualizado”, “DECISOES.md atualizado se houve decisão” e “o revisor consegue explicar este código”.
+
+A revisão é a principal preparação para a defesa: quem revê só aprova quando conseguir explicar o código por palavras suas. Dúvidas ficam como comentários no pull request.
+
+## Docker e trabalho em equipa
+
+Só o PostgreSQL corre em Docker. A API, o frontend, o cliente e o recetor de webhooks correm diretamente com Node.js (`npm run dev`): o recarregamento automático fica rápido em Windows e a depuração é mais simples. Um Dockerfile para a API fica como extra, só se sobrar tempo no dia 29.
+
+Cada um tem o seu próprio contentor e os seus próprios dados. Não há uma base de dados partilhada: o que se partilha pelo Git é a receita para a criar.
+
+| Partilhado pelo Git | Só no computador de cada um |
+| --- | --- |
+| `docker-compose.yml` (imagem, porta, volume e o script que cria `reservalab_teste`) | O contentor e os dados guardados no volume |
+| `prisma/schema.prisma` e a pasta `prisma/migrations/` | O ficheiro `.env`, copiado de `.env.example` |
+| `prisma/seed.js` com os dados de demonstração | Reservas e utilizadores criados em testes manuais |
+
+Rotina depois de cada `git pull`:
+
+1. `docker compose up -d`, se o contentor não estiver a correr.
+2. `npx prisma migrate dev` para aplicar as migrações novas que o colega criou.
+3. `npm run seed` se o seed mudou, ou `npx prisma migrate reset` para recomeçar do zero (apaga os dados locais e volta a correr o seed).
+
+Regras para não haver conflitos:
+
+- O `schema.prisma` só se altera num ramo próprio, avisando o colega. A migração (`npx prisma migrate dev --name <descricao>`) vai no mesmo commit que a alteração ao esquema.
+- Nunca se edita uma migração que já está em `main`; corrige-se com uma migração nova.
+- Se os dois criarem migrações ao mesmo tempo, quem faz merge em segundo apaga a sua migração local, atualiza o ramo e gera-a outra vez.
+- Nada pode depender de dados criados à mão: o que for preciso para testar ou demonstrar vai para o seed.
+- A porta do PostgreSQL vem do `.env` (`DB_PORTA`, 5432 por omissão), para quem já tiver outro PostgreSQL instalado poder usar outra.
+- Na demonstração conta a base de dados do computador que apresenta, preparada antes com `npx prisma migrate reset`.
+
+## Comentários, decisões e utilização de IA
+
+### Onde ficam as explicações: nos dois sítios
+
+Usem as duas coisas, cada uma para o seu fim:
+
+| Onde | O que lá fica | Exemplo |
+| --- | --- | --- |
+| Comentários no código | O porquê de uma linha ou função concreta: regra que aplica (R2), caso-limite, armadilha evitada | Na verificação de sobreposição: porque se usa `<` e não `<=`, e porque está dentro de uma transação |
+| Cabeçalho de cada ficheiro | 2 a 4 linhas: responsabilidade do ficheiro e com que outros fala | `servicos/reservas.js`: regras R1 a R8, emite eventos para WebSockets e webhooks |
+| JSDoc nas funções dos serviços | Parâmetros, valor devolvido, erros lançados | `@throws ErroApp 409 CONFLITO_HORARIO` |
+| `docs/DECISOES.md` | Decisões que atravessam o projeto, com alternativas rejeitadas | JWT em `sessionStorage`; ações em vez de `PATCH` do estado; `ws` em vez de Socket.IO; transação Serializable |
+| `docs/IA.md` | Registo de cada utilização de IA | Base da declaração obrigatória no README |
+
+Regra dos comentários: explicar o **porquê**, não repetir o **quê**. “Incrementa o contador” não ajuda; “conta só reservas futuras porque as passadas já não ocupam a quota (R3)” ajuda na defesa.
+
+Cada entrada de `docs/DECISOES.md` tem: número e título, data, autor e revisor, contexto (o problema), decisão, alternativas consideradas e porque foram rejeitadas, consequências e limitações.
+
+### Regras de utilização de IA do grupo
+
+- A IA **não escreve código** do projeto. Pode explicar conceitos e mensagens de erro, rever código escrito por vocês, sugerir correções por palavras e ajudar na lógica.
+- Se uma sugestão da IA levar a uma alteração, é escrita por quem a vai defender e mencionada na descrição do pull request.
+- Cada utilização relevante fica em `docs/IA.md`: data, quem, ferramenta, finalidade, o que foi aproveitado. No fim, a declaração do README resume esse registo.
+- Este plano foi preparado com ajuda do Claude e isso também entra na declaração.
+
+## Guião da demonstração (cerca de 10 minutos)
+
+1. `docker compose up`, migrações, seed, arrancar API e frontend (seguindo o README).
+2. Visitante vê o catálogo e a grelha sem nomes.
+3. Estudante entra, reserva uma sala que exige aprovação; noutro browser, a grelha atualiza-se ao vivo.
+4. Estudante tenta reservar um horário sobreposto: erro 409 bem apresentado.
+5. ADMIN aprova o pedido: o estudante recebe a notificação e o recetor de webhooks escreve o evento com assinatura válida.
+6. Estudante tenta abrir uma página de ADMIN e chamar a API de ADMIN: 403.
+7. Cliente de linha de comandos: `login`, `disponibilidade`, `reservar`, `ouvir`; desligar a API e mostrar a mensagem de indisponibilidade.
+8. `npm test` e relatório Newman.
+
+## Lista de verificação do enunciado
+
+- [ ] Interface Web com páginas, componentes reutilizáveis, estados de carregamento, sucesso, vazio e erro, e validação nos formulários
+- [ ] API REST consistente, com erros previsíveis e sem informação interna
+- [ ] WebSockets e webhooks com justificação funcional, demonstrados
+- [ ] API pública documentada (OpenAPI + AsyncAPI), com base URL, portas, autenticação e credenciais de demonstração
+- [ ] Persistência com Prisma; dados mantêm-se depois de reiniciar; migrações e seed documentados
+- [ ] Autenticação; autorização por papel e por propriedade no backend; nada de dados sensíveis nas respostas
+- [ ] Validação no backend; medidas de segurança da UC aplicadas; logs sem segredos
+- [ ] Testes de sucesso, erro, autenticação, autorização e do cliente, com passos de reprodução e evidências
+- [ ] Cliente independente com consulta, alteração, tratamento de erros e README próprio
+- [ ] Execução local só com o README; configuração por variáveis de ambiente; `.env.example` sem segredos
+- [ ] README com problema, funcionalidades, utilizadores, arquitetura, tecnologias e versões, instalação, endpoints, modelo de dados, segurança, testes, membros e distribuição do trabalho
+- [ ] Histórico Git com contribuições equilibradas dos dois
+- [ ] Declaração de utilização de IA
+- [ ] Autorização do grupo de dois referida no README
