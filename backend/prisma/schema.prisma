@@ -33,22 +33,23 @@ enum EstadoReserva {
 
 model Utilizador {
   id           Int      @id @default(autoincrement())
-  nome         String
+  nome         String   @db.VarChar(80)
   email        String   @unique
   passwordHash String
   papel        Papel    @default(ESTUDANTE)
   ativo        Boolean  @default(true)
   criadoEm     DateTime @default(now())
 
-  reservas          Reserva[] @relation("DonoReserva")
-  reservasDecididas Reserva[] @relation("DecisorReserva")
+  reservas          Reserva[]           @relation("DonoReserva")
+  reservasDecididas Reserva[]           @relation("DecisorReserva")
+  webhooksCriados   WebhookSubscricao[] @relation("CriadorWebhook")
 }
 
 model Recurso {
   id              Int         @id @default(autoincrement())
   nome            String      @unique @db.VarChar(100)
   tipo            TipoRecurso
-  descricao       String?
+  descricao       String?     @db.VarChar(500)
   localizacao     String?
   capacidade      Int?
   requerAprovacao Boolean     @default(false)
@@ -79,4 +80,31 @@ model Reserva {
   decididoPor Utilizador? @relation("DecisorReserva", fields: [decididoPorId], references: [id], onDelete: Restrict)
 
   @@index([recursoId, inicio, fim])
+}
+
+model WebhookSubscricao {
+  id          Int      @id @default(autoincrement())
+  url         String   @db.VarChar(200)
+  eventos     String[] @db.VarChar(100)
+  segredo     String   @db.VarChar(100)
+  ativo       Boolean  @default(true)
+  criadoPorId Int
+  criadoEm    DateTime @default(now())
+
+  criadoPor       Utilizador       @relation("CriadorWebhook", fields: [criadoPorId], references: [id], onDelete: Restrict)
+  webhookEntregas WebhookEntrega[]
+}
+
+model WebhookEntrega {
+  id           Int      @id @default(autoincrement())
+  subscricaoId Int
+  evento       String
+  payload      Json
+  codigoHttp   Int?
+  tentativa    Int      @default(1)
+  sucesso      Boolean  @default(false)
+  erro         String?
+  criadoEm     DateTime @default(now())
+
+  subscricao WebhookSubscricao @relation(fields: [subscricaoId], references: [id], onDelete: Cascade)
 }
