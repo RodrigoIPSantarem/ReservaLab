@@ -14,6 +14,7 @@ services:
       - "${POSTGRES_PORT:-5432}:5432" # Porta do PostgreSQL no contentor é sempre 5432, mas a porta no teu computador pode ser diferente. Se não estiver definida no .env, será usada a 5432.
     volumes:
       - dados_postgres:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro # Monta o diretório local ./docker/initdb no diretório /docker-entrypoint-initdb.d do contentor. Os scripts SQL neste diretório serão executados na inicialização do PostgreSQL. o ro significa que o diretório é montado como somente leitura.
 
 volumes:
   dados_postgres:
