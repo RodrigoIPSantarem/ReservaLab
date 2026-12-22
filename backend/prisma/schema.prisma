@@ -12,3 +12,71 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum Papel {
+  ESTUDANTE
+  DOCENTE
+  ADMIN
+}
+
+enum TipoRecurso {
+  SALA
+  EQUIPAMENTO
+}
+
+enum EstadoReserva {
+  PENDENTE
+  APROVADA
+  REJEITADA
+  CANCELADA
+}
+
+model Utilizador {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  email        String   @unique
+  passwordHash String
+  papel        Papel    @default(ESTUDANTE)
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+
+  reservas          Reserva[] @relation("DonoReserva")
+  reservasDecididas Reserva[] @relation("DecisorReserva")
+}
+
+model Recurso {
+  id              Int         @id @default(autoincrement())
+  nome            String      @unique @db.VarChar(100)
+  tipo            TipoRecurso
+  descricao       String?
+  localizacao     String?
+  capacidade      Int?
+  requerAprovacao Boolean     @default(false)
+  ativo           Boolean     @default(true)
+  criadoEm        DateTime    @default(now())
+  atualizadoEm    DateTime    @updatedAt
+
+  reservas Reserva[]
+}
+
+model Reserva {
+  id             Int           @id @default(autoincrement())
+  recursoId      Int
+  utilizadorId   Int
+  inicio         DateTime
+  fim            DateTime
+  numPessoas     Int?
+  finalidade     String        @db.VarChar(200)
+  estado         EstadoReserva
+  motivoRejeicao String?       @db.VarChar(300)
+  decididoPorId  Int?
+  decididoEm     DateTime?
+  canceladoEm    DateTime?
+  criadoEm       DateTime      @default(now())
+
+  recurso     Recurso     @relation(fields: [recursoId], references: [id])
+  utilizador  Utilizador  @relation("DonoReserva", fields: [utilizadorId], references: [id])
+  decididoPor Utilizador? @relation("DecisorReserva", fields: [decididoPorId], references: [id], onDelete: Restrict)
+
+  @@index([recursoId, inicio, fim])
+}
