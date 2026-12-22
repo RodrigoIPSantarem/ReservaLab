@@ -1,0 +1,19 @@
+# Docker Compose
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: reservalab-db
+    # unless-stopped - Reinicia o contentor automaticamente a menos que seja parado manualmente
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432" # Porta do PostgreSQL no contentor é sempre 5432, mas a porta no teu computador pode ser diferente. Se não estiver definida no .env, será usada a 5432.
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+
+volumes:
+  dados_postgres:
