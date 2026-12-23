@@ -1,3 +1,5 @@
+// Configura o Express: proteções HTTP, leitura do pedido, rotas e erros.
+// Recebe a origem CORS da configuração e encaminha pedidos para os middlewares.
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");

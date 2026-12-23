@@ -1,3 +1,5 @@
+// Centraliza os erros para todas as rotas devolverem o formato JSON do README.
+// Usa ErroApp nos erros conhecidos e esconde detalhes internos nos erros 500.
 const ErroApp = require("../utils/ErroApp");
 
 // Envia todos os erros no formato comum definido no README.

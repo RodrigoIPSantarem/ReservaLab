@@ -1,3 +1,5 @@
+// Arranca o servidor HTTP da API na porta definida pela configuração.
+// O servidor HTTP explícito também será partilhado com os WebSockets.
 const http = require("node:http");
 const app = require("./app");
 const { porta } = require("./config/ambiente");
