@@ -86,10 +86,68 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** imagens em `docs/esbocos/`.
 - **Código gerado pela IA:** nenhum entra no projeto. Os protótipos foram feitos pela IA numa ferramenta de design; os componentes React e o CSS são escritos por nós.
 
+### 2026-12-22 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** depuração de erro e explicação de conceito (Git e GitHub).
+- **O que foi pedido:** ajuda com erros do Git (históricos separados entre `main` e `master`, pasta `Docs` que devia ser `docs`, comando `git` a falhar dentro de `backend/`) e explicação de ramos, pull requests, proteção do `main` e GitHub Projects.
+- **O que foi aproveitado:** as explicações e os comandos indicados para corrigir cada erro, executados por mim, e a organização do trabalho em ramos por tarefa.
+- **Onde:** repositório, regras do ramo `main` e quadro ReservaLab.
+- **Código gerado pela IA:** não. Indicou comandos de Git.
+
+### 2026-12-22 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** revisão de código e depuração de erro (Docker Compose).
+- **O que foi pedido:** rever o `docker-compose.yml` escrito por mim e perceber porque é que o Prisma não chegava à base de dados (erro P1001).
+- **O que foi aproveitado:** a correção da sintaxe das variáveis, a passagem dos valores fixos para o `.env` e o uso de `127.0.0.1` em vez de `localhost`.
+- **O que não foi aproveitado:** a primeira explicação para o erro P1001 (contentor parado) estava errada; o contentor estava a correr.
+- **Onde:** [`docker-compose.yml`](../docker-compose.yml), `.env.example`, `backend/.env.example`; pull request #8.
+- **Código gerado pela IA:** não.
+
+### 2026-12-22 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** explicação de conceito e revisão de código (Prisma).
+- **O que foi pedido:** que versão do Prisma usar, como o configurar, e rever o esquema das cinco entidades e o SQL das migrações.
+- **O que foi aproveitado:** a escolha da versão 6; correções apontadas pela IA e escritas por mim (campos opcionais, nomes, relações em falta); as sugestões de usar `Restrict` nas reservas e `Cascade` nas entregas de webhooks, o índice para as sobreposições e limites de tamanho nos textos.
+- **O que não foi aproveitado:** a sugestão de deixar os modelos dos webhooks para o Guilherme, porque o plano atribui o esquema ao Rodrigo.
+- **Onde:** [`schema.prisma`](../backend/prisma/schema.prisma) e migrações `inicial` e `webhooks`; pull request #8.
+- **Código gerado pela IA:** não. O SQL das migrações é gerado pelo Prisma a partir do esquema.
+
+### 2026-12-22 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** documentação.
+- **O que foi pedido:** atualizar o plano (meta de entrega a 29 de dezembro, cortes e variável da porta) e rever a descrição do pull request da base de dados.
+- **O que foi aproveitado:** o texto atualizado do plano e a versão final da descrição, redigida pela IA a partir do meu rascunho.
+- **Onde:** [`PLANO.md`](PLANO.md) e pull request #8.
+- **Código gerado pela IA:** não.
+
+### 2026-12-22 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** explicação de conceito (base de dados de testes).
+- **O que foi pedido:** como criar uma base separada para os testes automáticos.
+- **O que foi aproveitado:** a explicação de que o PostgreSQL só corre os scripts de inicialização com o volume vazio, e um exemplo da sintaxe com outro nome de base.
+- **Onde:** [`criar-base-testes.sql`](../docker/initdb/criar-base-testes.sql), [`docker-compose.yml`](../docker-compose.yml) e `.nvmrc`.
+- **Código gerado pela IA:** o script tem uma única instrução, igual à do exemplo com o nome mudado. O comando que criou o `.nvmrc` foi indicado pela IA.
+
+### 2026-12-23 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** explicação de conceito e revisão de código (seed).
+- **O que foi pedido:** como estruturar o `seed.js` e rever o que fui escrevendo.
+- **O que foi aproveitado:** um exemplo de estrutura com outro tema (biblioteca), que segui; a ordem de apagar os dados por causa do `Restrict`; a lista dos 8 recursos; as correções apontadas na revisão (nomes dos modelos, `process.exitCode`, `requerAprovacao`).
+- **Onde:** [`seed.js`](../backend/prisma/seed.js), `backend/package.json` e `backend/prisma.config.ts`; ramo `feat/seed`.
+- **Código gerado pela IA:** o `seed.js` foi escrito por mim a partir do exemplo. As duas linhas de configuração que ligam o comando `seed` foram indicadas pela IA.
+
+### 2026-12-23 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** documentação.
+- **O que foi pedido:** redigir as entradas de 22 e 23 de dezembro deste registo, a partir das conversas desses dias.
+- **O que foi aproveitado:** o texto das entradas, revisto por mim.
+- **Onde:** `docs/IA.md`.
+- **Código gerado pela IA:** não.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Não gerou código do projeto |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão de código, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas |
