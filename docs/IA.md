@@ -144,6 +144,15 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `docs/IA.md`.
 - **Código gerado pela IA:** não.
 
+### 2026-12-24 — Guilherme Caçador — groak bot lol
+
+- **Finalidade:** parte do código
+- **O que foi pedido:** Criação de uma parte do ficheiro
+- **O que foi aproveitado:** O ficheiro em si, porque foi editado de forma humana.
+- **Onde:** `tema.css` no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana.
+
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
@@ -151,3 +160,4 @@ Atualizar no fim, a partir das entradas acima.
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
 | Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão de código, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas |
+| gark bot lol | Guilherme Caçador | ... |
