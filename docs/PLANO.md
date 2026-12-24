@@ -140,14 +140,14 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 - [ ] Ambos (manhã, 1 h): rever juntos as tabelas do modelo de dados e fechar o esquema
 - [x] Rodrigo: `docker-compose.yml`, `schema.prisma`, primeira migração, `seed.js`
-- [ ] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
+- [x] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
 - [ ] Guilherme: Vite + React Router, `tema.css`, `Layout`, `BarraTopo`, `api.js`, componentes base e os três estados de ecrã
 - [ ] Guilherme: ESLint + Prettier; `GET /saude`; esboço da grelha
 - [ ] Ambos: primeiro teste com `node:test` e `supertest` a passar
 
 ### Quarta, 23 de dezembro — Identidade e catálogo
 
-- [ ] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
+- [x] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
 - [ ] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
 - [ ] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
 - [ ] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI
