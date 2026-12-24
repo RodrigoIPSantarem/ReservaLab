@@ -308,8 +308,8 @@ Cada entrada de `docs/DECISOES.md` tem: número e título, data, autor e revisor
 
 ### Regras de utilização de IA do grupo
 
-- A IA **não escreve código** do projeto. Pode explicar conceitos e mensagens de erro, rever código escrito por vocês, sugerir correções por palavras e ajudar na lógica.
-- Se uma sugestão da IA levar a uma alteração, é escrita por quem a vai defender e mencionada na descrição do pull request.
+- Até 23 de dezembro, a IA não escrevia código do projeto. A partir de 24 de dezembro pode gerar código, sempre declarado em `docs/IA.md`, e só entra depois de lido, testado e compreendido pelos dois.
+- A ajuda de IA é mencionada na descrição do pull request.
 - Cada utilização relevante fica em `docs/IA.md`: data, quem, ferramenta, finalidade, o que foi aproveitado. No fim, a declaração do README resume esse registo.
 - Este plano foi preparado com ajuda do Claude e isso também entra na declaração.
 
