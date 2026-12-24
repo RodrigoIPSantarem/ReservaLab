@@ -4,8 +4,9 @@ O enunciado do Projeto Aplicado (secção 7) permite usar ferramentas de IA, des
 
 ## Regras do grupo
 
-- A IA **não escreve código** do projeto. Pode explicar conceitos e mensagens de erro, rever código escrito por nós, sugerir correções por palavras e ajudar na lógica.
-- Se uma sugestão da IA levar a uma alteração, é escrita por quem a vai defender e mencionada na descrição do pull request.
+- Até 23 de dezembro, a IA não escrevia código do projeto. **A partir de 24 de dezembro pode gerar código**, por falta de tempo, como o enunciado permite. Cada entrada diz se houve código gerado e em que ficheiros.
+- O código gerado só entra no projeto depois de lido, testado e compreendido por quem o vai defender.
+- A ajuda de IA é mencionada na descrição do pull request.
 - Todo o código e todas as decisões têm de ser compreendidos e explicáveis pelos dois membros, incluindo as partes em que houve ajuda de IA.
 - Cada utilização relevante é registada aqui no próprio dia, por quem a fez.
 
@@ -23,7 +24,7 @@ Uma entrada por utilização relevante (uma conversa ou sessão com um objetivo)
 - **O que foi aproveitado:** o que entrou no projeto e de que forma (ideia, explicação, correção escrita por nós).
 - **O que não foi aproveitado:** sugestões rejeitadas e porquê (se houver).
 - **Onde:** ficheiros, pull request ou issue afetados.
-- **Código gerado pela IA:** não.
+- **Código gerado pela IA:** não | em parte | sim, e em que ficheiros.
 ```
 
 Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) como entradas próprias.
@@ -144,6 +145,31 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `docs/IA.md`.
 - **Código gerado pela IA:** não.
 
+### 2026-12-23 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** explicação de conceito, revisão de código e documentação (reservas do seed).
+- **O que foi pedido:** como criar as reservas de demonstração com datas relativas a hoje e rever o que escrevi.
+- **O que foi aproveitado:** a tabela das 15 reservas, as instruções de `Date` usadas na função `dataRelativa`, as correções apontadas (datas de decisão e cancelamento no futuro) e a descrição do pull request #17, redigida pela IA.
+- **Onde:** [`seed.js`](../backend/prisma/seed.js); pull request #17.
+- **Código gerado pela IA:** não. O ficheiro foi escrito por mim a partir dessas indicações.
+
+### 2026-12-23 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** explicação de conceito, revisão de código e documentação (base da API).
+- **O que foi pedido:** como organizar o esqueleto do Express e a configuração do JWT, e rever o que escrevi.
+- **O que foi aproveitado:** a lista de ficheiros, a ordem dos middlewares, os tipos de erro a distinguir, um exemplo de classe de erro com outro tema, o comando `dev`, a verificação do segredo JWT e a descrição do pull request #23, redigida pela IA.
+- **O que não foi aproveitado:** o primeiro valor de exemplo para o `JWT_SEGREDO`, que passava na própria verificação e foi corrigido.
+- **Onde:** `backend/src/`, `backend/.env.example`; pull request #23.
+- **Código gerado pela IA:** não. O código foi escrito por mim a partir dessas indicações.
+
+### 2026-12-24 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código, testes e documentação (registo, login e sessão).
+- **O que foi pedido:** rever e testar a minha primeira versão da autenticação, aplicar as correções e escrever os testes automáticos.
+- **O que foi aproveitado:** a versão corrigida (erro 500 quando a base de dados falha, limite de 72 bytes na palavra-passe, mensagens em português, limite global de pedidos, registo dos logins falhados, separação em `dto`, `validacao` e `limites`) e os testes T01 a T07 e T10. As entradas de 23 e 24 de dezembro deste registo também foram redigidas pela IA.
+- **Onde:** `backend/src/`, `backend/testes/`, `backend/package.json`.
+- **Código gerado pela IA:** sim, a partir da minha primeira versão. Os testes foram gerados na totalidade.
+
 ### 2026-12-24 — Guilherme Caçador — Grok Bot
 
 - **Finalidade:** parte do código
@@ -166,6 +192,6 @@ Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão de código, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
