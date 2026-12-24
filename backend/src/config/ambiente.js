@@ -8,6 +8,11 @@ const porta = Number(process.env.PORTA || 3000);
 // Lê a origem permitida para pedidos feitos pelo browser.
 const corsOrigem = process.env.CORS_ORIGEM;
 
+// Lê o segredo JWT e a validade dos tokens.
+// Se JWT_VALIDADE não existir, os tokens duram 30 minutos.
+const jwtSegredo = process.env.JWT_SEGREDO;
+const jwtValidade = process.env.JWT_VALIDADE || "30m";
+
 // Lê o endereço de ligação à base de dados PostgreSQL.
 const databaseUrl = process.env.DATABASE_URL;
 
@@ -26,8 +31,17 @@ if (!corsOrigem) {
     );
 }
 
+// Um segredo em falta ou curto faz a API parar logo ao arrancar.
+if (!jwtSegredo || jwtSegredo.length < 32) {
+    throw new Error(
+        "JWT_SEGREDO tem de existir e ter pelo menos 32 caracteres. Gera um segredo e coloca-o em backend/.env."
+    );
+}
+
 // Disponibiliza as configurações usadas pela aplicação.
 module.exports = {
     porta,
     corsOrigem,
+    jwtSegredo,
+    jwtValidade,
 };
