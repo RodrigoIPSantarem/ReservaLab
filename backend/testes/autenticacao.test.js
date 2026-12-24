@@ -2,26 +2,26 @@
 require("./ambiente");
 const { test, before, after, describe } = require("node:test");
 const assert = require("node:assert/strict");
-const request = require("supertest");
 const jwt = require("jsonwebtoken");
-const app = require("../src/app");
-const { prisma, limparBase } = require("./base");
+const { prisma, prepararTestes, terminarTestes } = require("./base");
 
 const PASSWORD = "palavra-passe-de-teste";
 
-const registar = (dados) => request(app).post("/api/v1/auth/registo").send(dados);
-const entrar = (email, password) => request(app).post("/api/v1/auth/login").send({ email, password });
-const verSessao = (token) =>
-  request(app).get("/api/v1/auth/eu").set("Authorization", `Bearer ${token}`);
+// Serve para fazer pedidos à API. Fica pronto no before.
+let api;
+
+// Atalhos para os pedidos que se repetem.
+const registar = (dados) => api.post("/api/v1/auth/registo").send(dados);
+const entrar = (email, password) => api.post("/api/v1/auth/login").send({ email, password });
+const verSessao = (token) => api.get("/api/v1/auth/eu").set("Authorization", `Bearer ${token}`);
 
 before(async () => {
-  await limparBase();
+  api = await prepararTestes();
   // Conta usada por vários testes. Os que a alteram criam a sua própria conta.
   await registar({ nome: "Ana Teste", email: "ana@exemplo.pt", password: PASSWORD });
 });
 
-// Sem isto a ligação ficava aberta e o npm test não terminava.
-after(() => prisma.$disconnect());
+after(terminarTestes);
 
 describe("Registo", () => {
   test("T01 registo válido devolve 201 sem o hash da palavra-passe", async () => {
@@ -103,7 +103,7 @@ describe("Login", () => {
 
 describe("Sessão", () => {
   test("T07 sem token devolve 401", async () => {
-    const res = await request(app).get("/api/v1/auth/eu");
+    const res = await api.get("/api/v1/auth/eu");
     assert.equal(res.status, 401);
   });
 
