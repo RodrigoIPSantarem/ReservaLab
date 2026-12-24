@@ -144,7 +144,7 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `docs/IA.md`.
 - **Código gerado pela IA:** não.
 
-### 2026-12-24 — Guilherme Caçador — groak bot lol
+### 2026-12-24 — Guilherme Caçador — Grok Bot
 
 - **Finalidade:** parte do código
 - **O que foi pedido:** Criação de uma parte do ficheiro
@@ -152,6 +152,13 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `tema.css` no frontend.
 - **Código gerado pela IA:** Parte, o resto foi criado de forma humana.
 
+### 2026-12-24 — Guilherme Caçador — Grok Bot e Google
+
+- **Finalidade:** parte do código
+- **O que foi pedido:** Melhoria dos códigos
+- **O que foi aproveitado:** Parte das soluções geradas.
+- **Onde:** Ficheiros no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
 
 ## Resumo para a declaração do README
 
@@ -160,4 +167,5 @@ Atualizar no fim, a partir das entradas acima.
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
 | Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão de código, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas |
-| gark bot lol | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
+| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
+| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
