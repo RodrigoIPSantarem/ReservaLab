@@ -1,0 +1,30 @@
+// Configura o Express: proteções HTTP, leitura do pedido, rotas e erros.
+// Recebe a origem CORS da configuração e encaminha pedidos para os middlewares.
+const express = require("express");
+const helmet = require("helmet");
+const cors = require("cors");
+const { corsOrigem } = require("./config/ambiente");
+const { naoEncontrado, tratarErros } = require("./middlewares/erros");
+
+const app = express();
+
+// Acrescenta cabeçalhos HTTP de segurança às respostas.
+app.use(helmet());
+
+// Permite pedidos do frontend configurado e bloqueia outras origens no browser.
+app.use(cors({ origin: corsOrigem }));
+
+// Lê corpos JSON e rejeita pedidos com mais de 10 kB.
+app.use(express.json({ limit: "10kb" }));
+
+// As rotas da API serão registadas aqui, todas debaixo de /api/v1.
+const rotasApi = express.Router();
+app.use("/api/v1", rotasApi);
+
+// Tem de vir depois das rotas para apanhar caminhos que nenhuma delas tratou.
+app.use(naoEncontrado);
+
+// O middleware de erros tem de ser o último para receber erros anteriores.
+app.use(tratarErros);
+
+module.exports = app;
