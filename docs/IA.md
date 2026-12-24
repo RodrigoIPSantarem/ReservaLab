@@ -160,4 +160,4 @@ Atualizar no fim, a partir das entradas acima.
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
 | Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão de código, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas |
-| gark bot lol | Guilherme Caçador | Suporte | ... |
+| gark bot lol | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
