@@ -1,5 +1,6 @@
 // Funções partilhadas por todos os ficheiros de teste.
 const { once } = require("node:events");
+const jwt = require("jsonwebtoken");
 const request = require("supertest");
 const app = require("../src/app");
 const prisma = require("../src/db/prisma");
@@ -34,4 +35,15 @@ async function terminarTestes() {
   await prisma.$disconnect();
 }
 
-module.exports = { prisma, prepararTestes, terminarTestes };
+// Cria um utilizador diretamente na base e devolve o token dele.
+// Não passa pelo login, que é lento por causa do bcrypt e já está testado à parte.
+async function criarSessao(nome, papel) {
+  const email = `${nome.toLowerCase()}@exemplo.pt`;
+  const utilizador = await prisma.utilizador.create({
+    data: { nome, email, papel, passwordHash: "nao-usado-nestes-testes" },
+  });
+  const token = jwt.sign({ sub: String(utilizador.id) }, process.env.JWT_SEGREDO);
+  return { utilizador, token };
+}
+
+module.exports = { prisma, prepararTestes, terminarTestes, criarSessao };
