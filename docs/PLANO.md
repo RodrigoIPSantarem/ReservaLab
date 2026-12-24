@@ -132,22 +132,22 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 - [ ] Ambos: ler este plano e combinar as horas de trabalho de cada dia
 - [ ] Ambos: perguntar ao professor a hora-limite de entrega e a data da defesa
-- [ ] Rodrigo: criar o repositório `reservalab`, convidar o Guilherme, proteger `main`, `.gitignore`, `.nvmrc`, `.env.example`, README inicial e `docs/PLANO.md`
-- [ ] Guilherme: GitHub Projects e Issues para cada tarefa abaixo, com responsável
+- [x] Rodrigo: criar o repositório `reservalab`, convidar o Guilherme, proteger `main`, `.gitignore`, `.nvmrc`, `.env.example`, README inicial e `docs/PLANO.md`
+- [x] Guilherme: GitHub Projects e Issues para cada tarefa abaixo, com responsável
 - [ ] Ambos: Node 24, WSL 2 e Docker Desktop instalados (testar com `docker run hello-world`); clonar e abrir o projeto
 
 ### Terça, 22 de dezembro — Fundações
 
 - [ ] Ambos (manhã, 1 h): rever juntos as tabelas do modelo de dados e fechar o esquema
-- [ ] Rodrigo: `docker-compose.yml`, `schema.prisma`, primeira migração, `seed.js`
-- [ ] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
+- [x] Rodrigo: `docker-compose.yml`, `schema.prisma`, primeira migração, `seed.js`
+- [x] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
 - [ ] Guilherme: Vite + React Router, `tema.css`, `Layout`, `BarraTopo`, `api.js`, componentes base e os três estados de ecrã
 - [ ] Guilherme: ESLint + Prettier; `GET /saude`; esboço da grelha
 - [ ] Ambos: primeiro teste com `node:test` e `supertest` a passar
 
 ### Quarta, 23 de dezembro — Identidade e catálogo
 
-- [ ] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
+- [x] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
 - [ ] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
 - [ ] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
 - [ ] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI

@@ -641,6 +641,8 @@ reservalab/
 | Ferramenta | Quem | Finalidade | Contributo |
 | --- | --- | --- | --- |
 | Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos e documentação (21 de dezembro de 2026) | Proposta de tema, desenho da solução, protótipos visuais da interface (só como referência), divisão do trabalho e plano diário; organização do Docker em equipa; estrutura inicial deste README, de `docs/PLANO.md`, de `docs/IA.md` e de `docs/DECISOES.md` (decisões D01 a D17, a rever pelo grupo). Não gerou código do projeto |
+| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
+| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
 
 O registo detalhado de cada utilização está em [`docs/IA.md`](docs/IA.md).
 
