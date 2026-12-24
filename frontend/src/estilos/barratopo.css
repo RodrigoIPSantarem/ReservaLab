@@ -1,0 +1,25 @@
+nav {
+  background-color: var(--cor-superficie);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.links {
+  display: flex;
+  list-style: none;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--cor-primaria);
+}
+
+.logo {
+  font-weight: 600;
+  color: var(--cor-texto);
+}

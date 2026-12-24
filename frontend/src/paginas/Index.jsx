@@ -5,8 +5,7 @@ export default function Index() {
   return (
     <div>
       <title>ReservaLab</title>
-      <h1>ReservaLab</h1>
-      <><Botao texto="Entrar" acao={() => navigate('/entrar')}/> <Botao texto="Registo" acao={() => navigate('/registo')}/></>
+      <h1>Página ainda em desenvolvimento</h1>
     </div>
   );
 }
