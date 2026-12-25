@@ -1,0 +1,156 @@
+/* Grelha semanal. As cores e os estados estão descritos no README. */
+
+.grelha-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.grelha {
+  background-color: var(--cor-superficie);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* 56px para as horas e o resto dividido por 7 dias iguais. */
+.grelha-dias,
+.grelha-corpo {
+  display: grid;
+  grid-template-columns: 56px repeat(7, 1fr);
+}
+
+/* O primeiro dia salta a coluna das horas. */
+.grelha-dias .dia:first-child {
+  grid-column: 2;
+}
+
+/* No computador o dia é só um título, por isso não parece um botão nem se clica. */
+.dia {
+  background: none;
+  color: var(--cor-texto);
+  padding: 8px 0;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.dia-hoje {
+  color: var(--cor-primaria);
+  text-decoration: underline;
+}
+
+/* Cada dia tem 30 linhas de meia hora. O grid-row de cada bloco vem do JSX. */
+.coluna,
+.coluna-horas {
+  display: grid;
+  grid-template-rows: repeat(30, 24px);
+}
+
+.coluna {
+  border-left: 1px solid #dde1e7;
+}
+
+.coluna-horas {
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+}
+
+/* Livre: branco. A hora só aparece quando se passa o rato ou se chega com o teclado. */
+.bloco-livre {
+  background-color: var(--cor-superficie);
+  color: transparent;
+  border-top: 1px solid #eceff3;
+  border-radius: 0;
+  padding: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bloco-livre:hover,
+.bloco-livre:focus-visible {
+  background-color: var(--cor-primaria);
+  color: var(--cor-superficie);
+}
+
+/* Já passou ou ainda não abriu: riscas, para não depender só da cor. */
+.bloco-fechado {
+  background: repeating-linear-gradient(135deg, #f6f7f9 0 6px, #eceff3 6px 8px);
+}
+
+.bloco-reserva {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* numa reserva de meia hora só cabe a primeira linha */
+  margin: 1px 2px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.bloco-ocupado {
+  background-color: #d8dde4;
+  color: var(--cor-texto);
+}
+
+.bloco-aprovada {
+  background-color: var(--cor-sucesso);
+  color: var(--cor-superficie);
+}
+
+.bloco-pendente {
+  background-color: #fdf1de;
+  color: var(--cor-aviso-texto);
+  border: 2px dashed var(--cor-aviso);
+}
+
+/* Telemóvel: só cabe um dia. Os títulos passam a botões para o escolher. */
+@media (max-width: 700px) {
+  .grelha-dias {
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 8px;
+  }
+
+  .grelha-dias .dia:first-child {
+    grid-column: auto;
+  }
+
+  .dia {
+    pointer-events: auto;
+  }
+
+  /* O número por baixo do nome, para os 7 dias caberem. */
+  .dia strong {
+    display: block;
+  }
+
+  .dia[aria-pressed="true"] {
+    background-color: var(--cor-primaria);
+    color: var(--cor-superficie);
+  }
+
+  .grelha-corpo {
+    grid-template-columns: 56px 1fr;
+  }
+
+  .coluna {
+    grid-template-rows: repeat(
+      30,
+      40px
+    ); /* maior, para se acertar com o dedo */
+  }
+
+  .coluna-horas {
+    grid-template-rows: repeat(30, 40px);
+  }
+
+  .coluna:not(.coluna-visivel) {
+    display: none;
+  }
+
+  /* Com o dedo não há "passar por cima", por isso a hora fica sempre à vista. */
+  .bloco-livre {
+    color: var(--cor-texto-suave);
+  }
+}

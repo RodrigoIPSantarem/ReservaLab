@@ -219,12 +219,20 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/` (`servicos/utilizadores.js`, `rotas/utilizadores.js`, `validacao/utilizadores.js`, `validacao/comum.js`), `backend/testes/utilizadores.test.js` e a pasta `cliente/`.
 - **Código gerado pela IA:** sim, na totalidade.
 
+### 2026-12-25 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código e testes manuais no browser (páginas das reservas).
+- **O que foi pedido:** escrever a sessão no frontend e as páginas Entrar, Registo, recurso com a grelha semanal, nova reserva e As minhas reservas, segundo o README e os esboços, com os componentes base já feitos pelo Guilherme.
+- **O que foi aproveitado:** todas as páginas pedidas, a proteção das rotas e as ligações da barra do topo conforme a sessão.
+- **Onde:** `frontend/src/` (`contexto/`, `utils/datas.js`, `servicos/pedidos.js`, `RotaProtegida`, `GrelhaSemanal`, `FormularioReserva`, `ListaReservas`, `BarraTopo`, `App.jsx`, as quatro páginas e os estilos `formulario.css`, `grelha.css` e `reservas.css`).
+- **Código gerado pela IA:** sim, na totalidade, exceto o que já existia em `App.jsx`, `BarraTopo.jsx` e `barratopo.css`.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos e testes automáticos |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |

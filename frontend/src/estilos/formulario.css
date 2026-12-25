@@ -1,0 +1,38 @@
+/* Formulários: Entrar, Registo e Nova reserva. */
+
+/* Centra o login e o registo, que são estreitos. */
+.pagina-formulario {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Os campos ficam uns por baixo dos outros, com 16px entre eles. */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formulario label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.formulario input,
+.formulario select {
+  width: 100%;
+  padding: 8px;
+  font: inherit; /* sem isto o browser usa outra letra nos campos */
+  color: var(--cor-texto);
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-neutra);
+  border-radius: 8px;
+}
+
+/* Início e Fim na mesma linha, com a mesma largura. */
+.lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
