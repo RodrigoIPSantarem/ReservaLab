@@ -18,7 +18,7 @@ export async function Requisicao(UrlParametros, DadosAEnviar = {}) {
       try {
         const erroJson = await Resposta.json();
         detalhe =
-          erroJson.mensagem || erroJson.detail || erroJson.message || "";
+          erroJson.erro?.mensagem || erroJson.mensagem || erroJson.detail || erroJson.message || "";
       } catch {
         /*ignora*/
       }
