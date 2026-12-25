@@ -96,3 +96,4 @@ async function remover(id) {
     throw erro;
   }
 }
+module.exports={ listar, encontrar, criar, atualizar, remover }
