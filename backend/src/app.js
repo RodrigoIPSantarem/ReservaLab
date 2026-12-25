@@ -9,6 +9,7 @@ const { naoEncontrado, tratarErros } = require("./middlewares/erros");
 const rotasAuth = require("./rotas/auth");
 const rotasOcupacao = require("./rotas/ocupacao");
 const rotasReservas = require("./rotas/reservas");
+const rotasSaude = require("./rotas/saude");
 
 const app = express();
 
@@ -29,6 +30,7 @@ const rotasApi = express.Router();
 rotasApi.use("/auth", rotasAuth);
 rotasApi.use("/recursos", rotasOcupacao);
 rotasApi.use("/reservas", rotasReservas);
+rotasApi.use("/saude", rotasSaude);
 app.use("/api/v1", rotasApi);
 
 // Tem de vir depois das rotas para apanhar caminhos que nenhuma delas tratou.

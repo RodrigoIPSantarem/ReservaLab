@@ -187,6 +187,30 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/` (`servicos/reservas.js`, `utils/datas.js`, `validacao/reservas.js`, `dto/reserva.js`, `rotas/reservas.js`, `rotas/ocupacao.js`) e `backend/testes/`.
 - **Código gerado pela IA:** sim, na totalidade.
 
+### 2026-12-24 — Guilherme Caçador — Grok Bot
+
+- **Finalidade:** parte do código
+- **O que foi pedido:** Criação de uma parte do ficheiro
+- **O que foi aproveitado:** O ficheiro em si, porque foi editado de forma humana.
+- **Onde:** `tema.css` no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana.
+
+### 2026-12-24 — Guilherme Caçador — Grok Bot e Google
+
+- **Finalidade:** parte do código
+- **O que foi pedido:** Melhoria dos códigos
+- **O que foi aproveitado:** Parte das soluções geradas.
+- **Onde:** Ficheiros no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
+
+### 2026-12-25 — Guilherme Caçador — Grok Bot e Google
+
+- **Finalidade:** criação e correção do código
+- **O que foi pedido:** Melhoria dos códigos e ajuda (último apenas ao Google)
+- **O que foi aproveitado:** Parte das soluções geradas.
+- **Onde:** Ficheiros no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
@@ -194,3 +218,5 @@ Atualizar no fim, a partir das entradas acima.
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
 | Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas e testes automáticos |
+| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
+| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
