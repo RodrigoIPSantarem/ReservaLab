@@ -227,12 +227,20 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `frontend/src/` (`contexto/`, `utils/datas.js`, `servicos/pedidos.js`, `RotaProtegida`, `GrelhaSemanal`, `FormularioReserva`, `ListaReservas`, `BarraTopo`, `App.jsx`, as quatro páginas e os estilos `formulario.css`, `grelha.css` e `reservas.css`).
 - **Código gerado pela IA:** sim, na totalidade, exceto o que já existia em `App.jsx`, `BarraTopo.jsx` e `barratopo.css`.
 
+### 2026-12-25 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** documentação da API (OpenAPI).
+- **O que foi pedido:** escrever o contrato OpenAPI das minhas rotas.
+- **O que foi aproveitado:** o documento com as rotas de autenticação, ocupação, reservas e utilizadores. Foi comparado com as respostas reais da API, e as 41 respostas documentadas coincidem.
+- **Onde:** `docs/openapi.yaml`.
+- **Código gerado pela IA:** sim, na totalidade.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas e testes automáticos |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documento OpenAPI e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
