@@ -186,6 +186,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** Ficheiros no frontend.
 - **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
 
+### 2026-12-25 — Guilherme Caçador — Grok Bot e Google
+
+- **Finalidade:** criação e correção do código
+- **O que foi pedido:** Melhoria dos códigos e ajuda (último apenas ao Google)
+- **O que foi aproveitado:** Parte das soluções geradas.
+- **Onde:** Ficheiros no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
