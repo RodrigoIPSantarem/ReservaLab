@@ -3,11 +3,15 @@ nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap; /* no telemóvel as ligações passam para a linha de baixo */
+  gap: 8px;
   padding: 16px 24px;
 }
 
 .links {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   list-style: none;
   gap: 16px;
   margin: 0;
