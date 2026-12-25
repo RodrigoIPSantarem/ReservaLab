@@ -142,7 +142,7 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 - [x] Rodrigo: `docker-compose.yml`, `schema.prisma`, primeira migração, `seed.js`
 - [x] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
 - [x] Guilherme: Vite + React Router, `tema.css`, `Layout`, `BarraTopo`, `api.js`, componentes base e os três estados de ecrã
-- [ ] Guilherme: ESLint + Prettier; `GET /saude`; esboço da grelha
+- [x] Guilherme: ESLint + Prettier; `GET /saude`; esboço da grelha
 - [ ] Ambos: primeiro teste com `node:test` e `supertest` a passar
 
 ### Quarta, 23 de dezembro — Identidade e catálogo
