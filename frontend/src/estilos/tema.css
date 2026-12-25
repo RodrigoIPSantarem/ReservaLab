@@ -1,14 +1,14 @@
 :root {
-  --cor-primaria: #1F5F8B;
-  --cor-fundo: #F6F7F9;
-  --cor-superficie: #FFFFFF;
-  --cor-texto: #1C2430;
-  --cor-texto-suave: #5B6675;
-  --cor-sucesso: #2E7D4F;
-  --cor-aviso: #B26A00;
-  --cor-aviso-texto: #8A5200;
-  --cor-erro: #B3261E;
-  --cor-neutra: #8A94A3;
+  --cor-primaria: #1f5f8b;
+  --cor-fundo: #f6f7f9;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1c2430;
+  --cor-texto-suave: #5b6675;
+  --cor-sucesso: #2e7d4f;
+  --cor-aviso: #b26a00;
+  --cor-aviso-texto: #8a5200;
+  --cor-erro: #b3261e;
+  --cor-neutra: #8a94a3;
 }
 
 *,
@@ -23,7 +23,7 @@ body {
   line-height: 1.5;
   background-color: var(--cor-fundo);
   color: var(--cor-texto);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   border-radius: 8px;
 }
 
@@ -32,14 +32,18 @@ body {
   outline-offset: 2px;
 }
 
-h1,h2,h3,h4,h5 {
+h1,
+h2,
+h3,
+h4,
+h5 {
   font-weight: 600;
 }
 
 button {
   background-color: var(--cor-primaria);
   color: var(--cor-superficie);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   border: none;
   border-radius: 8px;
   padding: 8px 16px;

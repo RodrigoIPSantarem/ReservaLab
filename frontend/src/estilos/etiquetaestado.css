@@ -1,0 +1,15 @@
+.etiqueta-aprovada {
+  color: var(--cor-sucesso);
+}
+
+.etiqueta-pendente {
+  color: var(--cor-aviso-texto);
+}
+
+.etiqueta-rejeitada {
+  color: var(--cor-erro);
+}
+
+.etiqueta-cancelada {
+  color: var(--cor-neutra);
+}
