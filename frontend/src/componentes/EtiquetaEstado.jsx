@@ -7,7 +7,7 @@ export default function EtiquetaEstado({ estado }) {
     CANCELADA: "Cancelada",
   };
   return (
-    <span className={`estado-${estado?.toLowerCase()}`}>
+    <span className={`etiqueta-${estado?.toLowerCase()}`}>
       {estados[estado] || estado}
     </span>
   );
