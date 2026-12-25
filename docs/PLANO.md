@@ -108,9 +108,10 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | `/as-minhas-reservas` | As minhas reservas | Rodrigo |
 | `/admin/pedidos` | Pedidos pendentes | Guilherme |
 | `/admin/recursos` | Gestão de recursos | Guilherme |
+| `/admin/utilizadores` | Utilizadores | Rodrigo |
 | `*` | Página não encontrada | Guilherme |
 
-As páginas `/admin/webhooks` e `/admin/utilizadores` foram cortadas por causa do prazo; essas operações demonstram-se pelo Swagger UI e pela coleção Postman.
+A página `/admin/webhooks` foi cortada por causa do prazo; essas operações demonstram-se pelo Swagger UI e pela coleção Postman.
 
 ## Plano dia a dia
 
@@ -121,7 +122,7 @@ A meta é entregar a 29 de dezembro de 2026, até às 23:59, um dia antes do pra
 | O que sai ou fica mais simples | Em vez disso | No README |
 | --- | --- | --- |
 | Tabela RegistoAuditoria | Login falhado e decisões do ADMIN ficam no log do servidor, sem dados sensíveis | Limitação declarada |
-| Páginas `/admin/webhooks` e `/admin/utilizadores` | As operações existem na API e demonstram-se pelo Swagger UI e pela coleção Postman | Indicado na lista de páginas |
+| Página `/admin/webhooks` | As operações existem na API e demonstram-se pelo Swagger UI e pela coleção Postman | Indicado na lista de páginas |
 | Restrição `EXCLUDE` no PostgreSQL, identidade externa no cliente, GitHub Actions | Ficam de fora | Trabalho futuro |
 | Relatório HTML do Newman | Coleção Postman exportada e capturas de ecrã | Evidências |
 | Esboços de três páginas | Só o esboço da grelha | — |
