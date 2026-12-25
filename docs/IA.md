@@ -170,6 +170,23 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/`, `backend/testes/`, `backend/package.json`.
 - **Código gerado pela IA:** sim, a partir da minha primeira versão. Os testes foram gerados na totalidade.
 
+### 2026-12-24 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** depuração de erro (testes).
+- **O que foi pedido:** perceber porque é que os testes falhavam no meu computador com `ECONNRESET`.
+- **O que foi aproveitado:** o diagnóstico de que o AdGuard filtrava as ligações locais. Com a opção "Filter localhost" desligada, os 11 testes passaram.
+- **O que não foi aproveitado:** a primeira explicação (o `supertest` abrir um servidor por pedido) estava errada. A alteração ficou, por deixar os testes mais simples.
+- **Onde:** `backend/testes/base.js`.
+- **Código gerado pela IA:** sim, em `backend/testes/base.js`.
+
+### 2026-12-24 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código e testes (reservas).
+- **O que foi pedido:** escrever criar, listar, ver e cancelar reservas e a ocupação pública, segundo as regras R1 a R7, R10 e R11 do README, com testes.
+- **O que foi aproveitado:** o código e os testes T09, T11 a T18 e T20. A espera entre repetições da transação foi acrescentada depois de um teste com 10 pedidos em simultâneo.
+- **Onde:** `backend/src/` (`servicos/reservas.js`, `utils/datas.js`, `validacao/reservas.js`, `dto/reserva.js`, `rotas/reservas.js`, `rotas/ocupacao.js`) e `backend/testes/`.
+- **Código gerado pela IA:** sim, na totalidade.
+
 ### 2026-12-24 — Guilherme Caçador — Grok Bot
 
 - **Finalidade:** parte do código
@@ -186,12 +203,36 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** Ficheiros no frontend.
 - **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
 
+### 2026-12-25 — Guilherme Caçador — Grok Bot e Google
+
+- **Finalidade:** criação e correção do código
+- **O que foi pedido:** Melhoria dos códigos e ajuda (último apenas ao Google)
+- **O que foi aproveitado:** Parte das soluções geradas.
+- **Onde:** Ficheiros no frontend.
+- **Código gerado pela IA:** Parte, o resto foi criado de forma humana e reutilizado do trabalho anterior.
+
+### 2026-12-25 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código, testes e documentação (utilizadores e cliente).
+- **O que foi pedido:** escrever a gestão de utilizadores e o cliente de linha de comandos, segundo o README, e resolver os conflitos ao juntar as reservas ao `main`.
+- **O que foi aproveitado:** `GET /utilizadores` e `PATCH /utilizadores/:id/papel`, o cliente completo com o seu README, os testes T08 (parte dos utilizadores) e T26.
+- **Onde:** `backend/src/` (`servicos/utilizadores.js`, `rotas/utilizadores.js`, `validacao/utilizadores.js`, `validacao/comum.js`), `backend/testes/utilizadores.test.js` e a pasta `cliente/`.
+- **Código gerado pela IA:** sim, na totalidade.
+
+### 2026-12-25 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código e testes manuais no browser (páginas das reservas).
+- **O que foi pedido:** escrever a sessão no frontend e as páginas Entrar, Registo, recurso com a grelha semanal, nova reserva e As minhas reservas, segundo o README e os esboços, com os componentes base já feitos pelo Guilherme.
+- **O que foi aproveitado:** todas as páginas pedidas, a proteção das rotas e as ligações da barra do topo conforme a sessão.
+- **Onde:** `frontend/src/` (`contexto/`, `utils/datas.js`, `servicos/pedidos.js`, `RotaProtegida`, `GrelhaSemanal`, `FormularioReserva`, `ListaReservas`, `BarraTopo`, `App.jsx`, as quatro páginas e os estilos `formulario.css`, `grelha.css` e `reservas.css`).
+- **Código gerado pela IA:** sim, na totalidade, exceto o que já existia em `App.jsx`, `BarraTopo.jsx` e `barratopo.css`.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação e testes automáticos |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |

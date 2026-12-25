@@ -1,0 +1,16 @@
+{
+  "name": "reservalab",
+  "version": "1.0.0",
+  "description": "Cliente de linha de comandos do ReservaLab",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "reservalab": "src/reservalab.js"
+  },
+  "scripts": {
+    "test": "node --test \"testes/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
