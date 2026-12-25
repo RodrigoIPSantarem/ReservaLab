@@ -9,6 +9,7 @@ export async function Requisicao(UrlParametros, DadosAEnviar = {}) {
   try {
     const Resposta = await fetch(Url, DadosAEnviar);
     if (!Resposta.ok) {
+      let erroJson = null;
       if (Resposta.status === 401 && token) {
         sessionStorage.removeItem("token");
         window.location.href = "/entrar";
@@ -16,15 +17,19 @@ export async function Requisicao(UrlParametros, DadosAEnviar = {}) {
       }
       let detalhe = "";
       try {
-        const erroJson = await Resposta.json();
+        erroJson = await Resposta.json();
         detalhe =
           erroJson.erro?.mensagem || erroJson.mensagem || erroJson.detail || erroJson.message || "";
       } catch {
         /*ignora*/
       }
-      throw new Error(
+      const erro = new Error(
         `Ocorreu um erro ${Resposta.status}${detalhe ? `: ${detalhe}` : " sem detalhes."}`,
       );
+      erro.status = Resposta.status;
+      erro.codigo = erroJson?.erro?.codigo;
+      erro.detalhes = erroJson?.erro?.detalhes;
+      throw erro;
     }
     if (Resposta.status === 204) return { resposta: true };
     const Dados = await Resposta.text();
