@@ -1,3 +1,4 @@
+import "../estilos/carregando.css";
 export default function Carregando({ mensagem = "A carregar..." }) {
   return (
     <div className="loading-container" role="status">
