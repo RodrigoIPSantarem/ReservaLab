@@ -1,7 +1,4 @@
-import { useNavigate } from 'react-router-dom';
-import Botao from '../componentes/Botao.jsx';
 export default function Index() {
-  const navigate=useNavigate();
   return (
     <div>
       <title>ReservaLab</title>

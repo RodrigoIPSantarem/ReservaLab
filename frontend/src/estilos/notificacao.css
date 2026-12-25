@@ -4,11 +4,11 @@
   right: 24px;
   z-index: 1000;
   display: flex;
-  align-items: center; gap: 16px;
+  align-items: center;
+  gap: 16px;
   padding: 16px;
   border-radius: 8px;
-  background-color:
-  var(--cor-superficie);
+  background-color: var(--cor-superficie);
 }
 
 .notificacao-sucesso {

@@ -1,4 +1,4 @@
-import '../estilos/cartao.css';
+import "../estilos/cartao.css";
 export default function Cartao({ children }) {
-  return (<div className="cartao">{children}</div>);
+  return <div className="cartao">{children}</div>;
 }

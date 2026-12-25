@@ -1,6 +1,15 @@
 import EstadoErro from "./EstadoErro.jsx";
-export default function CampoTexto({ id, etiqueta, valor, aoMudar, tipo = 'text', erro, obrigatorio = false, desativado = false }) {
-  return(
+export default function CampoTexto({
+  id,
+  etiqueta,
+  valor,
+  aoMudar,
+  tipo = "text",
+  erro,
+  obrigatorio = false,
+  desativado = false,
+}) {
+  return (
     <div>
       <label htmlFor={id}>{etiqueta}: </label>
       <input

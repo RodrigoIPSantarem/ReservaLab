@@ -1,6 +1,15 @@
 import EstadoErro from "./EstadoErro.jsx";
-export default function CampoSelecao({ id, opcoes, etiqueta, valor, aoMudar, erro, obrigatorio = false, desativado = false }) {
-  return(
+export default function CampoSelecao({
+  id,
+  opcoes,
+  etiqueta,
+  valor,
+  aoMudar,
+  erro,
+  obrigatorio = false,
+  desativado = false,
+}) {
+  return (
     <div>
       <label htmlFor={id}>{etiqueta}: </label>
       <select

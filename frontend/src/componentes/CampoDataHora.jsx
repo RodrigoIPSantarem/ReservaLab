@@ -1,6 +1,14 @@
 import CampoTexto from "./CampoTexto.jsx";
-export default function CampoDataHora({ id, etiqueta, valor, aoMudar, erro, obrigatorio = false, desativado = false }) {
-  return(
+export default function CampoDataHora({
+  id,
+  etiqueta,
+  valor,
+  aoMudar,
+  erro,
+  obrigatorio = false,
+  desativado = false,
+}) {
+  return (
     <CampoTexto
       tipo="datetime-local"
       id={id}
