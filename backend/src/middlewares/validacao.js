@@ -1,13 +1,14 @@
-// Verifica o corpo do pedido antes de ele chegar à rota.
+// Verifica os dados do pedido antes de eles chegarem à rota.
 // Serve para qualquer rota: router.post("/caminho", validar(esquema), ...)
 const ErroApp = require("../utils/ErroApp");
 
 // Recebe um esquema do Zod e devolve um middleware que o aplica.
-function validar(esquema) {
+// A origem diz onde estão os dados: "body" (corpo) ou "query" (?estado=PENDENTE).
+function validar(esquema, origem = "body") {
   return function (req, res, next) {
     // safeParse não lança erro: diz-nos em "success" se correu bem.
     // O "?? {}" trata um pedido sem corpo como um corpo vazio.
-    const resultado = esquema.safeParse(req.body ?? {});
+    const resultado = esquema.safeParse(req[origem] ?? {});
 
     if (!resultado.success) {
       // Junta todos os problemas, para o formulário mostrar cada um no seu campo.
@@ -24,4 +25,15 @@ function validar(esquema) {
   };
 }
 
-module.exports = { validar };
+// Verifica o :id do endereço e guarda-o como número em req.idValidado.
+function validarId(req, res, next) {
+  const id = Number(req.params.id);
+  // 2147483647 é o maior inteiro que a coluna id aceita no PostgreSQL.
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    throw new ErroApp(400, "VALIDACAO", "O identificador não é válido.");
+  }
+  req.idValidado = id;
+  next();
+}
+
+module.exports = { validar, validarId };

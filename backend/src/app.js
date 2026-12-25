@@ -7,6 +7,8 @@ const { corsOrigem } = require("./config/ambiente");
 const { limiteGlobal } = require("./middlewares/limites");
 const { naoEncontrado, tratarErros } = require("./middlewares/erros");
 const rotasAuth = require("./rotas/auth");
+const rotasOcupacao = require("./rotas/ocupacao");
+const rotasReservas = require("./rotas/reservas");
 const rotasSaude = require("./rotas/saude");
 
 const app = express();
@@ -26,6 +28,8 @@ app.use(express.json({ limit: "10kb" }));
 // Regista aqui as rotas da API, todas debaixo de /api/v1.
 const rotasApi = express.Router();
 rotasApi.use("/auth", rotasAuth);
+rotasApi.use("/recursos", rotasOcupacao);
+rotasApi.use("/reservas", rotasReservas);
 rotasApi.use("/saude", rotasSaude);
 app.use("/api/v1", rotasApi);
 
