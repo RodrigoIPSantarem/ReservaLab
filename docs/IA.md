@@ -235,6 +235,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `docs/openapi.yaml`.
 - **Código gerado pela IA:** sim, na totalidade.
 
+### 2026-12-25 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código (página de utilizadores).
+- **O que foi pedido:** recuperar uma das páginas cortadas do plano, porque houve tempo.
+- **O que foi aproveitado:** a página `/admin/utilizadores`, onde o técnico vê as contas e muda o papel.
+- **Onde:** `frontend/src/` (`paginas/Utilizadores.jsx`, `estilos/utilizadores.css`, `servicos/pedidos.js`, `App.jsx`, `BarraTopo.jsx`), `README.md`, `docs/PLANO.md` e `docs/DECISOES.md`.
+- **Código gerado pela IA:** sim, na totalidade.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.

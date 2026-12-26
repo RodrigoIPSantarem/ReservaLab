@@ -1,10 +1,10 @@
 // Pequenas ajudas à volta do Requisicao (api.js), para as páginas não repetirem código.
 import { Requisicao } from "./api.js";
 
-// Faz um POST com dados em JSON.
-export function enviar(caminho, dados = {}) {
+// Envia dados em JSON. Faz um POST, a não ser que se diga outro método, como "PATCH".
+export function enviar(caminho, dados = {}, metodo = "POST") {
   return Requisicao(caminho, {
-    method: "POST",
+    method: metodo,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(dados),
   });
