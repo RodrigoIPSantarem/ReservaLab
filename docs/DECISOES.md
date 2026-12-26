@@ -19,7 +19,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 | D09 | 404 em vez de 403 para reservas de outros utilizadores | Proposta |
 | D10 | WebSockets com a biblioteca `ws`, só para notificar | Proposta |
 | D11 | Webhooks assinados com HMAC e novas tentativas em memória | Proposta |
-| D12 | Validação com Zod em modo estrito | Proposta |
+| D12 | Validação com Zod, a ignorar campos a mais | Proposta |
 | D13 | Datas em UTC na base de dados e na API | Proposta |
 | D14 | Reservas e recursos não se apagam: mudam de estado | Proposta |
 | D15 | Cliente de linha de comandos em Node.js sem framework | Proposta |
@@ -67,10 +67,11 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** O prazo é curto (entrega a 30 de dezembro) e o enunciado exige ORM e persistência.
 
-**Decisão.** Node.js 24 LTS, Express 5, Prisma com PostgreSQL 16, React com Vite no frontend. É a pilha usada ao longo dos trabalhos práticos da unidade curricular.
+**Decisão.** Node.js 24 LTS, Express 5, Prisma 6 com PostgreSQL 16, React com Vite no frontend. É a pilha usada ao longo dos trabalhos práticos da unidade curricular.
 
 **Alternativas.**
 - Outra linguagem ou framework (NestJS, Spring): curva de aprendizagem incompatível com o prazo.
+- Prisma 7: mais recente, mas muda a configuração e a forma de criar o cliente, sem vantagem para este projeto.
 - SQLite: mais simples de instalar, mas comporta-se de forma diferente do PostgreSQL em concorrência e em tipos de data, e o PostgreSQL já foi usado no TP3.
 
 **Consequências.** O Express 5 trata os erros de funções `async` sem código extra. As migrações do Prisma ficam versionadas no Git.
@@ -114,14 +115,14 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** A regra R2 impede duas reservas ativas sobrepostas no mesmo recurso. Dois pedidos simultâneos podem passar ambos a verificação "não há conflito" se esta for feita fora de uma transação.
 
-**Decisão.** A verificação de sobreposição e a inserção correm na mesma transação Prisma com isolamento `Serializable`. Se o PostgreSQL abortar uma das transações por conflito, a API responde 409 `CONFLITO_HORARIO`. A condição de sobreposição é `novo.inicio < existente.fim` e `novo.fim > existente.inicio`, o que permite reservas encostadas (uma acaba às 10:00 e a outra começa às 10:00). A aprovação (R8) volta a usar a mesma verificação.
+**Decisão.** A verificação de sobreposição e a inserção correm na mesma transação Prisma com isolamento `Serializable`. Se o PostgreSQL abortar uma das transações por conflito, a API repete-a até 5 vezes, com uma espera ao acaso até 100 ms. Se não conseguir, responde 409 `CONFLITO_HORARIO`. A condição de sobreposição é `novo.inicio < existente.fim` e `novo.fim > existente.inicio`, o que permite reservas encostadas (uma acaba às 10:00 e a outra começa às 10:00). A aprovação (R8) volta a usar a mesma verificação.
 
 **Alternativas.**
 - Verificar sem transação: falha em concorrência.
 - `SELECT ... FOR UPDATE`: não bloqueia linhas que ainda não existem, que é precisamente o caso de duas inserções novas.
 - Restrição `EXCLUDE USING gist` no PostgreSQL: a mais robusta, mas exige SQL manual numa migração; cortada por causa do prazo (D17).
 
-**Consequências.** Há um teste (T15) que dispara dois pedidos em simultâneo e confirma que só um é criado.
+**Consequências.** Há um teste (T15) que dispara dois pedidos em simultâneo e confirma que só um é criado. A repetição é precisa porque o PostgreSQL às vezes aborta pedidos para salas diferentes, que não têm conflito nenhum.
 
 ---
 
@@ -204,15 +205,16 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ---
 
-## D12 — Validação com Zod em modo estrito
+## D12 — Validação com Zod, a ignorar campos a mais
 
 - **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
 
 **Contexto.** Todos os dados recebidos têm de ser validados no backend (formato, obrigatoriedade, limites). Campos inesperados, como `papel` no registo, não podem passar.
 
-**Decisão.** Um esquema Zod por corpo, query e parâmetro, aplicado por um middleware de validação. Os esquemas de objetos usam o modo estrito, que rejeita campos não previstos. Os erros devolvem o caminho de cada campo em `detalhes`. As regras que dependem da base de dados (sobreposição, limites por papel) ficam nos serviços.
+**Decisão.** Um esquema Zod por corpo, query e parâmetro, aplicado por um middleware de validação. Os campos não previstos são deitados fora: a rota só usa `req.dadosValidados`, nunca `req.body`. Os erros devolvem o caminho de cada campo em `detalhes`. As regras que dependem da base de dados (sobreposição, limites por papel) ficam nos serviços.
 
 **Alternativas.**
+- Zod em modo estrito, que recusa o pedido com 400: também seguro, mas um cliente que envie um campo a mais deixava de funcionar sem necessidade. Foi a ideia inicial.
 - `express-validator` ou Joi: equivalentes, mas o Zod dá mensagens por campo diretamente.
 - Validação manual em cada rota: repetitiva e fácil de esquecer.
 

@@ -1,0 +1,294 @@
+# Contrato das mensagens do ReservaLab, em AsyncAPI 3.0.
+# O openapi.yaml descreve pedidos e respostas. Este descreve mensagens que chegam sem ninguém as pedir.
+# Quando uma mensagem muda no código, tem de mudar aqui também.
+#
+# Está dividido em três partes:
+#   channels    por onde passam as mensagens
+#   operations  quem envia e quem recebe, sempre visto do lado do servidor da API
+#   components  o formato de cada mensagem
+#
+# Por agora tem as mensagens WebSocket. Os webhooks juntam-se aqui quando estiverem feitos.
+asyncapi: 3.0.0
+
+info:
+  title: ReservaLab - mensagens
+  version: 1.0.0
+  description: |
+    Avisos em tempo real das reservas de salas e equipamentos.
+
+    O WebSocket só serve para avisar. Reservar, cancelar e aprovar faz-se sempre pela API REST.
+
+    - **Formato:** cada mensagem é um objeto JSON com o campo `tipo`.
+    - **Sessão:** é opcional. Sem ela recebe-se a ocupação, que é pública. Para receber as
+      decisões das próprias reservas, envia-se `autenticar`.
+    - **Limites:** 1 kB por mensagem, 10 recursos por ligação e 60 mensagens a cada 30 segundos.
+    - **Ligação perdida:** os avisos enviados entretanto não se repetem. Ao voltar a ligar, é preciso
+      autenticar e subscrever outra vez, e pedir os dados atuais à API REST.
+
+defaultContentType: application/json
+
+servers:
+  desenvolvimento:
+    host: localhost:3000
+    protocol: ws
+    description: A mesma porta da API REST
+
+channels:
+  tempoReal:
+    address: /ws
+    title: Avisos em tempo real
+    description: |
+      Uma única ligação para tudo. O servidor fecha-a com o código 1008 se receber mensagens a mais,
+      e com o 1009 se uma mensagem passar de 1 kB.
+    servers:
+      - $ref: "#/servers/desenvolvimento"
+    messages:
+      autenticar:
+        $ref: "#/components/messages/Autenticar"
+      subscrever:
+        $ref: "#/components/messages/Subscrever"
+      anularSubscricao:
+        $ref: "#/components/messages/AnularSubscricao"
+      subscrito:
+        $ref: "#/components/messages/Subscrito"
+      ocupacaoAtualizada:
+        $ref: "#/components/messages/OcupacaoAtualizada"
+      reservaDecidida:
+        $ref: "#/components/messages/ReservaDecidida"
+      erro:
+        $ref: "#/components/messages/Erro"
+
+operations:
+  # ---------- O que o servidor recebe ----------
+  receberAutenticacao:
+    action: receive
+    channel:
+      $ref: "#/channels/tempoReal"
+    summary: Diz de quem é a ligação
+    description: Se correr bem não há resposta. Se o token não servir, responde com `erro`.
+    messages:
+      - $ref: "#/channels/tempoReal/messages/autenticar"
+
+  receberSubscricao:
+    action: receive
+    channel:
+      $ref: "#/channels/tempoReal"
+    summary: Começa a acompanhar um recurso
+    description: Responde com `subscrito`, ou com `erro` se o recurso não existir ou já forem 10.
+    messages:
+      - $ref: "#/channels/tempoReal/messages/subscrever"
+    reply:
+      channel:
+        $ref: "#/channels/tempoReal"
+      messages:
+        - $ref: "#/channels/tempoReal/messages/subscrito"
+        - $ref: "#/channels/tempoReal/messages/erro"
+
+  receberAnulacao:
+    action: receive
+    channel:
+      $ref: "#/channels/tempoReal"
+    summary: Deixa de acompanhar um recurso
+    description: Não há resposta.
+    messages:
+      - $ref: "#/channels/tempoReal/messages/anularSubscricao"
+
+  # ---------- O que o servidor envia ----------
+  enviarOcupacao:
+    action: send
+    channel:
+      $ref: "#/channels/tempoReal"
+    summary: Um horário ficou ocupado ou livre
+    description: |
+      Vai para todas as ligações que acompanham o recurso, quando uma reserva é criada, cancelada ou
+      rejeitada. Aprovar não envia nada, porque o pedido pendente já ocupava o horário.
+    messages:
+      - $ref: "#/channels/tempoReal/messages/ocupacaoAtualizada"
+
+  enviarDecisao:
+    action: send
+    channel:
+      $ref: "#/channels/tempoReal"
+    summary: O técnico aprovou ou rejeitou uma reserva
+    description: Vai só para o dono da reserva, em todas as ligações em que se autenticou.
+    messages:
+      - $ref: "#/channels/tempoReal/messages/reservaDecidida"
+
+  enviarErro:
+    action: send
+    channel:
+      $ref: "#/channels/tempoReal"
+    summary: A mensagem recebida tinha um problema
+    description: A ligação continua aberta.
+    messages:
+      - $ref: "#/channels/tempoReal/messages/erro"
+
+components:
+  messages:
+    # ---------- Do cliente para o servidor ----------
+    Autenticar:
+      name: autenticar
+      title: Autenticar a ligação
+      summary: O token é o mesmo da API REST, dado por `POST /auth/login`.
+      payload:
+        type: object
+        required: [tipo, token]
+        properties:
+          tipo:
+            const: autenticar
+          token:
+            type: string
+            description: Token JWT, sem a palavra Bearer
+      examples:
+        - payload:
+            tipo: autenticar
+            token: token_de_exemplo
+
+    Subscrever:
+      name: subscrever
+      title: Acompanhar um recurso
+      payload:
+        type: object
+        required: [tipo, recursoId]
+        properties:
+          tipo:
+            const: subscrever
+          recursoId:
+            $ref: "#/components/schemas/Id"
+      examples:
+        - payload:
+            tipo: subscrever
+            recursoId: 1
+
+    AnularSubscricao:
+      name: anular_subscricao
+      title: Deixar de acompanhar um recurso
+      payload:
+        type: object
+        required: [tipo, recursoId]
+        properties:
+          tipo:
+            const: anular_subscricao
+          recursoId:
+            $ref: "#/components/schemas/Id"
+      examples:
+        - payload:
+            tipo: anular_subscricao
+            recursoId: 1
+
+    # ---------- Do servidor para o cliente ----------
+    # additionalProperties: false quer dizer que não vai mais nenhum campo além destes.
+    Subscrito:
+      name: subscrito
+      title: Subscrição confirmada
+      summary: A partir desta mensagem, o cliente recebe as mudanças do recurso.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [tipo, recursoId]
+        properties:
+          tipo:
+            const: subscrito
+          recursoId:
+            $ref: "#/components/schemas/Id"
+      examples:
+        - payload:
+            tipo: subscrito
+            recursoId: 1
+
+    OcupacaoAtualizada:
+      name: ocupacao.atualizada
+      title: Ocupação atualizada
+      summary: Nunca diz de quem é a reserva (regra R10).
+      payload:
+        type: object
+        additionalProperties: false
+        required: [tipo, recursoId, inicio, fim, ocupado]
+        properties:
+          tipo:
+            const: ocupacao.atualizada
+          recursoId:
+            $ref: "#/components/schemas/Id"
+          inicio:
+            $ref: "#/components/schemas/DataHora"
+          fim:
+            $ref: "#/components/schemas/DataHora"
+          ocupado:
+            type: boolean
+            description: true se o horário ficou ocupado, false se ficou livre
+      examples:
+        - payload:
+            tipo: ocupacao.atualizada
+            recursoId: 1
+            inicio: "2027-01-14T14:00:00.000Z"
+            fim: "2027-01-14T16:00:00.000Z"
+            ocupado: true
+
+    ReservaDecidida:
+      name: reserva.decidida
+      title: Reserva decidida
+      payload:
+        type: object
+        additionalProperties: false
+        required: [tipo, reservaId, estado]
+        properties:
+          tipo:
+            const: reserva.decidida
+          reservaId:
+            $ref: "#/components/schemas/Id"
+          estado:
+            type: string
+            enum: [APROVADA, REJEITADA]
+          motivoRejeicao:
+            type: string
+            description: Só aparece quando o estado é REJEITADA
+      examples:
+        - name: aprovada
+          payload:
+            tipo: reserva.decidida
+            reservaId: 12
+            estado: APROVADA
+        - name: rejeitada
+          payload:
+            tipo: reserva.decidida
+            reservaId: 13
+            estado: REJEITADA
+            motivoRejeicao: Sala em manutenção
+
+    Erro:
+      name: erro
+      title: Erro
+      payload:
+        type: object
+        additionalProperties: false
+        required: [tipo, codigo, mensagem]
+        properties:
+          tipo:
+            const: erro
+          codigo:
+            type: string
+            description: Os mesmos códigos da API REST, mais LIMITE_SUBSCRICOES
+            enum:
+              - VALIDACAO
+              - NAO_AUTENTICADO
+              - NAO_ENCONTRADO
+              - LIMITE_SUBSCRICOES
+              - ERRO_INTERNO
+          mensagem:
+            type: string
+            description: Texto em português, para mostrar a uma pessoa
+      examples:
+        - payload:
+            tipo: erro
+            codigo: LIMITE_SUBSCRICOES
+            mensagem: O máximo é 10 recursos por ligação.
+
+  schemas:
+    Id:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+    DataHora:
+      type: string
+      format: date-time
+      description: ISO 8601 em UTC
