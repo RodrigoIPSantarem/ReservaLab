@@ -25,4 +25,18 @@ function paraIntervaloOcupado(reserva) {
   return { inicio: reserva.inicio, fim: reserva.fim };
 }
 
-module.exports = { paraReservaPublica, paraIntervaloOcupado };
+// Para os eventos internos, que podem sair da escola pelos webhooks.
+// Da pessoa leva só o id, nunca o nome nem o email.
+function paraEventoReserva(reserva) {
+  return {
+    id: reserva.id,
+    recursoId: reserva.recurso.id,
+    utilizadorId: reserva.utilizador.id,
+    inicio: reserva.inicio,
+    fim: reserva.fim,
+    estado: reserva.estado,
+    motivoRejeicao: reserva.motivoRejeicao,
+  };
+}
+
+module.exports = { paraReservaPublica, paraIntervaloOcupado, paraEventoReserva };

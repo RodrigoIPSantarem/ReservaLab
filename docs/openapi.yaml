@@ -32,7 +32,7 @@ tags:
   - name: Recursos
     description: Salas e equipamentos
   - name: Reservas
-    description: Criar, ver e cancelar
+    description: Criar, ver, cancelar, aprovar e rejeitar
   - name: Utilizadores
     description: Gestão de contas, só para o ADMIN
 
@@ -511,6 +511,89 @@ paths:
 
             - `PRAZO_CANCELAMENTO`: falta menos de 1 hora para começar
             - `ESTADO_INVALIDO`: já foi cancelada ou rejeitada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+  /reservas/{id}/aprovar:
+    post:
+      tags: [Reservas]
+      summary: Aprovar uma reserva pendente (ADMIN)
+      description: Confirma outra vez que o horário está livre antes de aprovar.
+      operationId: aprovarReserva
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: A reserva, já com o estado novo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reserva"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: Já há outra reserva neste horário (CONFLITO_HORARIO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "422":
+          description: A reserva já não está pendente (ESTADO_INVALIDO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+  /reservas/{id}/rejeitar:
+    post:
+      tags: [Reservas]
+      summary: Rejeitar uma reserva pendente (ADMIN)
+      description: O motivo é obrigatório e o dono da reserva vê-o.
+      operationId: rejeitarReserva
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo:
+                  type: string
+                  minLength: 5
+                  maxLength: 300
+                  example: Sala em manutenção
+      responses:
+        "200":
+          description: A reserva, já com o estado novo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reserva"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "422":
+          description: A reserva já não está pendente (ESTADO_INVALIDO)
           content:
             application/json:
               schema:

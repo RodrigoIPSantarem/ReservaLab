@@ -1,7 +1,11 @@
 // Endereços das reservas, debaixo de /api/v1/reservas.
 // Todas exigem sessão. Quem é o utilizador vem sempre de req.utilizador, nunca do pedido.
 const express = require("express");
-const { criarReservaSchema, listarReservasSchema } = require("../validacao/reservas");
+const {
+  criarReservaSchema,
+  listarReservasSchema,
+  rejeitarReservaSchema,
+} = require("../validacao/reservas");
 const { validar, validarId } = require("../middlewares/validacao");
 const { exigirAutenticacao, exigirPapel } = require("../middlewares/autenticacao");
 const reservas = require("../servicos/reservas");
@@ -33,5 +37,21 @@ router.post(
 router.post("/:id/cancelar", exigirAutenticacao, validarId, async (req, res) => {
   res.json(await reservas.cancelarReserva(req.utilizador, req.idValidado));
 });
+
+// Aprovar e rejeitar um pedido pendente. Só o ADMIN.
+router.post("/:id/aprovar", exigirAutenticacao, exigirPapel("ADMIN"), validarId, async (req, res) => {
+  res.json(await reservas.aprovarReserva(req.utilizador, req.idValidado));
+});
+
+router.post(
+  "/:id/rejeitar",
+  exigirAutenticacao,
+  exigirPapel("ADMIN"),
+  validarId,
+  validar(rejeitarReservaSchema),
+  async (req, res) => {
+    res.json(await reservas.rejeitarReserva(req.utilizador, req.idValidado, req.dadosValidados.motivo));
+  }
+);
 
 module.exports = router;

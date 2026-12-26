@@ -1,9 +1,10 @@
-// Regras das reservas (R1 a R7, R10 e R11 do README).
+// Regras das reservas (R1 a R8, R10 e R11 do README).
 // Não conhece o Express: recebe dados e devolve dados, ou lança um ErroApp.
 const { setTimeout: esperar } = require("node:timers/promises");
 const prisma = require("../db/prisma");
 const { validarIntervalo, HORA } = require("../utils/datas");
-const { paraReservaPublica, paraIntervaloOcupado } = require("../dto/reserva");
+const { paraReservaPublica, paraIntervaloOcupado, paraEventoReserva } = require("../dto/reserva");
+const { emitir } = require("../eventos/emissor");
 const ErroApp = require("../utils/ErroApp");
 
 // Só estes estados ocupam o recurso. Uma reserva rejeitada ou cancelada liberta o horário.
@@ -113,6 +114,7 @@ async function criarReserva(utilizador, { recursoId, inicio, fim, numPessoas, fi
     });
   });
 
+  emitir("reserva.criada", paraEventoReserva(reserva));
   return paraReservaPublica(reserva);
 }
 
@@ -171,7 +173,50 @@ async function cancelarReserva(utilizador, id) {
     throw new ErroApp(422, "ESTADO_INVALIDO", "Esta reserva já foi cancelada ou rejeitada.");
   }
 
-  return obterReserva(utilizador, id);
+  const cancelada = await obterReserva(utilizador, id);
+  emitir("reserva.cancelada", paraEventoReserva(cancelada));
+  return cancelada;
+}
+
+// R8: o ADMIN decide um pedido pendente. Serve para aprovar e para rejeitar,
+// porque os passos são os mesmos e só muda o estado final.
+async function decidirReserva(admin, id, { estado, motivoRejeicao }) {
+  const reserva = await emTransacao(async (tx) => {
+    const pedido = await tx.reserva.findUnique({ where: { id } });
+    if (!pedido) {
+      throw new ErroApp(404, "NAO_ENCONTRADO", "A reserva não existe.");
+    }
+    if (pedido.estado !== "PENDENTE") {
+      throw new ErroApp(422, "ESTADO_INVALIDO", "Só se pode decidir uma reserva pendente.");
+    }
+
+    // Ao aprovar, confirma outra vez que o horário está livre (R2).
+    if (estado === "APROVADA") {
+      const { recursoId, inicio, fim } = pedido;
+      await verificarSobreposicao(tx, { recursoId, inicio, fim, ignorarId: id });
+    }
+
+    return tx.reserva.update({
+      where: { id },
+      // Guarda também quem decidiu e quando, para se poder saber mais tarde.
+      data: { estado, motivoRejeicao, decididoPorId: admin.id, decididoEm: new Date() },
+      include: COM_NOMES,
+    });
+  });
+
+  // Fica registado no servidor. O motivo não, porque pode falar de uma pessoa.
+  console.log(`Reserva ${id} ${estado} pelo utilizador ${admin.id}`);
+
+  emitir(estado === "APROVADA" ? "reserva.aprovada" : "reserva.rejeitada", paraEventoReserva(reserva));
+  return paraReservaPublica(reserva);
+}
+
+function aprovarReserva(admin, id) {
+  return decidirReserva(admin, id, { estado: "APROVADA" });
+}
+
+function rejeitarReserva(admin, id, motivo) {
+  return decidirReserva(admin, id, { estado: "REJEITADA", motivoRejeicao: motivo });
 }
 
 // Horários ocupados de um recurso, para a grelha semanal.
@@ -194,8 +239,7 @@ module.exports = {
   listarReservas,
   obterReserva,
   cancelarReserva,
+  aprovarReserva,
+  rejeitarReserva,
   listarOcupacao,
-  // Usadas também por quem aprova reservas (R8).
-  emTransacao,
-  verificarSobreposicao,
 };

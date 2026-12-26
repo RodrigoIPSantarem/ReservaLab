@@ -12,8 +12,8 @@ Projeto Aplicado de LEI022 — Laboratório de Desenvolvimento de Software · Li
 
 | Nome | Número | Áreas principais |
 | --- | --- | --- |
-| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, cliente de linha de comandos |
-| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN, WebSockets, webhooks, AsyncAPI |
+| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, WebSockets, cliente de linha de comandos |
+| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN, webhooks, AsyncAPI |
 
 O enunciado prevê grupos de 3 estudantes; a realização por 2 foi autorizada pelo docente Filipe Madeira por email, a 21 de dezembro de 2026.
 
@@ -383,6 +383,8 @@ Regras de implementação:
 
 Eventos disponíveis: `reserva.criada`, `reserva.aprovada`, `reserva.rejeitada`, `reserva.cancelada`, `recurso.desativado` e `ping` (teste).
 
+Nos eventos de reservas, `dados` tem `id`, `recursoId`, `utilizadorId`, `inicio`, `fim`, `estado` e `motivoRejeicao`. Uma reserva que não precisa de aprovação só emite `reserva.criada`, já com o estado `APROVADA`.
+
 Cada entrega é um `POST` JSON para o URL subscrito, com:
 
 - Corpo: `{ "id": "<id da entrega>", "evento": "reserva.aprovada", "ocorridoEm": "...", "dados": { ... } }`, sem dados pessoais além do id do utilizador.
@@ -629,8 +631,8 @@ reservalab/
 
 | Área | Rodrigo Silva | Guilherme Caçador |
 | --- | --- | --- |
-| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores | Recursos, aprovação e rejeição, eventos internos, WebSockets, webhooks |
-| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas | Catálogo, detalhe do recurso, pedidos pendentes, gestão de recursos, notificações ao vivo |
+| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores, aprovação e rejeição, eventos internos, WebSockets | Recursos, webhooks |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo | Catálogo, pedidos pendentes, gestão de recursos |
 | Outros programas | Cliente de linha de comandos | Recetor de webhooks |
 | Documentação | OpenAPI das suas rotas, instalação, modelo de dados, segurança | OpenAPI das suas rotas, AsyncAPI, arquitetura, testes |
 | Em conjunto | Modelo de dados, componentes base, `DECISOES.md`, revisão de todos os pull requests | |

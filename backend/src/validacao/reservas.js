@@ -35,6 +35,15 @@ const listarReservasSchema = z.object({
   ...paginacao,
 });
 
+// Ao rejeitar, o motivo é obrigatório, para a pessoa saber porquê (R8).
+const rejeitarReservaSchema = z.object({
+  motivo: z
+    .string("O motivo é obrigatório.")
+    .trim()
+    .min(5, "O motivo tem de ter pelo menos 5 caracteres.")
+    .max(300, "O motivo pode ter no máximo 300 caracteres."),
+});
+
 // Período da grelha. O máximo de 14 dias evita que alguém peça anos de reservas de uma vez.
 const ocupacaoSchema = z
   .object({ de: data("O parâmetro de"), ate: data("O parâmetro ate") })
@@ -43,4 +52,4 @@ const ocupacaoSchema = z
     error: "O período tem de acabar depois de começar e ter no máximo 14 dias.",
   });
 
-module.exports = { criarReservaSchema, listarReservasSchema, ocupacaoSchema };
+module.exports = { criarReservaSchema, listarReservasSchema, rejeitarReservaSchema, ocupacaoSchema };
