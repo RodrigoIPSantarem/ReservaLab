@@ -74,9 +74,9 @@ export default function Index() {
               {recurso.nome}, {recurso.tipo}
               {recurso.descricao && <>, {recurso.descricao}</>}
               {recurso.localizacao && <>, {recurso.localizacao}</>}
-              {recurso.capacidade && <>, {recurso.capacidade}</>}
-              {recurso.requerAprovacao && <>, Requer aprovação</>}
-              {recurso.ativo && <>, Ativo</>}
+              {recurso.capacidade && <>, Capacidade: {recurso.capacidade}</>}
+              {recurso.requerAprovacao && <>, Requer aprovação</>},{" "}
+              {recurso.ativo ? <>Ativo</> : <>Inativo</>}
             </p>{" "}
             <Botao
               acao={() => navigate(`/recursos/${recurso.id}`)}

@@ -11,6 +11,7 @@ import Paginacao from "../componentes/Paginacao.jsx";
 import Notificacao from "../componentes/Notificacao.jsx";
 import Modal from "../componentes/Modal.jsx";
 import { enviar, errosPorCampo } from "../servicos/pedidos.js";
+import "../estilos/gestaorecurso.css";
 
 export default function GestaoRecurso() {
   const [lista, setLista] = useState(null);
@@ -186,7 +187,9 @@ export default function GestaoRecurso() {
       )}
       <Botao acao={() => novoRecurso()} texto="Novo recurso" />
       {!erro && lista && lista.dados.length !== 0 && (
-        <Tabela colunas={colunas} linhas={lista.dados} />
+        <div className="tabela-recursos">
+          <Tabela colunas={colunas} linhas={lista.dados} />
+        </div>
       )}
       {!erro && lista && (
         <Paginacao

@@ -1,0 +1,15 @@
+.tabela-recursos {
+  overflow-x: auto;
+}
+
+.tabela-recursos table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela-recursos th,
+.tabela-recursos td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #dde1e7;
+}
