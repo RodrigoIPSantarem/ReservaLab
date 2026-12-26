@@ -156,7 +156,7 @@ Cada pedido passa sempre pelas mesmas camadas:
 | Validação | Zod | O mesmo esquema valida e documenta os campos; erros com o caminho do campo |
 | Autenticação | JWT (`jsonwebtoken`) + `bcrypt` | Serve igual para o frontend e para o cliente de linha de comandos |
 | Proteções HTTP | `helmet`, `express-rate-limit`, `cors` | Medidas da aula de segurança aplicacional |
-| WebSockets | biblioteca `ws` | Protocolo WebSocket puro; o cliente de linha de comandos usa a mesma biblioteca |
+| WebSockets | biblioteca `ws` | Protocolo WebSocket puro, por isso o browser e o Node ligam-se com o `WebSocket` que já trazem, sem biblioteca |
 | Webhooks | `fetch` nativo + `node:crypto` (HMAC-SHA256) | Sem dependências extra |
 | Documentação da API | OpenAPI 3.0 (`docs/openapi.yaml`) + `swagger-ui-express` em `/api/docs`; AsyncAPI para eventos | Matéria das aulas 3 e 5 |
 | Frontend | React + Vite + React Router; CSS com variáveis (sem framework de UI) | Componentes e estilos próprios, sem dependências de UI |
@@ -368,13 +368,14 @@ Endereço: `ws://localhost:3000/ws` (o mesmo servidor HTTP do Express). Todas as
 | Cliente para servidor | `autenticar` | `{ token }` | Opcional. O token vai na primeira mensagem e não no URL, porque os URLs ficam nos logs |
 | Cliente para servidor | `subscrever` | `{ recursoId }` | Entra na “sala” desse recurso; máximo de 10 subscrições por ligação |
 | Cliente para servidor | `anular_subscricao` | `{ recursoId }` | Sai da sala |
+| Servidor para cliente | `subscrito` | `{ recursoId }` | Confirma a subscrição: a partir daqui não se perde nenhum aviso |
 | Servidor para cliente | `ocupacao.atualizada` | `{ recursoId, inicio, fim, ocupado }` | Para todos os subscritores do recurso; sem nomes (R10) |
 | Servidor para cliente | `reserva.decidida` | `{ reservaId, estado, motivoRejeicao? }` | Só para o dono, e só se a ligação estiver autenticada |
 | Servidor para cliente | `erro` | `{ codigo, mensagem }` | Mensagem inválida, recurso inexistente, token inválido |
 
 Regras de implementação:
 
-- Validar cada mensagem recebida (JSON válido, `tipo` conhecido, tamanho máximo de 1 kB); mensagens inválidas recebem `erro` e não derrubam o servidor.
+- Validar cada mensagem recebida (JSON válido, `tipo` conhecido, tamanho máximo de 1 kB); mensagens inválidas recebem `erro` e não derrubam o servidor. Uma mensagem acima de 1 kB, ou mais de 60 mensagens em 30 s, fecham essa ligação.
 - Ping/pong a cada 30 s para fechar ligações mortas.
 - No frontend, se a ligação cair, voltar a ligar com espera crescente (1 s, 2 s, 4 s, até 30 s) e voltar a pedir a ocupação por REST, porque podem ter-se perdido eventos.
 - O WebSocket só notifica; as alterações fazem-se sempre por REST. Assim todas as regras e permissões ficam num único sítio.
@@ -427,7 +428,7 @@ Cumpre os mínimos do enunciado: consultas (`recursos`, `disponibilidade`), alte
 
 ### Decisões
 
-- Argumentos lidos com `parseArgs` de `node:util` e pedidos com `fetch` nativo: quase sem dependências, tudo fácil de explicar. O WebSocket usa a biblioteca `ws`.
+- Argumentos lidos com `parseArgs` de `node:util` e pedidos com `fetch` nativo: quase sem dependências, tudo fácil de explicar. O WebSocket é o que já vem com o Node 22 ou superior.
 - Configuração por variáveis `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`, com valores por omissão para `localhost`, para correr noutro computador da rede local.
 - O token fica num ficheiro na pasta pessoal do utilizador, com permissões só para o dono, e nunca é escrito no terminal.
 - Saída em tabela legível; opção `--json` para quem quiser usar o resultado noutro programa.
