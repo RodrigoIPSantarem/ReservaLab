@@ -1,0 +1,15 @@
+/* Os avisos das páginas aparecem em baixo. Este aparece em cima, para não os tapar. */
+.aviso-decisao .notificacao {
+  top: 80px;
+  bottom: auto;
+  max-width: 400px;
+  border: 1px solid currentColor; /* a mesma cor do texto: verde ou vermelho */
+}
+
+/* No telemóvel ocupa a largura toda, com 16px de cada lado. */
+@media (max-width: 700px) {
+  .aviso-decisao .notificacao {
+    left: 16px;
+    right: 16px;
+  }
+}

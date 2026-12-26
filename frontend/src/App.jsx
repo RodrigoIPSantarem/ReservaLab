@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./estilos/tema.css";
 import ProvedorSessao from "./contexto/ProvedorSessao.jsx";
+import AvisoDecisao from "./componentes/AvisoDecisao.jsx";
 import Layout from "./componentes/Layout.jsx";
 import RotaProtegida from "./componentes/RotaProtegida.jsx";
 import Index from "./paginas/Index";
@@ -42,6 +43,8 @@ createRoot(document.getElementById("root")).render(
             <Route path="*" element={<Erro404 />} />
           </Routes>
         </Layout>
+        {/* Fora das páginas, para avisar em qualquer uma. */}
+        <AvisoDecisao />
       </ProvedorSessao>
     </BrowserRouter>
   </StrictMode>,

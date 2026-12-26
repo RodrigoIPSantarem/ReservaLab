@@ -14,6 +14,18 @@
   padding: 16px;
 }
 
+/* Diz se a grelha está a receber as mudanças ao vivo. Encostado à direita. */
+.direto {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--cor-texto-suave);
+}
+
+.direto-ligado {
+  color: var(--cor-sucesso);
+  font-weight: 600;
+}
+
 /* 56px para as horas e o resto dividido por 7 dias iguais. */
 .grelha-dias,
 .grelha-corpo {
