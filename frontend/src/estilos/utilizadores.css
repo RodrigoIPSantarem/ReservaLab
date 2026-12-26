@@ -1,0 +1,18 @@
+/* Tabela da página Utilizadores. */
+
+/* No telemóvel a tabela desliza para o lado dentro do cartão, em vez de alargar a página. */
+.tabela-utilizadores {
+  overflow-x: auto;
+}
+
+.tabela-utilizadores table {
+  width: 100%;
+  border-collapse: collapse; /* junta as linhas das células numa só */
+}
+
+.tabela-utilizadores th,
+.tabela-utilizadores td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #dde1e7;
+}

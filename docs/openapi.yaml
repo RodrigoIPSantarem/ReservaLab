@@ -1,0 +1,681 @@
+# Contrato da API REST do ReservaLab, em OpenAPI 3.0.
+# Diz a quem usa a API que endereços existem, o que enviar e o que pode receber.
+# Quando uma rota muda no código, tem de mudar aqui também.
+#
+# Está dividido em duas partes:
+#   paths       os endereços e o que cada um faz
+#   components  peças que se repetem. Escrevem-se uma vez e usam-se com $ref.
+openapi: 3.0.3
+
+info:
+  title: ReservaLab
+  version: 1.0.0
+  description: |
+    Reservas de salas e equipamentos da escola.
+
+    - **Sessão:** faça `POST /auth/login` e envie o token em `Authorization: Bearer <token>`.
+      O token dura 30 minutos.
+    - **Datas:** em ISO 8601 com fuso, como `2027-01-14T14:00:00Z`.
+    - **Limites:** 100 pedidos por minuto, e 5 tentativas de login por minuto. Acima disso, 429.
+    - **Corpo:** no máximo 10 kB. Acima disso, 413.
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Desenvolvimento
+
+# Juntam as rotas por tema no Swagger UI.
+tags:
+  - name: Autenticação
+    description: Criar conta, entrar e saber quem tem a sessão
+  - name: Recursos
+    description: Salas e equipamentos
+  - name: Reservas
+    description: Criar, ver e cancelar
+  - name: Utilizadores
+    description: Gestão de contas, só para o ADMIN
+
+paths:
+  # ---------- Autenticação ----------
+  /auth/registo:
+    post:
+      tags: [Autenticação]
+      summary: Criar conta
+      description: A conta nova é sempre ESTUDANTE. Se enviar um papel, é ignorado.
+      operationId: registar
+      # Lista vazia: é pública, não precisa de token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistoEntrada"
+      responses:
+        "201":
+          description: Conta criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Utilizador"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "409":
+          description: Já existe uma conta com este email (CONFLITO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Entrar
+      operationId: entrar
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginEntrada"
+      responses:
+        "200":
+          description: Sessão aberta
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, utilizador]
+                properties:
+                  token:
+                    type: string
+                    description: JWT para enviar nos pedidos seguintes
+                  utilizador:
+                    $ref: "#/components/schemas/Utilizador"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          description: |
+            Email ou palavra-passe incorretos (NAO_AUTENTICADO).
+            A resposta é igual nos dois casos, para não revelar que emails têm conta.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+        "429":
+          $ref: "#/components/responses/DemasiadosPedidos"
+
+  /auth/eu:
+    get:
+      tags: [Autenticação]
+      summary: Ver os dados de quem tem a sessão
+      operationId: verSessao
+      # Esta já precisa do token. O nome "token" está definido em components, no securitySchemes.
+      security:
+        - token: []
+      responses:
+        "200":
+          description: Dados do utilizador
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Utilizador"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+
+  # ---------- Recursos ----------
+  /recursos/{id}/ocupacao:
+    get:
+      tags: [Recursos]
+      summary: Ver os horários ocupados de um recurso
+      description: É pública, por isso só mostra as horas e nunca quem reservou.
+      operationId: verOcupacao
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: de
+          in: query
+          required: true
+          description: Início do período
+          schema:
+            type: string
+            format: date-time
+          example: "2027-01-11T00:00:00Z"
+        - name: ate
+          in: query
+          required: true
+          description: Fim do período, no máximo 14 dias depois do início
+          schema:
+            type: string
+            format: date-time
+          example: "2027-01-18T00:00:00Z"
+      responses:
+        "200":
+          description: Horários ocupados, do mais cedo para o mais tarde
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                properties:
+                  dados:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/IntervaloOcupado"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  # ---------- Reservas ----------
+  /reservas:
+    get:
+      tags: [Reservas]
+      summary: Listar reservas
+      description: Cada pessoa vê só as suas. O ADMIN vê todas.
+      operationId: listarReservas
+      security:
+        - token: []
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            $ref: "#/components/schemas/EstadoReserva"
+        - name: recursoId
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/Limite"
+      responses:
+        "200":
+          description: Uma página de reservas, da mais recente para a mais antiga
+          content:
+            application/json:
+              schema:
+                # O allOf junta os dois: os campos da paginação mais a lista de reservas.
+                allOf:
+                  - $ref: "#/components/schemas/Paginacao"
+                  - type: object
+                    required: [dados]
+                    properties:
+                      dados:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Reserva"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+
+    post:
+      tags: [Reservas]
+      summary: Criar uma reserva
+      description: |
+        Só para ESTUDANTE e DOCENTE. O horário tem de estar entre as 08:00 e as 23:00 de Lisboa,
+        em blocos de 30 minutos, durar entre 30 minutos e 4 horas, e começar nos próximos 30 dias.
+
+        Fica PENDENTE se for um estudante a pedir um recurso que precisa de aprovação.
+        Nos outros casos fica logo APROVADA.
+      operationId: criarReserva
+      security:
+        - token: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservaEntrada"
+      responses:
+        "201":
+          description: Reserva criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reserva"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: O horário já está ocupado (CONFLITO_HORARIO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                erro:
+                  codigo: CONFLITO_HORARIO
+                  mensagem: Já existe uma reserva neste horário.
+        "422":
+          description: |
+            O pedido está bem escrito, mas não cumpre uma regra:
+
+            - `RECURSO_INATIVO`: o recurso está desativado
+            - `CAPACIDADE_EXCEDIDA`: mais pessoas do que lugares
+            - `LIMITE_RESERVAS`: já tem 2 reservas ativas (ESTUDANTE) ou 10 (DOCENTE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                erro:
+                  codigo: LIMITE_RESERVAS
+                  mensagem: Só pode ter 2 reservas ativas ao mesmo tempo.
+
+  /reservas/{id}:
+    get:
+      tags: [Reservas]
+      summary: Ver uma reserva
+      description: A reserva de outra pessoa dá 404 e não 403, para não revelar que existe.
+      operationId: verReserva
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: A reserva
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reserva"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  /reservas/{id}/cancelar:
+    post:
+      tags: [Reservas]
+      summary: Cancelar uma reserva
+      description: O dono pode cancelar até 1 hora antes do início. O ADMIN pode sempre.
+      operationId: cancelarReserva
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: A reserva, já com o estado CANCELADA
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reserva"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "422":
+          description: |
+            Já não se pode cancelar:
+
+            - `PRAZO_CANCELAMENTO`: falta menos de 1 hora para começar
+            - `ESTADO_INVALIDO`: já foi cancelada ou rejeitada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+  # ---------- Utilizadores ----------
+  /utilizadores:
+    get:
+      tags: [Utilizadores]
+      summary: Listar utilizadores (ADMIN)
+      operationId: listarUtilizadores
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/Limite"
+      responses:
+        "200":
+          description: Uma página de utilizadores, por ordem alfabética
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Paginacao"
+                  - type: object
+                    required: [dados]
+                    properties:
+                      dados:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Utilizador"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+
+  /utilizadores/{id}/papel:
+    patch:
+      tags: [Utilizadores]
+      summary: Mudar o papel de um utilizador (ADMIN)
+      description: Tem efeito imediato, mesmo que a pessoa já tenha a sessão aberta.
+      operationId: mudarPapel
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [papel]
+              properties:
+                papel:
+                  $ref: "#/components/schemas/Papel"
+      responses:
+        "200":
+          description: O utilizador, já com o papel novo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Utilizador"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "422":
+          description: Um ADMIN não pode mudar o próprio papel (PROPRIO_PAPEL)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+
+components:
+  # Como se prova quem somos. No Swagger UI aparece no botão "Authorize".
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    Pagina:
+      name: pagina
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limite:
+      name: limite
+      in: query
+      description: Quantos resultados por página
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+
+  # Erros iguais em várias rotas.
+  responses:
+    DadosInvalidos:
+      description: Os dados enviados não são válidos (VALIDACAO)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+          example:
+            erro:
+              codigo: VALIDACAO
+              mensagem: Os dados enviados são inválidos.
+              detalhes:
+                - campo: email
+                  motivo: O email não é válido.
+    SemSessao:
+      description: Falta o token, ou já expirou (NAO_AUTENTICADO)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+    SemPermissao:
+      description: Tem sessão, mas o papel não chega (SEM_PERMISSAO)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+    NaoEncontrado:
+      description: Não existe, ou não é seu (NAO_ENCONTRADO)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+    DemasiadosPedidos:
+      description: Demasiados pedidos num minuto (DEMASIADOS_PEDIDOS)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erro"
+
+  schemas:
+    Papel:
+      type: string
+      enum: [ESTUDANTE, DOCENTE, ADMIN]
+
+    EstadoReserva:
+      type: string
+      enum: [PENDENTE, APROVADA, REJEITADA, CANCELADA]
+
+    # Os esquemas "Entrada" são o que se envia. Não têm id, porque é o servidor que o cria.
+    RegistoEntrada:
+      type: object
+      required: [nome, email, password]
+      properties:
+        nome:
+          type: string
+          minLength: 2
+          maxLength: 80
+          example: Ana Silva
+        email:
+          type: string
+          format: email
+          example: ana@exemplo.pt
+        password:
+          type: string
+          format: password
+          minLength: 10
+          description: No máximo 72 bytes, que é o limite do bcrypt
+          example: uma-frase-comprida
+
+    LoginEntrada:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: ana@exemplo.pt
+        password:
+          type: string
+          format: password
+          example: uma-frase-comprida
+
+    Utilizador:
+      type: object
+      description: Nunca inclui a palavra-passe, nem sequer cifrada.
+      required: [id, nome, email, papel]
+      properties:
+        id:
+          type: integer
+          example: 4
+        nome:
+          type: string
+          example: Ana Silva
+        email:
+          type: string
+          format: email
+          example: ana@exemplo.pt
+        papel:
+          $ref: "#/components/schemas/Papel"
+
+    ReservaEntrada:
+      type: object
+      required: [recursoId, inicio, fim, finalidade]
+      properties:
+        recursoId:
+          type: integer
+          minimum: 1
+          example: 1
+        inicio:
+          type: string
+          format: date-time
+          example: "2027-01-14T14:00:00Z"
+        fim:
+          type: string
+          format: date-time
+          example: "2027-01-14T16:00:00Z"
+        numPessoas:
+          type: integer
+          minimum: 1
+          description: Obrigatório nas salas. Nos equipamentos é ignorado.
+          example: 4
+        finalidade:
+          type: string
+          minLength: 3
+          maxLength: 200
+          example: Estudo de grupo
+
+    # O "nullable" quer dizer que o campo vem sempre, mas pode vir a null.
+    Reserva:
+      type: object
+      required:
+        - id
+        - recurso
+        - utilizador
+        - inicio
+        - fim
+        - numPessoas
+        - finalidade
+        - estado
+        - motivoRejeicao
+        - decididoEm
+        - canceladoEm
+        - criadoEm
+      properties:
+        id:
+          type: integer
+          example: 12
+        recurso:
+          $ref: "#/components/schemas/IdENome"
+        utilizador:
+          $ref: "#/components/schemas/IdENome"
+        inicio:
+          type: string
+          format: date-time
+        fim:
+          type: string
+          format: date-time
+        numPessoas:
+          type: integer
+          nullable: true
+          description: Vem a null nos equipamentos
+        finalidade:
+          type: string
+        estado:
+          $ref: "#/components/schemas/EstadoReserva"
+        motivoRejeicao:
+          type: string
+          nullable: true
+        decididoEm:
+          type: string
+          format: date-time
+          nullable: true
+        canceladoEm:
+          type: string
+          format: date-time
+          nullable: true
+        criadoEm:
+          type: string
+          format: date-time
+
+    IdENome:
+      type: object
+      required: [id, nome]
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+
+    IntervaloOcupado:
+      type: object
+      required: [inicio, fim]
+      properties:
+        inicio:
+          type: string
+          format: date-time
+        fim:
+          type: string
+          format: date-time
+
+    # Usado por todas as listas com páginas.
+    Paginacao:
+      type: object
+      required: [pagina, limite, total]
+      properties:
+        pagina:
+          type: integer
+          example: 1
+        limite:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          description: Quantos resultados há ao todo, somando as páginas
+          example: 57
+
+    # Todos os erros da API têm esta forma.
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro:
+          type: object
+          required: [codigo, mensagem]
+          properties:
+            codigo:
+              type: string
+              description: Para programas. Não muda, mesmo que se mude a frase.
+              example: NAO_AUTENTICADO
+            mensagem:
+              type: string
+              description: Para pessoas
+              example: É necessário iniciar sessão.
+            detalhes:
+              type: array
+              description: Só vem quando há campos com problemas
+              items:
+                type: object
+                required: [campo, motivo]
+                properties:
+                  campo:
+                    type: string
+                  motivo:
+                    type: string

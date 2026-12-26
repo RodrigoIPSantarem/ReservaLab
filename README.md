@@ -485,7 +485,7 @@ Outras medidas:
 
 ## Interface: páginas, componentes e aspeto gráfico
 
-A interface é uma aplicação React de página única com oito páginas e um formulário em janela modal, construída sobre um pequeno conjunto de componentes próprios. O aspeto é sóbrio e institucional, com a grelha semanal como peça central.
+A interface é uma aplicação React de página única com nove páginas e um formulário em janela modal, construída sobre um pequeno conjunto de componentes próprios. O aspeto é sóbrio e institucional, com a grelha semanal como peça central.
 
 ### Páginas
 
@@ -498,9 +498,10 @@ A interface é uma aplicação React de página única com oito páginas e um fo
 | `/as-minhas-reservas` | As minhas reservas | Autenticado | Separadores Próximas / Passadas, estado, cancelar |
 | `/admin/pedidos` | Pedidos pendentes | ADMIN | Lista de PENDENTE, aprovar, rejeitar com motivo |
 | `/admin/recursos` | Gestão de recursos | ADMIN | Tabela, criar, editar, desativar |
+| `/admin/utilizadores` | Utilizadores | ADMIN | Lista de contas, mudar o papel |
 | `*` | Página não encontrada | Todos | Mensagem e ligação para o catálogo |
 
-A gestão de webhooks e de utilizadores faz-se pela API (Swagger UI ou coleção Postman). As rotas de ADMIN ficam escondidas no menu para quem não é ADMIN, mas isso é só conveniência: a proteção real é a do backend.
+A gestão de webhooks faz-se pela API (Swagger UI ou coleção Postman). As rotas de ADMIN ficam escondidas no menu para quem não é ADMIN, mas isso é só conveniência: a proteção real é a do backend.
 
 ### Componentes reutilizáveis
 
@@ -619,7 +620,7 @@ reservalab/
 - Sem refresh tokens: depois de 30 minutos é preciso voltar a fazer login.
 - As novas tentativas de entrega de webhooks ficam em memória e perdem-se se a API reiniciar.
 - Sem tabela de auditoria: as ações relevantes ficam apenas no log do servidor.
-- A gestão de webhooks e de utilizadores não tem páginas próprias no frontend; faz-se pela API.
+- A gestão de webhooks não tem página própria no frontend; faz-se pela API.
 - Fora do âmbito: reservas recorrentes, envio real de email, pagamentos.
 
 > **A completar:** outras limitações encontradas durante o desenvolvimento.

@@ -287,10 +287,12 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** A entrega é a 30 de dezembro de 2026, com 7 dias de trabalho efetivo.
 
-**Decisão.** Ficam de fora: a tabela de auditoria (substituída pelo log do servidor), as páginas `/admin/webhooks` e `/admin/utilizadores` (as operações existem na API), a restrição `EXCLUDE` no PostgreSQL, a identidade externa no cliente, a integração contínua e o relatório HTML do Newman. Todos os requisitos obrigatórios do enunciado mantêm-se.
+**Decisão.** Ficam de fora: a tabela de auditoria (substituída pelo log do servidor), a página `/admin/webhooks` (as operações existem na API), a restrição `EXCLUDE` no PostgreSQL, a identidade externa no cliente, a integração contínua e o relatório HTML do Newman. Todos os requisitos obrigatórios do enunciado mantêm-se.
 
 **Alternativas.**
 - Manter tudo e arriscar não terminar os requisitos obrigatórios.
+
+**Alteração a 2026-12-25.** A página `/admin/utilizadores` também estava cortada, mas houve tempo e voltou a entrar.
 
 **Consequências.** Os cortes estão listados nas limitações do README. Se o plano atrasar, a ordem dos cortes seguintes está em [`PLANO.md`](PLANO.md).
 
