@@ -94,8 +94,8 @@ REJEITADA e CANCELADA são estados finais. Nenhuma reserva é apagada: muda de e
 | R4 | Número de pessoas não pode exceder a capacidade da sala | 422 CAPACIDADE\_EXCEDIDA |
 | R5 | Recurso desativado não aceita novas reservas | 422 RECURSO\_INATIVO |
 | R6 | Estado inicial: estudante num recurso com `requerAprovacao` fica PENDENTE; nos restantes casos fica APROVADA | — |
-| R7 | Cancelar: só o dono e só até 1 h antes do início; o ADMIN pode sempre. Só PENDENTE ou APROVADA podem ser canceladas | 403 / 422 PRAZO\_CANCELAMENTO |
-| R8 | Aprovar/rejeitar: só ADMIN e só reservas PENDENTE; ao aprovar volta a verificar R2; rejeitar exige motivo (5 a 300 caracteres) | 403 / 409 / 422 |
+| R7 | Cancelar: só o dono e só até 1 h antes do início; o ADMIN pode sempre. Só PENDENTE ou APROVADA podem ser canceladas | 404 / 422 PRAZO\_CANCELAMENTO / 422 ESTADO\_INVALIDO |
+| R8 | Aprovar/rejeitar: só ADMIN e só reservas PENDENTE; ao aprovar volta a verificar R2; rejeitar exige motivo (5 a 300 caracteres) | 400 / 403 / 409 / 422 ESTADO\_INVALIDO |
 | R9 | Recurso com reservas futuras ativas não pode ser apagado, só desativado | 409 RECURSO\_COM\_RESERVAS |
 | R10 | Na grelha pública só se mostra ocupado/livre; nome de quem reservou só para o dono e o ADMIN | (filtro de DTO) |
 | R11 | Ver o detalhe de uma reserva alheia devolve 404 (não 403), para não revelar que existe | 404 NAO\_ENCONTRADO |
@@ -150,7 +150,7 @@ Cada pedido passa sempre pelas mesmas camadas:
 
 | Componente | Tecnologia | Porquê |
 | --- | --- | --- |
-| Runtime | Node.js 24 LTS | Versão fixada em `.nvmrc` e em `engines` do `package.json` |
+| Runtime | Node.js 24 LTS | Versão indicada em `.nvmrc` |
 | API | Express 5 | Trata erros de funções `async` sem código extra |
 | ORM e base de dados | Prisma + PostgreSQL 16 (em Docker Compose) | Migrações versionadas no Git; a base de dados arranca com um só comando |
 | Validação | Zod | O mesmo esquema valida e documenta os campos; erros com o caminho do campo |
@@ -163,7 +163,7 @@ Cada pedido passa sempre pelas mesmas camadas:
 | Testes | `node:test` + `supertest`; coleção Postman | Executor de testes nativo do Node.js |
 | Qualidade | ESLint + Prettier, configuração partilhada | Código com o mesmo aspeto, independentemente de quem o escreveu |
 
-> **A completar:** versões exatas de cada dependência (Node.js, Express, Prisma, PostgreSQL, React, Vite, `ws`, Zod), tiradas dos `package-lock.json`.
+Versões principais, fixadas nos `package-lock.json`: Node.js 24, PostgreSQL 16, Express 5.3.0, Prisma 6.19.3, Zod 4.6.7, `jsonwebtoken` 9.0.3, `bcrypt` 6.0.0, `ws` 8.23.4, React 19.3.1, React Router 7.18.8 e Vite 8.4.6.
 
 ### Portas e endereços (desenvolvimento)
 
@@ -183,32 +183,98 @@ Para a demonstração na rede local, a API escuta em `0.0.0.0` e o endereço é 
 ### Pré-requisitos
 
 - Node.js 24 LTS
-- Docker Desktop (em Windows, com WSL 2)
+- Docker Desktop **aberto** (em Windows, com WSL 2)
 - Git
 
 ### Passos
 
-> **A completar:** confirmar cada comando quando os scripts existirem.
+Os comandos são para PowerShell e começam na pasta do projeto. Em macOS ou Linux só muda o `Copy-Item`, que passa a `cp`.
 
-1. Clonar o repositório e entrar na pasta.
-2. Copiar `.env.example` para `.env` (na raiz, em `backend/`, `frontend/` e `cliente/`, conforme aplicável) e preencher os valores. Nenhum ficheiro `.env` é versionado.
-3. Arrancar o PostgreSQL: `docker compose up -d`.
-4. Backend: em `backend/`, `npm install`, `npx prisma migrate deploy`, `npm run seed`, `npm run dev`. A API fica em `http://localhost:3000/api/v1` e o Swagger UI em `http://localhost:3000/api/docs`.
-5. Frontend: em `frontend/`, `npm install`, `npm run dev`. A interface fica em `http://localhost:5173`.
-6. Recetor de webhooks de demonstração: em `ferramentas/recetor-webhook/`, `npm install`, `npm start`.
-7. Cliente de linha de comandos: ver `cliente/README.md`.
+**1. Obter o projeto e criar os ficheiros de configuração**
 
-Só o PostgreSQL corre em Docker; a API, o frontend, o recetor e o cliente correm com Node.js. Para aceder a partir de outro computador da rede local, a API escuta em `0.0.0.0` e os endereços configuram-se nas variáveis de ambiente.
+```text
+git clone https://github.com/RodrigoIPSantarem/ReservaLab.git
+cd ReservaLab
+Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
+```
+
+Depois, abrir os dois ficheiros e preencher:
+
+- Em `.env`, uma palavra-passe à escolha em `POSTGRES_PASSWORD`, só com letras e números, porque também vai dentro de um endereço.
+- Em `backend/.env`, a mesma palavra-passe no lugar de `PALAVRA_PASS_AQUI`, nas duas ligações.
+- Em `backend/.env`, o `JWT_SEGREDO`, com o resultado deste comando:
+
+```text
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Nenhum ficheiro `.env` vai para o Git.
+
+**2. Arrancar a base de dados**
+
+```text
+docker compose up -d --wait
+```
+
+**3. Preparar e arrancar a API** (primeiro terminal)
+
+```text
+cd backend
+npm ci
+npx prisma migrate deploy
+npm run seed
+npm run dev
+```
+
+A API fica em `http://localhost:3000/api/v1` e o Swagger UI em `http://localhost:3000/api/docs`. O `npm ci` instala as versões exatas do projeto. O `npm run seed` apaga o que existir e carrega os dados de demonstração.
+
+**4. Arrancar o site** (segundo terminal)
+
+```text
+cd frontend
+npm ci
+npm run dev
+```
+
+O site fica em `http://localhost:5173`.
+
+**5. Cliente de linha de comandos** (terceiro terminal, opcional). Não tem dependências para instalar:
+
+```text
+cd cliente
+node src/reservalab.js login --email estudante1@reservalab.local
+node src/reservalab.js minhas
+```
+
+Os outros comandos estão em [`cliente/README.md`](cliente/README.md).
+
+**6. Recetor de webhooks de demonstração:** em `ferramentas/recetor-webhook/`, `npm install`, `npm start`.
+
+### Usar a partir de outro computador da rede
+
+Só o PostgreSQL corre em Docker; o resto corre com Node.js. A API já escuta em toda a rede. Sendo `192.168.1.20` o endereço do computador que a tem:
+
+- **Cliente:** definir `RESERVALAB_API_URL` como `http://192.168.1.20:3000/api/v1` e `RESERVALAB_WS_URL` como `ws://192.168.1.20:3000/ws`.
+- **Site:** criar `frontend/.env` a partir de `frontend/.env.example`, com o mesmo endereço, pôr `CORS_ORIGEM=http://192.168.1.20:5173` em `backend/.env` e arrancar o site com `npx vite --host`.
+
+### Problemas frequentes
+
+| Sintoma | Causa e solução |
+| --- | --- |
+| `P1001: Can't reach database server` | O Docker Desktop está fechado ou o contentor parado. Abrir e repetir `docker compose up -d --wait` |
+| `P1000: Authentication failed` | A palavra-passe de `backend/.env` não é a que a base de dados tinha quando foi criada. Acertar, ou apagar tudo com `docker compose down -v` e recomeçar no passo 2 |
+| `ECONNRESET` nos testes, ou “A ligar...” que não passa | Um bloqueador de anúncios está a filtrar as ligações locais. No AdGuard, desligar “Filter localhost” |
 
 ## Credenciais de demonstração
 
-> **A completar:** contas criadas pelo seed (fictícias, só para demonstração).
+Contas fictícias, criadas pelo `npm run seed`. A palavra-passe de todas é `password_de_exemplo`.
 
-| Papel | Email | Palavra-passe |
-| --- | --- | --- |
-| ADMIN | (a preencher) | (a preencher) |
-| DOCENTE | (a preencher) | (a preencher) |
-| ESTUDANTE | (a preencher) | (a preencher) |
+| Papel | Email |
+| --- | --- |
+| ADMIN | `admin@reservalab.local` |
+| DOCENTE | `docente1@reservalab.local`, `docente2@reservalab.local` |
+| ESTUDANTE | `estudante1@reservalab.local`, `estudante2@reservalab.local`, `estudante3@reservalab.local` |
 
 ## Modelo de dados (Prisma)
 
@@ -269,6 +335,7 @@ Cinco entidades: três centrais (Utilizador, Recurso, Reserva) e duas de apoio (
 | segredo | texto | Gerado pelo servidor; mostrado uma única vez, na criação |
 | ativo | booleano | |
 | criadoPorId | inteiro | Chave estrangeira para Utilizador (ADMIN) |
+| criadoEm | data/hora | Preenchido pela base de dados |
 
 **WebhookEntrega** (registo de cada tentativa de envio): id, subscricaoId, evento, payload (JSON), codigoHttp, tentativa, sucesso, erro, criadoEm. Serve para depurar e para confirmar as tentativas repetidas.
 
@@ -279,17 +346,17 @@ Cinco entidades: três centrais (Utilizador, Recurso, Reserva) e duas de apoio (
 - Utilizador 1 — N Reserva (decididoPor; segunda relação com nome próprio no Prisma).
 - Utilizador 1 — N WebhookSubscricao; WebhookSubscricao 1 — N WebhookEntrega.
 
-Apagar um Recurso ou Utilizador com reservas é impedido (`onDelete: Restrict`); por isso existem os campos `ativo`.
+Apagar um Recurso ou Utilizador com reservas é impedido (`onDelete: Restrict`); por isso existem os campos `ativo`. A exceção são as entregas de webhooks: apagam-se com a subscrição (`onDelete: Cascade`), porque sem ela não servem para nada.
 
 ### Sobreposição e concorrência (R2)
 
-Dois pedidos ao mesmo tempo para o mesmo horário poderiam passar ambos a verificação “não há conflito”. Por isso a verificação e a inserção correm dentro de uma transação Prisma com isolamento `Serializable`; se a base de dados abortar uma das transações, a API responde 409. Há um teste que dispara dois pedidos em simultâneo.
+Dois pedidos ao mesmo tempo para o mesmo horário poderiam passar ambos a verificação “não há conflito”. Por isso a verificação e a inserção correm dentro de uma transação Prisma com isolamento `Serializable`; se a base de dados abortar uma das transações (erro `P2034`), a API repete-a até 5 vezes, com uma espera curta ao acaso. À segunda vez já vê a reserva do outro pedido e responde 409. Há testes que disparam dois pedidos em simultâneo, para a mesma sala e para salas diferentes.
 
 ### Preparação e dados iniciais
 
-- `docker compose up -d` arranca o PostgreSQL.
+- `docker compose up -d` arranca o PostgreSQL e, da primeira vez, cria também a base dos testes (`docker/initdb`).
 - `npx prisma migrate deploy` cria as tabelas.
-- `npm run seed` carrega: 1 ADMIN, 2 DOCENTE, 3 ESTUDANTE, 8 recursos (5 salas, 3 equipamentos, 2 deles com `requerAprovacao`) e cerca de 15 reservas em todos os estados, com datas relativas a “hoje” para a grelha nunca aparecer vazia.
+- `npm run seed` carrega: 1 ADMIN, 2 DOCENTE, 3 ESTUDANTE, 8 recursos (5 salas e 3 equipamentos; o Laboratório 3.02 e o Projetor 02 exigem aprovação) e 15 reservas em todos os estados, com datas relativas a “hoje” para a grelha nunca aparecer vazia.
 - As credenciais de demonstração estão na secção [Credenciais de demonstração](#credenciais-de-demonstração).
 
 ## API REST: endpoints e erros
@@ -345,7 +412,8 @@ Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do
 | 403 SEM\_PERMISSAO | Autenticado mas sem o papel necessário |
 | 404 NAO\_ENCONTRADO | Não existe ou não pertence ao utilizador (R11) |
 | 409 | Conflito de estado: horário ocupado, email já registado, recurso com reservas |
-| 422 | Regra de negócio violada com dados bem formados (limite, capacidade, prazo) |
+| 413 CORPO\_DEMASIADO\_GRANDE | Corpo do pedido com mais de 10 kB |
+| 422 | Regra de negócio violada com dados bem formados (limite, capacidade, prazo, estado, mudar o próprio papel) |
 | 429 DEMASIADOS\_PEDIDOS | Rate limiting |
 | 500 ERRO\_INTERNO | Erro inesperado; mensagem genérica, detalhe só no log do servidor |
 
@@ -430,7 +498,7 @@ Cumpre os mínimos do enunciado: consultas (`recursos`, `disponibilidade`), alte
 
 - Argumentos lidos com `parseArgs` de `node:util` e pedidos com `fetch` nativo: quase sem dependências, tudo fácil de explicar. O WebSocket é o que já vem com o Node 22 ou superior.
 - Configuração por variáveis `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`, com valores por omissão para `localhost`, para correr noutro computador da rede local.
-- O token fica num ficheiro na pasta pessoal do utilizador, com permissões só para o dono, e nunca é escrito no terminal.
+- O token fica num ficheiro na pasta pessoal do utilizador, fora do projeto, e nunca é escrito no terminal.
 - Saída em tabela legível; opção `--json` para quem quiser usar o resultado noutro programa.
 
 ### Tratamento de erros
@@ -453,6 +521,7 @@ A autenticação é feita com JWT no cabeçalho `Authorization: Bearer <token>`,
 - **Registo:** valida nome, email e palavra-passe (mínimo 10 caracteres, como na aula); normaliza o email para minúsculas; o papel é sempre ESTUDANTE, mesmo que o corpo traga `papel`.
 - **Login:** a mesma mensagem e o mesmo tempo de resposta para “email inexistente” e “palavra-passe errada” (compara-se com um hash fictício quando o email não existe), para não revelar que contas existem. Máximo de 5 tentativas por minuto por IP e email; as falhas ficam no log do servidor, sem a palavra-passe.
 - **Token:** JWT assinado com HS256, segredo na variável `JWT_SEGREDO` (mínimo 32 caracteres), validade de 30 minutos, conteúdo mínimo (`sub` = id do utilizador). Depois de expirar, volta-se a fazer login (refresh tokens ficam como limitação declarada).
+- **Nos WebSockets:** o token é o mesmo e vai na primeira mensagem, não no endereço. Sem token, a ligação só recebe a ocupação, que é pública.
 - **No frontend:** o token fica em `sessionStorage` (desaparece ao fechar o separador). O risco de XSS fica mitigado porque o React escapa o conteúdo e não se usa `dangerouslySetInnerHTML`. (ver `docs/DECISOES.md`).
 
 ### Autorização
@@ -467,10 +536,10 @@ A autenticação é feita com JWT no cabeçalho `Authorization: Bearer <token>`,
 | Ameaça | Exemplo no ReservaLab | Controlo implementado |
 | --- | --- | --- |
 | Spoofing | Usar o token de outra pessoa | Tokens curtos (30 min), segredo forte, utilizador inativo bloqueado |
-| Tampering | Mudar o papel dentro do JWT ou o estado de uma reserva | Assinatura verificada; papel lido da base de dados; transições só por ações; listas fechadas de campos aceites (Zod em modo estrito) |
-| Repudiation | “Eu não cancelei essa reserva” | Log do servidor com quem, o quê e quando; datas e autor da decisão guardados na reserva |
+| Tampering | Mudar o papel dentro do JWT ou o estado de uma reserva | Assinatura verificada; papel lido da base de dados; transições só por ações; listas fechadas de campos aceites: o Zod deita fora os que não estão previstos |
+| Repudiation | “Eu não cancelei essa reserva” | A reserva guarda quem decidiu e as datas da decisão e do cancelamento; decisões e logins falhados ficam também no log do servidor |
 | Information disclosure | Ver reservas alheias; `passwordHash` na resposta | Filtro por dono, 404 para alheios, DTOs, grelha pública sem nomes, segredo do webhook mostrado só uma vez |
-| Denial of service | Milhares de logins por segundo; corpos enormes | `express-rate-limit` (global: 100 pedidos/min; login: 5/min), `express.json({ limit: '10kb' })`, paginação com máximo, limite de mensagens WebSocket |
+| Denial of service | Milhares de logins por segundo; corpos enormes | `express-rate-limit` (global: 100 pedidos/min; login: 5/min), `express.json({ limit: '10kb' })`, paginação com máximo; nos WebSockets, 1 kB por mensagem, 60 mensagens em 30 s e 10 subscrições por ligação |
 | Elevation of privilege | ESTUDANTE chama rotas de ADMIN | `exigirPapel` em todas as rotas de gestão, testado |
 
 Outras medidas:
@@ -478,13 +547,24 @@ Outras medidas:
 - `helmet` para cabeçalhos de segurança; CORS só para a origem do frontend (`CORS_ORIGEM`), sabendo que o CORS protege o browser e não a API.
 - Prisma com consultas parametrizadas; proibido usar `$queryRawUnsafe`.
 - Webhooks com assinatura HMAC e lista de anfitriões permitidos (SSRF).
-- Logs de pedidos sem o cabeçalho `Authorization`, sem corpos de login e sem segredos; erros 500 com mensagem genérica.
+- O log do servidor nunca tem tokens, palavras-passe nem o motivo de uma rejeição; os erros 500 respondem com uma mensagem genérica.
 - Segredos só em `.env` (no `.gitignore`); `.env.example` com nomes e valores de exemplo.
 - `npm audit` antes da entrega, com o resultado guardado nas evidências.
 
 ### Variáveis de ambiente
 
-`PORTA`, `DATABASE_URL`, `DATABASE_URL_TESTE`, `JWT_SEGREDO`, `JWT_VALIDADE`, `CORS_ORIGEM`, `WEBHOOK_ANFITRIOES_PERMITIDOS`, `NIVEL_LOG`. No frontend: `VITE_API_URL` e `VITE_WS_URL`. No cliente: `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`.
+| Onde | Variável | Para que serve |
+| --- | --- | --- |
+| `.env` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Criar a base de dados no Docker |
+| `backend/.env` | `DATABASE_URL` | Ligação à base de dados. Usa `127.0.0.1` porque em alguns computadores com Windows o `localhost` falha |
+| `backend/.env` | `DATABASE_URL_TESTE` | Base usada pelo `npm test`, que apaga tudo. O nome tem de acabar em `_teste` |
+| `backend/.env` | `PORTA` | Porta da API (3000 se faltar) |
+| `backend/.env` | `CORS_ORIGEM` | Endereço do site, o único que o browser deixa usar a API |
+| `backend/.env` | `JWT_SEGREDO` | Assina os tokens. Com menos de 32 caracteres a API não arranca |
+| `backend/.env` | `JWT_VALIDADE` | Duração dos tokens (`30m` se faltar) |
+| `backend/.env` | `WEBHOOK_ANFITRIOES_PERMITIDOS` | Anfitriões para onde se podem enviar webhooks |
+| `frontend/.env` | `VITE_API_URL`, `VITE_WS_URL` | Endereços da API. Só é preciso se não forem os de `localhost` |
+| Ambiente do cliente | `RESERVALAB_API_URL`, `RESERVALAB_WS_URL` | O mesmo, para o cliente de linha de comandos |
 
 ## Interface: páginas, componentes e aspeto gráfico
 
@@ -553,7 +633,7 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 | WebSockets | `node:test` + `ws` | Um cliente subscreve um recurso, outro cria uma reserva por REST, o primeiro recebe `ocupacao.atualizada` |
 | Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500 |
 | Fluxos manuais | Coleção Postman em `postman/` | Os fluxos da demonstração |
-| Cliente independente | Script `cliente/testes/fluxo.test.js` | `login`, `recursos`, `reservar`, `minhas`, `cancelar` contra a API a correr |
+| Cliente independente | `node:test` em `cliente/testes/` | O programa a correr contra uma API a fingir: login, reservar, disponibilidade, `--json`, API desligada e erros 401, 403, 409 e 400 |
 | Interface | Lista de verificação manual em `docs/testes-interface.md` | Estados de carregamento, vazio e erro; validação dos formulários; grelha ao vivo em dois browsers |
 
 ### Evidências
@@ -576,6 +656,7 @@ reservalab/
       app.js              configuração do Express (middlewares, rotas, erros)
       servidor.js         arranque HTTP + WebSockets
       config/             leitura e validação das variáveis de ambiente
+      db/                 ligação do Prisma à base de dados
       rotas/              auth, recursos, reservas, utilizadores, webhooks
       servicos/           regras de negócio e acesso ao Prisma
       middlewares/        autenticação, papéis, validação, erros, rate limiting
@@ -597,6 +678,7 @@ reservalab/
       contexto/
       hooks/
       servicos/
+      utils/
       estilos/
   cliente/                programa cliente independente (package.json e README próprios)
   ferramentas/
@@ -611,6 +693,7 @@ reservalab/
     esbocos/
     evidencias/
   postman/
+  docker/initdb/          cria a base dos testes no primeiro arranque
   docker-compose.yml
   .env.example
   .gitignore
@@ -624,6 +707,10 @@ reservalab/
 - As novas tentativas de entrega de webhooks ficam em memória e perdem-se se a API reiniciar.
 - Sem tabela de auditoria: as ações relevantes ficam apenas no log do servidor.
 - A gestão de webhooks não tem página própria no frontend; faz-se pela API.
+- Uma ligação WebSocket já autenticada continua a receber as decisões do dono depois de o token expirar, até fechar o separador.
+- Os contadores do limite de pedidos ficam em memória: recomeçam quando a API reinicia.
+- “As minhas reservas” mostra só as 50 mais recentes.
+- O `npm audit` indica 4 avisos na ferramenta de linha de comandos do Prisma 6 (`deepmerge-ts` e `effect`). Só desaparecem com o Prisma 8, que muda a configuração do projeto; essas bibliotecas não tratam pedidos dos utilizadores.
 - Fora do âmbito: reservas recorrentes, envio real de email, pagamentos.
 
 > **A completar:** outras limitações encontradas durante o desenvolvimento.
@@ -644,7 +731,7 @@ reservalab/
 
 | Ferramenta | Quem | Finalidade | Contributo |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos e documentação (21 de dezembro de 2026) | Proposta de tema, desenho da solução, protótipos visuais da interface (só como referência), divisão do trabalho e plano diário; organização do Docker em equipa; estrutura inicial deste README, de `docs/PLANO.md`, de `docs/IA.md` e de `docs/DECISOES.md` (decisões D01 a D17, a rever pelo grupo). Não gerou código do projeto |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração, revisão, documentação e, a partir de 24 de dezembro, geração de código e de testes | Desenho da solução, plano, estrutura dos documentos e decisões técnicas. Revisão do Docker Compose, do esquema Prisma, do seed e da primeira versão da autenticação, escritos por nós. Gerou as correções da autenticação, as reservas, a aprovação, os eventos internos, os WebSockets, a gestão de utilizadores, o cliente de linha de comandos, as páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas e os respetivos testes |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
 

@@ -275,6 +275,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `frontend/src/` (`hooks/useWebSocket.js`, `componentes/AvisoDecisao.jsx`, `estilos/avisodecisao.css`, `estilos/grelha.css`, `paginas/Recurso.jsx`, `paginas/AsMinhasReservas.jsx`, `App.jsx`) e `frontend/.env.example`.
 - **Código gerado pela IA:** sim, na totalidade, exceto o que já existia.
 
+### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** documentação.
+- **O que foi pedido:** escrever as secções do README da parte do Rodrigo e acertar o que já não correspondia ao código.
+- **O que foi aproveitado:** instalação, credenciais, modelo de dados, segurança, variáveis de ambiente, cliente e limitações. A instalação foi seguida passo a passo numa cópia limpa (com o PostgreSQL sem Docker).
+- **Onde:** `README.md` e `docs/DECISOES.md` (D03, D06 e D12).
+- **Código gerado pela IA:** não se aplica.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
