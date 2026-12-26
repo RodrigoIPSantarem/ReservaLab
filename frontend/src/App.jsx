@@ -12,6 +12,7 @@ import Recurso from "./paginas/Recurso.jsx";
 import AsMinhasReservas from "./paginas/AsMinhasReservas.jsx";
 import Utilizadores from "./paginas/Utilizadores.jsx";
 import Erro404 from "./paginas/Erro404";
+import GestaoRecurso from "./paginas/GestaoRecurso.jsx";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
@@ -36,6 +37,14 @@ createRoot(document.getElementById("root")).render(
               element={
                 <RotaProtegida papeis={["ADMIN"]}>
                   <Utilizadores />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/admin/recursos"
+              element={
+                <RotaProtegida papeis={["ADMIN"]}>
+                  <GestaoRecurso />
                 </RotaProtegida>
               }
             />
