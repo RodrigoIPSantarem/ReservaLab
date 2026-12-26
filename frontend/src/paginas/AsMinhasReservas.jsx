@@ -1,6 +1,7 @@
 // As reservas de quem tem sessão, separadas em próximas e passadas.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useWebSocket } from "../hooks/useWebSocket.js";
 import { Requisicao } from "../servicos/api.js";
 import { enviar } from "../servicos/pedidos.js";
 import Botao from "../componentes/Botao.jsx";
@@ -34,6 +35,13 @@ export default function AsMinhasReservas() {
       })
       .catch((falha) => setErro(falha.message));
   }, [versao]);
+
+  // Quando o técnico decide uma destas reservas, a lista mostra logo o estado novo.
+  useWebSocket({
+    aoReceber: ({ tipo }) => {
+      if (tipo === "reserva.decidida") recarregar();
+    },
+  });
 
   async function confirmarCancelamento() {
     try {

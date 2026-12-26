@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSessao } from "../contexto/SessaoContexto.js";
+import { useWebSocket } from "../hooks/useWebSocket.js";
 import { Requisicao } from "../servicos/api.js";
 import { deLisboa, emLisboa, segundaFeira, somarDias } from "../utils/datas.js";
 import Botao from "../componentes/Botao.jsx";
@@ -82,6 +83,19 @@ export default function Recurso() {
     };
   }, [id, segunda, podeTerReservas, versao]);
 
+  // Grelha ao vivo: quando a API avisa de uma mudança, volta a pedir os dados.
+  // "subscrito" chega ao ligar e ao voltar a ligar. Também recarrega, porque enquanto
+  // a ligação esteve em baixo podem ter-se perdido avisos.
+  const emDireto = useWebSocket({
+    recursoId: Number(id),
+    aoReceber: ({ tipo }) => {
+      if (
+        ["subscrito", "ocupacao.atualizada", "reserva.decidida"].includes(tipo)
+      )
+        recarregar();
+    },
+  });
+
   function mudarSemana(dias) {
     setSegunda(somarDias(segunda, dias));
     // Limpa a grelha. Senão, a semana nova parecia toda livre até a resposta chegar.
@@ -154,6 +168,9 @@ export default function Recurso() {
             deLisboa(domingo, "12:00"),
           )}
         </strong>
+        <span className={emDireto ? "direto direto-ligado" : "direto"}>
+          {emDireto ? "Em direto" : "A ligar..."}
+        </span>
       </div>
 
       {ocupacao ? (

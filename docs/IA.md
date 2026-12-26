@@ -267,12 +267,20 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/ws/servidor.js`, `backend/src/validacao/mensagens.js`, `backend/src/servidor.js`, `backend/src/servicos/autenticacao.js`, `backend/src/middlewares/autenticacao.js`, `backend/testes/base.js`, `backend/testes/websocket.test.js`, `README.md`, `docs/PLANO.md` e `docs/DECISOES.md`.
 - **Código gerado pela IA:** sim, na totalidade.
 
+### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código e testes no browser (grelha ao vivo).
+- **O que foi pedido:** ligar o site aos WebSockets: grelha ao vivo e aviso quando o técnico decide uma reserva.
+- **O que foi aproveitado:** o hook, o aviso e as ligações nas páginas. Foi provado com dois browsers abertos e com a API a ir abaixo e a voltar.
+- **Onde:** `frontend/src/` (`hooks/useWebSocket.js`, `componentes/AvisoDecisao.jsx`, `estilos/avisodecisao.css`, `estilos/grelha.css`, `paginas/Recurso.jsx`, `paginas/AsMinhasReservas.jsx`, `App.jsx`) e `frontend/.env.example`.
+- **Código gerado pela IA:** sim, na totalidade, exceto o que já existia.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documento OpenAPI e testes automáticos |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documento OpenAPI, aprovação de reservas, eventos internos, WebSockets e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
