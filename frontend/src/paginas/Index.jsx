@@ -18,7 +18,10 @@ export default function Index() {
   const [pagina, setPagina] = useState(1);
   const [pesquisa, setPesquisa] = useState("");
   const [tipo, setTipo] = useState("");
-  const recarregar = () => {setErro(""); setVersao((anterior) => anterior + 1)};
+  const recarregar = () => {
+    setErro("");
+    setVersao((anterior) => anterior + 1);
+  };
   useEffect(() => {
     const params = new URLSearchParams({ pagina });
     if (tipo) params.set("tipo", tipo);

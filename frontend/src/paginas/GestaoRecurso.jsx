@@ -10,7 +10,7 @@ import Tabela from "../componentes/Tabela.jsx";
 import Paginacao from "../componentes/Paginacao.jsx";
 import Notificacao from "../componentes/Notificacao.jsx";
 import Modal from "../componentes/Modal.jsx";
-import {enviar, errosPorCampo} from "../servicos/pedidos.js";
+import { enviar, errosPorCampo } from "../servicos/pedidos.js";
 
 export default function GestaoRecurso() {
   const [lista, setLista] = useState(null);
@@ -19,7 +19,10 @@ export default function GestaoRecurso() {
   const [pagina, setPagina] = useState(1);
   const [pesquisa, setPesquisa] = useState("");
   const [tipo, setTipo] = useState("");
-  const recarregar = () => {setErro(""); setVersao((anterior) => anterior + 1)};
+  const recarregar = () => {
+    setErro("");
+    setVersao((anterior) => anterior + 1);
+  };
   const [aviso, setAviso] = useState("");
   const [modalAberto, setModalAberto] = useState(false);
   const [aEditar, setAEditar] = useState(null);
@@ -47,10 +50,14 @@ export default function GestaoRecurso() {
   }, [pagina, tipo, pesquisa, versao]);
   async function alternarAtivo(recurso) {
     try {
-      await enviar(`/recursos/${recurso.id}`, { ativo: !recurso.ativo }, "PATCH");
+      await enviar(
+        `/recursos/${recurso.id}`,
+        { ativo: !recurso.ativo },
+        "PATCH",
+      );
       setAviso("Recurso alterado.");
       recarregar();
-    } catch(erro) {
+    } catch (erro) {
       setErro(erro.message);
     }
   }
@@ -73,8 +80,8 @@ export default function GestaoRecurso() {
     setForm({
       nome: recurso.nome,
       tipo: recurso.tipo,
-      descricao: recurso.descricao,
-      localizacao: recurso.localizacao,
+      descricao: recurso.descricao ?? "",
+      localizacao: recurso.localizacao ?? "",
       capacidade: String(recurso.capacidade ?? ""),
       requerAprovacao: recurso.requerAprovacao,
     });
@@ -82,15 +89,68 @@ export default function GestaoRecurso() {
     setErrosForm({});
     setModalAberto(true);
   }
+  async function guardar(e) {
+    e.preventDefault();
+    const dados = {
+      nome: form.nome,
+      descricao: form.descricao,
+      localizacao: form.localizacao,
+      requerAprovacao: form.requerAprovacao,
+    };
+    if (!aEditar) dados.tipo = form.tipo;
+    if (form.tipo === "SALA")
+      dados.capacidade =
+        form.capacidade === "" ? null : Number(form.capacidade);
+    setAGuardar(true);
+    try {
+      if (aEditar) {
+        await enviar(`/recursos/${aEditar.id}`, dados, "PATCH");
+        setAviso("Recurso atualizado.");
+      } else {
+        await enviar(`/recursos`, dados, "POST");
+        setAviso("Recurso criado.");
+      }
+      setModalAberto(false);
+      recarregar();
+    } catch (erro) {
+      setErrosForm(errosPorCampo(erro));
+      setErroForm(erro.message);
+    } finally {
+      setAGuardar(false);
+    }
+  }
   const colunas = [
-    { titulo: "Nome", render: (item) => (item.nome) },
-    { titulo: "Tipo", render: (item) => (item.tipo) },
-    { titulo: "Descrição", render: (item) => (item.descricao ? item.descricao : "") },
-    { titulo: "Localização", render: (item) => (item.localizacao ? item.localizacao : "") },
-    { titulo: "Capacidade", render: (item) => (item.capacidade ? item.capacidade : "") },
-    { titulo: "Requer aprovação?", render: (item) => (item.requerAprovacao ? "Sim" : "Não") },
+    { titulo: "Nome", render: (item) => item.nome },
+    { titulo: "Tipo", render: (item) => item.tipo },
+    {
+      titulo: "Descrição",
+      render: (item) => (item.descricao ? item.descricao : ""),
+    },
+    {
+      titulo: "Localização",
+      render: (item) => (item.localizacao ? item.localizacao : ""),
+    },
+    {
+      titulo: "Capacidade",
+      render: (item) => (item.capacidade ? item.capacidade : ""),
+    },
+    {
+      titulo: "Requer aprovação?",
+      render: (item) => (item.requerAprovacao ? "Sim" : "Não"),
+    },
     { titulo: "Ativo", render: (item) => (item.ativo ? "Sim" : "Não") },
-    { titulo: "Ações", render: (item) => <><Botao acao={() => alternarAtivo(item)} texto={item.ativo ? "Desativar" : "Ativar"} /> <Botao acao={() => editarRecurso(item)} texto="Editar" /></>},
+    {
+      titulo: "Ações",
+      render: (item) => (
+        <>
+          <Botao
+            acao={() => alternarAtivo(item)}
+            texto={item.ativo ? "Desativar" : "Ativar"}
+          />{" "}
+          <Botao acao={() => editarRecurso(item)} texto="Editar" />
+        </>
+      ),
+    },
   ];
   return (
     <>
@@ -125,11 +185,9 @@ export default function GestaoRecurso() {
         <EstadoVazio mensagem="Nenhum recurso encontrado." />
       )}
       <Botao acao={() => novoRecurso()} texto="Novo recurso" />
-      {!erro &&
-        lista &&
-        lista.dados.length !== 0 &&
+      {!erro && lista && lista.dados.length !== 0 && (
         <Tabela colunas={colunas} linhas={lista.dados} />
-      }
+      )}
       {!erro && lista && (
         <Paginacao
           totalPaginas={Math.ceil(lista.total / lista.limite)}
@@ -137,52 +195,81 @@ export default function GestaoRecurso() {
           aoMudarPagina={setPagina}
         />
       )}
-      {aviso && <Notificacao mensagem={aviso} tipo="sucesso" aoFechar={() => setAviso("")} />}
-      {modalAberto &&
-        <Modal aberto={modalAberto} titulo={aEditar ? "Editar recurso" : "Novo recurso"} aoFechar={() => setModalAberto(false)}>
-          <CampoTexto
-            id="nome"
-            etiqueta="Nome"
-            valor={form.nome}
-            aoMudar={(novo) => setForm({ ...form, nome: novo })}
-          />
-          {!aEditar && <CampoSelecao
-            id="tipo"
-            etiqueta="Tipo"
-            valor={form.tipo}
-            aoMudar={(novo) => setForm({ ...form, tipo: novo })}
-            opcoes={[{ id: "SALA", nome: "Sala" }, { id: "EQUIPAMENTO", nome: "Equipamento" }]}
-          />}
-          <CampoTexto
-            id="descricao"
-            etiqueta="Descrição"
-            valor={form.descricao}
-            aoMudar={(novo) => setForm({ ...form, descricao: novo })}
-          />
-          <CampoTexto
-            id="localizacao"
-            etiqueta="Localização"
-            valor={form.localizacao}
-            aoMudar={(novo) => setForm({ ...form, localizacao: novo })}
-          />
-          {form.tipo=="SALA" && <CampoTexto
-            id="capacidade"
-            tipo="number"
-            etiqueta="Capacidade"
-            valor={form.capacidade}
-            aoMudar={(novo) => setForm({ ...form, capacidade: novo })}
-          />}
-          <label>
-            <input
-              type="checkbox"
-              checked={form.requerAprovacao}
-              onChange={(e) => setForm({ ...form, requerAprovacao: e.target.checked })}
-            />{" "}
-            Requer aprovação
-          </label>
-          {erroForm && <EstadoErro erro={erroForm} />}
+      {aviso && (
+        <Notificacao
+          mensagem={aviso}
+          tipo="sucesso"
+          aoFechar={() => setAviso("")}
+        />
+      )}
+      {modalAberto && (
+        <Modal
+          aberto={modalAberto}
+          titulo={aEditar ? "Editar recurso" : "Novo recurso"}
+          aoFechar={() => setModalAberto(false)}
+        >
+          <form onSubmit={guardar}>
+            <CampoTexto
+              id="nome"
+              etiqueta="Nome"
+              valor={form.nome}
+              erro={errosForm.nome}
+              aoMudar={(novo) => setForm({ ...form, nome: novo })}
+            />
+            {!aEditar && (
+              <CampoSelecao
+                id="tipos"
+                etiqueta="Tipo"
+                valor={form.tipo}
+                erro={errosForm.tipo}
+                aoMudar={(novo) => setForm({ ...form, tipo: novo })}
+                opcoes={[
+                  { id: "SALA", nome: "Sala" },
+                  { id: "EQUIPAMENTO", nome: "Equipamento" },
+                ]}
+              />
+            )}
+            <CampoTexto
+              id="descricao"
+              etiqueta="Descrição"
+              erro={errosForm.descricao}
+              valor={form.descricao}
+              aoMudar={(novo) => setForm({ ...form, descricao: novo })}
+            />
+            <CampoTexto
+              id="localizacao"
+              etiqueta="Localização"
+              erro={errosForm.localizacao}
+              valor={form.localizacao}
+              aoMudar={(novo) => setForm({ ...form, localizacao: novo })}
+            />
+            {form.tipo == "SALA" && (
+              <CampoTexto
+                id="capacidade"
+                tipo="number"
+                etiqueta="Capacidade"
+                erro={errosForm.capacidade}
+                valor={form.capacidade}
+                aoMudar={(novo) => setForm({ ...form, capacidade: novo })}
+              />
+            )}
+            <label>
+              <input
+                type="checkbox"
+                checked={form.requerAprovacao}
+                onChange={(e) =>
+                  setForm({ ...form, requerAprovacao: e.target.checked })
+                }
+              />{" "}
+              Requer aprovação
+            </label>
+            <br />
+            <Botao tipo="submit" desativado={aGuardar} texto="Guardar" />
+            <br />
+            {erroForm && <EstadoErro erro={erroForm} />}
+          </form>
         </Modal>
-      }      
+      )}
     </>
   );
 }
