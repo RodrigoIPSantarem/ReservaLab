@@ -18,7 +18,10 @@ export default function Index() {
   const [pagina, setPagina] = useState(1);
   const [pesquisa, setPesquisa] = useState("");
   const [tipo, setTipo] = useState("");
-  const recarregar = () => setVersao((anterior) => anterior + 1);
+  const recarregar = () => {
+    setErro("");
+    setVersao((anterior) => anterior + 1);
+  };
   useEffect(() => {
     const params = new URLSearchParams({ pagina });
     if (tipo) params.set("tipo", tipo);
@@ -58,7 +61,7 @@ export default function Index() {
         }}
       />
       {erro && <EstadoErro erro={erro} aoTentarDeNovo={recarregar} />}
-      {!lista && <Carregando />}
+      {!erro && !lista && <Carregando />}
       {lista && lista.dados.length === 0 && (
         <EstadoVazio mensagem="Nenhum recurso encontrado." />
       )}
@@ -71,9 +74,9 @@ export default function Index() {
               {recurso.nome}, {recurso.tipo}
               {recurso.descricao && <>, {recurso.descricao}</>}
               {recurso.localizacao && <>, {recurso.localizacao}</>}
-              {recurso.capacidade && <>, {recurso.capacidade}</>}
-              {recurso.requerAprovacao && <>, Requer aprovação</>}
-              {recurso.ativo && <>, Ativo</>}
+              {recurso.capacidade && <>, Capacidade: {recurso.capacidade}</>}
+              {recurso.requerAprovacao && <>, Requer aprovação</>},{" "}
+              {recurso.ativo ? <>Ativo</> : <>Inativo</>}
             </p>{" "}
             <Botao
               acao={() => navigate(`/recursos/${recurso.id}`)}
