@@ -131,26 +131,26 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 ### Segunda, 21 de dezembro (à noite)
 
-- [ ] Ambos: ler este plano e combinar as horas de trabalho de cada dia
-- [ ] Ambos: perguntar ao professor a hora-limite de entrega e a data da defesa
+- [x] Ambos: ler este plano e combinar as horas de trabalho de cada dia
+- [x] Ambos: perguntar ao professor a hora-limite de entrega e a data da defesa
 - [x] Rodrigo: criar o repositório `reservalab`, convidar o Guilherme, proteger `main`, `.gitignore`, `.nvmrc`, `.env.example`, README inicial e `docs/PLANO.md`
 - [x] Guilherme: GitHub Projects e Issues para cada tarefa abaixo, com responsável
-- [ ] Ambos: Node 24, WSL 2 e Docker Desktop instalados (testar com `docker run hello-world`); clonar e abrir o projeto
+- [x] Ambos: Node 24, WSL 2 e Docker Desktop instalados (testar com `docker run hello-world`); clonar e abrir o projeto
 
 ### Terça, 22 de dezembro — Fundações
 
-- [ ] Ambos (manhã, 1 h): rever juntos as tabelas do modelo de dados e fechar o esquema
+- [x] Ambos (manhã, 1 h): rever juntos as tabelas do modelo de dados e fechar o esquema
 - [x] Rodrigo: `docker-compose.yml`, `schema.prisma`, primeira migração, `seed.js`
 - [x] Rodrigo: esqueleto do backend (`app.js`, `servidor.js`, variáveis de ambiente, `ErroApp`, middleware de erros, `helmet`, limite de 10 kB, `/api/v1`)
 - [x] Guilherme: Vite + React Router, `tema.css`, `Layout`, `BarraTopo`, `api.js`, componentes base e os três estados de ecrã
 - [x] Guilherme: ESLint + Prettier; `GET /saude`; esboço da grelha
-- [ ] Ambos: primeiro teste com `node:test` e `supertest` a passar
+- [x] Ambos: primeiro teste com `node:test` e `supertest` a passar
 
 ### Quarta, 23 de dezembro — Identidade e catálogo
 
 - [x] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
-- [ ] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
-- [ ] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
+- [x] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
+- [x] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
 - [ ] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI
 
 ### Quinta e sexta, 24 e 25 de dezembro — Natal
@@ -160,8 +160,8 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 ### Sábado, 26 de dezembro — Reservas
 
-- [ ] Rodrigo: serviço de reservas com R1 a R4, R6 e transação Serializable; cancelar (R7); listar e detalhe com filtro por dono (R11); `GET /recursos/:id/ocupacao` (R10)
-- [ ] Rodrigo: testes T09, T12 a T18
+- [x] Rodrigo: serviço de reservas com R1 a R4, R6 e transação Serializable; cancelar (R7); listar e detalhe com filtro por dono (R11); `GET /recursos/:id/ocupacao` (R10)
+- [x] Rodrigo: testes T09, T12 a T18
 - [ ] Guilherme: aprovar e rejeitar (R8), reutilizando a verificação de sobreposição; emissor de eventos internos
 - [ ] Guilherme: servidor WebSocket (salas por recurso, autenticação na primeira mensagem, ping/pong); testes T22 a T24
 
@@ -173,7 +173,7 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 ### Segunda, 28 de dezembro — Cliente e documentação
 
-- [ ] Rodrigo: cliente de linha de comandos completo, com README próprio e teste T26; endpoint de mudar papel (T10)
+- [x] Rodrigo: cliente de linha de comandos completo, com README próprio e teste T26; endpoint de mudar papel (T10)
 - [ ] Guilherme: recetor de webhooks; teste T25; AsyncAPI; coleção Postman com os fluxos da demonstração
 - [ ] Ambos (noite): OpenAPI completo e revisto; secções do README quase fechadas
 
@@ -208,36 +208,36 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 
 **Autenticação (Rodrigo)**
 
-- [ ] T01 Registo válido devolve 201 sem `passwordHash`
-- [ ] T02 Registo com email já usado (com maiúsculas diferentes) devolve 409
-- [ ] T03 Registo com palavra-passe curta devolve 400 com o campo em `detalhes`
-- [ ] T04 Registo com `papel: "ADMIN"` no corpo cria ESTUDANTE
-- [ ] T05 Login com email inexistente e com palavra-passe errada dão a mesma resposta 401
-- [ ] T06 Sexta tentativa de login no mesmo minuto devolve 429
+- [x] T01 Registo válido devolve 201 sem `passwordHash`
+- [x] T02 Registo com email já usado (com maiúsculas diferentes) devolve 409
+- [x] T03 Registo com palavra-passe curta devolve 400 com o campo em `detalhes`
+- [x] T04 Registo com `papel: "ADMIN"` no corpo cria ESTUDANTE
+- [x] T05 Login com email inexistente e com palavra-passe errada dão a mesma resposta 401
+- [x] T06 Sexta tentativa de login no mesmo minuto devolve 429
 
 **Autorização (Rodrigo e Guilherme)**
 
-- [ ] T07 Pedido sem token a rota protegida devolve 401; token adulterado ou expirado devolve 401
+- [x] T07 Pedido sem token a rota protegida devolve 401; token adulterado ou expirado devolve 401
 - [ ] T08 ESTUDANTE em `POST /recursos` e em `POST /reservas/:id/aprovar` devolve 403
-- [ ] T09 ESTUDANTE a ver ou cancelar reserva de outro devolve 404
-- [ ] T10 Depois de um utilizador ser desativado (`ativo = false`, alterado pelo teste diretamente na base de dados), o token antigo deixa de funcionar
+- [x] T09 ESTUDANTE a ver ou cancelar reserva de outro devolve 404
+- [x] T10 Depois de um utilizador ser desativado (`ativo = false`, alterado pelo teste diretamente na base de dados), o token antigo deixa de funcionar
 - [ ] T11 A grelha pública não contém nomes nem emails
 
 **Reservas (Rodrigo)**
 
-- [ ] T12 Reserva válida devolve 201 com o estado certo (R6: PENDENTE ou APROVADA)
-- [ ] T13 R1: fim antes do início, duração fora de 30 min a 4 h, fora de blocos de 30 min, no passado, a mais de 30 dias, fora das 08:00–23:00
-- [ ] T14 R2: sobreposição devolve 409; reserva que começa exatamente quando outra acaba é aceite; reserva CANCELADA não bloqueia
-- [ ] T15 R2 em concorrência: dois pedidos simultâneos para o mesmo bloco, só um é criado
-- [ ] T16 R3: terceira reserva ativa de um ESTUDANTE devolve 422
-- [ ] T17 R4: mais pessoas do que a capacidade devolve 422
-- [ ] T18 R7: cancelar a menos de 1 h devolve 422; cancelar reserva já cancelada devolve 422
+- [x] T12 Reserva válida devolve 201 com o estado certo (R6: PENDENTE ou APROVADA)
+- [x] T13 R1: fim antes do início, duração fora de 30 min a 4 h, fora de blocos de 30 min, no passado, a mais de 30 dias, fora das 08:00–23:00
+- [x] T14 R2: sobreposição devolve 409; reserva que começa exatamente quando outra acaba é aceite; reserva CANCELADA não bloqueia
+- [x] T15 R2 em concorrência: dois pedidos simultâneos para o mesmo bloco, só um é criado
+- [x] T16 R3: terceira reserva ativa de um ESTUDANTE devolve 422
+- [x] T17 R4: mais pessoas do que a capacidade devolve 422
+- [x] T18 R7: cancelar a menos de 1 h devolve 422; cancelar reserva já cancelada devolve 422
 
 **Recursos, aprovação e eventos (Guilherme)**
 
-- [ ] T19 CRUD de recursos pelo ADMIN; nome duplicado devolve 409
-- [ ] T20 R5: reservar recurso inativo devolve 422
-- [ ] T21 R9: apagar recurso com reservas futuras devolve 409
+- [x] T19 CRUD de recursos pelo ADMIN; nome duplicado devolve 409
+- [x] T20 R5: reservar recurso inativo devolve 422
+- [x] T21 R9: apagar recurso com reservas futuras devolve 409
 - [ ] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
 - [ ] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
 - [ ] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
@@ -245,7 +245,7 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 
 **Cliente (Rodrigo)**
 
-- [ ] T26 Fluxo completo do cliente com a API a correr; mensagem certa com a API desligada
+- [x] T26 Fluxo completo do cliente com a API a correr; mensagem certa com a API desligada
 
 ## Repositório e fluxo Git
 

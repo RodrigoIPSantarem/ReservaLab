@@ -243,6 +243,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `frontend/src/` (`paginas/Utilizadores.jsx`, `estilos/utilizadores.css`, `servicos/pedidos.js`, `App.jsx`, `BarraTopo.jsx`), `README.md`, `docs/PLANO.md` e `docs/DECISOES.md`.
 - **Código gerado pela IA:** sim, na totalidade.
 
+### 2026-12-25 — Guilherme Caçador — Grok Bot e Google
+
+- **Finalidade:** criação e correção do código
+- **O que foi pedido:**  Revisão do código do CRUD de recursos (Zod, Prisma, Express e testes com node:test/supertest), diagnóstico de erros, resolução de conflitos Git e pesquisas de sintaxe na IA do Google.
+- **O que foi aproveitado:** Parte das soluções geradas.
+- **Onde:** backend/src/validacao/recursos.js, backend/src/servicos/recursos.js, backend/src/rotas/recursos.js, backend/src/app.js, backend/testes/recursos.test.js e os ajustes do PR #26 no frontend.
+- **Código gerado pela IA:** pequenos trechos sugeridos pela IA do Google (adaptados, sem usar tudo), uma vez que o Grok Bot apenas reviu.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.

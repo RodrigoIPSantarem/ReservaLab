@@ -27,6 +27,8 @@ servers:
 tags:
   - name: Autenticação
     description: Criar conta, entrar e saber quem tem a sessão
+  - name: Saúde
+    description: Estado da base de dados
   - name: Recursos
     description: Salas e equipamentos
   - name: Reservas
@@ -123,7 +125,195 @@ paths:
         "401":
           $ref: "#/components/responses/SemSessao"
 
+  # ---------- Saúde ----------
+  /saude:
+    get:
+      tags: [Saúde]
+      summary: Devolve o estado da base de dados.
+      description: Devolve se a base de dados está disponível ou abaixo.
+      security: []
+      responses:
+        "200":
+          description: A base de dados está disponível.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                example: { "estado": "ok" }
+        "503":
+          description: A base de dados está abaixo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                example: { "estado": "down" }
+
   # ---------- Recursos ----------
+  /recursos:
+    get:
+      tags: [Recursos]
+      summary: Lista recursos.
+      description: É pública.
+      operationId: listarRecursos
+      security: []
+      parameters:
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [SALA, EQUIPAMENTO]
+        - name: pesquisa 
+          in: query
+          description: O valor a pesquisar
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/Limite"
+      responses:
+        "200":
+          description: Dados
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Paginacao"
+                  - type: object
+                    required: [dados]
+                    properties:
+                      dados:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Recurso"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+    post:
+      tags: [Recursos]
+      summary: Cria um recurso.
+      description: Apenas ADMIN pode utilizar.
+      operationId: criarRecurso
+      security:
+        - token: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecursoEntrada"
+      responses:
+        "201":
+          description: Recurso criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recurso"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "409":
+          description: Já existe um recurso com o mesmo nome (CONFLITO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                erro:
+                  codigo: CONFLITO
+                  mensagem: Já existe um recurso com o mesmo nome.
+  /recursos/{id}:
+    get:
+      tags: [Recursos]
+      summary: Devolve um recurso específico.
+      description: É pública.
+      operationId: verRecurso
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Devolve o recurso
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recurso"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+    patch:
+      tags: [Recursos]
+      summary: Atualiza um recurso.
+      description: Apenas o Admin pode utilizar.
+      operationId: atualizarRecurso
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecursoAtualizacao"
+      responses:
+        "200":
+          description: Recurso atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recurso"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: Já existe um recurso com o mesmo nome (CONFLITO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                erro:
+                  codigo: CONFLITO
+                  mensagem: Já existe um recurso com o mesmo nome.
+    delete:
+      tags: [Recursos]
+      summary: Apaga um recurso.
+      description: Apenas ADMIN pode utilizar.
+      operationId: apagarRecurso
+      security:
+        - token: []
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Recurso apagado. Não devolve corpo.
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
+        "401":
+          $ref: "#/components/responses/SemSessao"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: O recurso ainda tem reservas futuras (RECURSO_COM_RESERVAS)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                erro:
+                  codigo: RECURSO_COM_RESERVAS
+                  mensagem: Ainda existem reservas para este recurso.
   /recursos/{id}/ocupacao:
     get:
       tags: [Recursos]
@@ -534,6 +724,94 @@ components:
           example: ana@exemplo.pt
         papel:
           $ref: "#/components/schemas/Papel"
+
+    RecursoEntrada:
+      type: object
+      required: [nome, tipo]
+      properties:
+        nome:
+          type: string
+          example: Computador 08
+        tipo:
+          type: string
+          enum: [SALA, EQUIPAMENTO]
+          example: EQUIPAMENTO
+        descricao:
+          type: string
+          nullable: true
+          example: "Um computador."
+        localizacao:
+          type: string
+          nullable: true
+          example: null
+        capacidade:
+          type: integer
+          nullable: true
+          example: null
+        requerAprovacao:
+          type: boolean
+          example: false
+        ativo:
+          type: boolean
+          example: true
+
+    RecursoAtualizacao:
+      type: object
+      properties:
+        nome:
+          type: string
+          example: Computador 08
+        descricao:
+          type: string
+          nullable: true
+          example: "Um computador."
+        localizacao:
+          type: string
+          nullable: true
+          example: null
+        capacidade:
+          type: integer
+          nullable: true
+          example: null
+        requerAprovacao:
+          type: boolean
+          example: false
+        ativo:
+          type: boolean
+          example: true
+
+    Recurso:
+      type: object
+      required: [id, nome, tipo, descricao, localizacao, capacidade, requerAprovacao, ativo]
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: Computador 08
+        tipo:
+          type: string
+          enum: [SALA, EQUIPAMENTO]
+          example: EQUIPAMENTO
+        descricao:
+          type: string
+          nullable: true
+          example: "Um computador."
+        localizacao:
+          type: string
+          nullable: true
+          example: null
+        capacidade:
+          type: integer
+          nullable: true
+          example: null
+        requerAprovacao:
+          type: boolean
+          example: false
+        ativo:
+          type: boolean
+          example: true
 
     ReservaEntrada:
       type: object
