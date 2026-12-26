@@ -199,7 +199,7 @@ Copy-Item .env.example .env
 Copy-Item backend/.env.example backend/.env
 ```
 
-Depois, abrir os dois ficheiros e preencher:
+Depois, abrir os dois ficheiros, preencher e gravar **antes** do passo 2, porque a base de dados fica com a palavra-passe que lá estiver quando arranca pela primeira vez:
 
 - Em `.env`, uma palavra-passe à escolha em `POSTGRES_PASSWORD`, só com letras e números, porque também vai dentro de um endereço.
 - Em `backend/.env`, a mesma palavra-passe no lugar de `PALAVRA_PASS_AQUI`, nas duas ligações.
@@ -222,12 +222,13 @@ docker compose up -d --wait
 ```text
 cd backend
 npm ci
+npx prisma generate
 npx prisma migrate deploy
 npm run seed
 npm run dev
 ```
 
-A API fica em `http://localhost:3000/api/v1` e o Swagger UI em `http://localhost:3000/api/docs`. O `npm ci` instala as versões exatas do projeto. O `npm run seed` apaga o que existir e carrega os dados de demonstração.
+A API fica em `http://localhost:3000/api/v1` e o Swagger UI em `http://localhost:3000/api/docs`. O `npm ci` instala as versões exatas do projeto, o `prisma generate` cria o cliente da base de dados e o `migrate deploy` cria as tabelas. O `npm run seed` apaga o que existir e carrega os dados de demonstração.
 
 **4. Arrancar o site** (segundo terminal)
 
@@ -263,6 +264,7 @@ Só o PostgreSQL corre em Docker; o resto corre com Node.js. A API já escuta em
 | Sintoma | Causa e solução |
 | --- | --- |
 | `P1001: Can't reach database server` | O Docker Desktop está fechado ou o contentor parado. Abrir e repetir `docker compose up -d --wait` |
+| `@prisma/client did not initialize yet` | Falta gerar o cliente: `npx prisma generate`, em `backend/` |
 | `P1000: Authentication failed` | A palavra-passe de `backend/.env` não é a que a base de dados tinha quando foi criada. Acertar, ou apagar tudo com `docker compose down -v` e recomeçar no passo 2 |
 | `ECONNRESET` nos testes, ou “A ligar...” que não passa | Um bloqueador de anúncios está a filtrar as ligações locais. No AdGuard, desligar “Filter localhost” |
 
@@ -355,7 +357,7 @@ Dois pedidos ao mesmo tempo para o mesmo horário poderiam passar ambos a verifi
 ### Preparação e dados iniciais
 
 - `docker compose up -d` arranca o PostgreSQL e, da primeira vez, cria também a base dos testes (`docker/initdb`).
-- `npx prisma migrate deploy` cria as tabelas.
+- `npx prisma generate` cria o cliente que o código usa e `npx prisma migrate deploy` cria as tabelas.
 - `npm run seed` carrega: 1 ADMIN, 2 DOCENTE, 3 ESTUDANTE, 8 recursos (5 salas e 3 equipamentos; o Laboratório 3.02 e o Projetor 02 exigem aprovação) e 15 reservas em todos os estados, com datas relativas a “hoje” para a grelha nunca aparecer vazia.
 - As credenciais de demonstração estão na secção [Credenciais de demonstração](#credenciais-de-demonstração).
 
