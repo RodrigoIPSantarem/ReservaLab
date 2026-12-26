@@ -12,6 +12,7 @@ import Paginacao from "../componentes/Paginacao.jsx";
 import Notificacao from "../componentes/Notificacao.jsx";
 import Modal from "../componentes/Modal.jsx";
 import {enviar, errosPorCampo} from "../servicos/pedidos.js";
+import { useNavigate } from "react-router-dom";
 
 export default function GestaoRecurso() {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export default function GestaoRecurso() {
   const [tipo, setTipo] = useState("");
   const recarregar = () => setVersao((anterior) => anterior + 1);
   const [aviso, setAviso] = useState("");
+  const [modalAberto, setModalAberto] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams({ pagina });
     if (tipo) params.set("tipo", tipo);
@@ -40,7 +42,7 @@ export default function GestaoRecurso() {
       setAviso("Recurso alterado.");
       recarregar();
     } catch(erro) {
-      setError(erro.message);
+      setErro(erro.message);
     }
   }
   const colunas = [
@@ -99,6 +101,10 @@ export default function GestaoRecurso() {
         />
       )}
       {aviso && <Notificacao mensagem={aviso} tipo="sucesso" aoFechar={() => setAviso("")} />}
+      {modalAberto &&
+        <Modal aberto={modalAberto} titulo={aEditar ? "Editar recurso" : "Novo recurso"} aoFechar={() => setModalAberto(false)}>
+        </Modal>
+      }      
     </>
   );
 }
