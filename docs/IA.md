@@ -251,6 +251,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** backend/src/validacao/recursos.js, backend/src/servicos/recursos.js, backend/src/rotas/recursos.js, backend/src/app.js, backend/testes/recursos.test.js e os ajustes do PR #26 no frontend.
 - **Código gerado pela IA:** pequenos trechos sugeridos pela IA do Google (adaptados, sem usar tudo), uma vez que o Grok Bot apenas reviu.
 
+### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código e testes (aprovação e eventos) e revisão do plano.
+- **O que foi pedido:** rever a divisão do trabalho para acabar mais cedo e escrever aprovar e rejeitar reservas (R8) com os eventos internos.
+- **O que foi aproveitado:** as duas rotas, o emissor de eventos, os testes T08 (parte das reservas), T22 e T23, e a nova divisão no plano.
+- **Onde:** `backend/src/eventos/emissor.js`, `backend/src/servicos/reservas.js`, `backend/src/rotas/reservas.js`, `backend/src/validacao/reservas.js`, `backend/src/dto/reserva.js`, `backend/testes/aprovacao.test.js`, `docs/openapi.yaml`, `docs/PLANO.md` e `README.md`.
+- **Código gerado pela IA:** sim, na totalidade.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
