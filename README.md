@@ -13,7 +13,7 @@ Projeto Aplicado de LEI022 — Laboratório de Desenvolvimento de Software · Li
 | Nome | Número | Áreas principais |
 | --- | --- | --- |
 | Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, WebSockets, cliente de linha de comandos |
-| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN, webhooks, AsyncAPI |
+| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN, webhooks |
 
 O enunciado prevê grupos de 3 estudantes; a realização por 2 foi autorizada pelo docente Filipe Madeira por email, a 21 de dezembro de 2026.
 
@@ -474,7 +474,9 @@ Para a demonstração há um pequeno **recetor de webhooks** (`ferramentas/recet
 
 ### Documentação dos eventos
 
-Os canais WebSocket e os eventos de webhook ficam descritos em `docs/asyncapi.yaml` (matéria da aula 5): nome de cada mensagem, sentido, formato do conteúdo e exemplos.
+As mensagens WebSocket estão descritas em `docs/asyncapi.yaml` (AsyncAPI 3.0, matéria da aula 5): nome de cada mensagem, sentido, formato do conteúdo e exemplos. Os eventos de webhook juntam-se ao mesmo ficheiro.
+
+Para o ver formatado, colar o conteúdo em [AsyncAPI Studio](https://studio.asyncapi.com/).
 
 ## Programa cliente independente
 
@@ -724,7 +726,7 @@ reservalab/
 | Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores, aprovação e rejeição, eventos internos, WebSockets | Recursos, webhooks |
 | Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo | Catálogo, pedidos pendentes, gestão de recursos |
 | Outros programas | Cliente de linha de comandos | Recetor de webhooks |
-| Documentação | OpenAPI das suas rotas, instalação, modelo de dados, segurança | OpenAPI das suas rotas, AsyncAPI, arquitetura, testes |
+| Documentação | OpenAPI das suas rotas, AsyncAPI dos WebSockets, instalação, modelo de dados, segurança | OpenAPI das suas rotas, AsyncAPI dos webhooks, arquitetura, testes |
 | Em conjunto | Modelo de dados, componentes base, `DECISOES.md`, revisão de todos os pull requests | |
 
 > **A completar:** confirmar no fim com o histórico Git.

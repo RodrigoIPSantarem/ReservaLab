@@ -283,12 +283,20 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `README.md` e `docs/DECISOES.md` (D03, D06 e D12).
 - **Código gerado pela IA:** não se aplica.
 
+### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** documentação.
+- **O que foi pedido:** escrever o documento AsyncAPI das mensagens WebSocket e corrigir a instalação do README.
+- **O que foi aproveitado:** o documento, comparado com as mensagens que a API troca nos testes T24. O Rodrigo seguiu a instalação num clone limpo, com Docker, e assim se descobriu que faltava o `npx prisma generate`.
+- **Onde:** `docs/asyncapi.yaml` e `README.md`.
+- **Código gerado pela IA:** sim, o documento AsyncAPI na totalidade.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documento OpenAPI, aprovação de reservas, eventos internos, WebSockets e testes automáticos |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documentos OpenAPI e AsyncAPI, aprovação de reservas, eventos internos, WebSockets e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
