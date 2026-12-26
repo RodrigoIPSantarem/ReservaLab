@@ -27,6 +27,8 @@ servers:
 tags:
   - name: Autenticação
     description: Criar conta, entrar e saber quem tem a sessão
+  - name: Saúde
+    description: Saúde
   - name: Recursos
     description: Salas e equipamentos
   - name: Reservas
@@ -149,6 +151,42 @@ paths:
                 example: { "estado": "down" }
 
   # ---------- Recursos ----------
+  /recursos:
+    get:
+      tags: [Recursos]
+      summary: Lista recursos.
+      description: É pública.
+      operationId: listarRecursos
+      security: []
+      parameters:
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [SALA, EQUIPAMENTO]
+        - name: pesquisa 
+          in: query
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Pagina"
+        - $ref: "#/components/parameters/Limite"
+      responses:
+        "200":
+          description: Dados
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Paginacao"
+                  - type: object
+                    required: [dados]
+                    properties:
+                      dados:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Recurso"
+        "400":
+          $ref: "#/components/responses/DadosInvalidos"
   /recursos/{id}/ocupacao:
     get:
       tags: [Recursos]
@@ -559,6 +597,71 @@ components:
           example: ana@exemplo.pt
         papel:
           $ref: "#/components/schemas/Papel"
+
+    RecursoEntrada:
+      type: object
+      description: O recurso.
+      required: [nome, tipo]
+      properties:
+        nome:
+          type: string
+          example: Computador 08
+        tipo:
+          type: string
+          enum: [SALA, EQUIPAMENTO]
+          example: EQUIPAMENTO
+        descricao:
+          type: string
+          nullable: true
+          example: "Um computador."
+        localizacao:
+          type: string
+          nullable: true
+          example: null
+        capacidade:
+          type: integer
+          nullable: true
+          example: null
+        requerAprovacao:
+          type: boolean
+          example: false
+        ativo:
+          type: boolean
+          example: true
+
+    Recurso:
+      type: object
+      description: O recurso.
+      required: [id, nome, tipo, descricao, localizacao, capacidade, requerAprovacao, ativo]
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: Computador 08
+        tipo:
+          type: string
+          enum: [SALA, EQUIPAMENTO]
+          example: EQUIPAMENTO
+        descricao:
+          type: string
+          nullable: true
+          example: "Um computador."
+        localizacao:
+          type: string
+          nullable: true
+          example: null
+        capacidade:
+          type: integer
+          nullable: true
+          example: null
+        requerAprovacao:
+          type: boolean
+          example: false
+        ativo:
+          type: boolean
+          example: true
 
     ReservaEntrada:
       type: object
