@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Requisicao } from "../servicos/api.js";
 import Botao from "../componentes/Botao.jsx";
 import Carregando from "../componentes/Carregando.jsx";
@@ -12,10 +11,8 @@ import Paginacao from "../componentes/Paginacao.jsx";
 import Notificacao from "../componentes/Notificacao.jsx";
 import Modal from "../componentes/Modal.jsx";
 import {enviar, errosPorCampo} from "../servicos/pedidos.js";
-import { useNavigate } from "react-router-dom";
 
 export default function GestaoRecurso() {
-  const navigate = useNavigate();
   const [lista, setLista] = useState(null);
   const [erro, setErro] = useState("");
   const [versao, setVersao] = useState(0);
