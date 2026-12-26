@@ -123,6 +123,31 @@ paths:
         "401":
           $ref: "#/components/responses/SemSessao"
 
+  # ---------- Saúde ----------
+  /saude:
+    get:
+      tags: [Saúde]
+      summary: Devolve o estado da base de dados.
+      description: Devolve se a base de dados está disponível ou abaixo.
+      security: []
+      responses:
+        "200":
+          description: A base de dados está disponível.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                example: { "estado": "ok" }
+        "503":
+          description: A base de dados está abaixo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                example: { "estado": "down" }
+
   # ---------- Recursos ----------
   /recursos/{id}/ocupacao:
     get:
