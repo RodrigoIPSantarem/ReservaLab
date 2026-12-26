@@ -48,23 +48,22 @@ O tema escolhido tem de reaproveitar tudo isto sem esforço artificial.
 
 ## Divisão de trabalho Rodrigo / Guilherme
 
-A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a ponta (serviço, rota, validação, testes, página e documentação OpenAPI). O Rodrigo fica com a identidade e o núcleo das reservas; o Guilherme com o catálogo, a gestão do ADMIN e os mecanismos de eventos.
+A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a ponta (serviço, rota, validação, testes, página e documentação OpenAPI). O Rodrigo fica com a identidade, o núcleo das reservas e os WebSockets; o Guilherme com o catálogo, a gestão do ADMIN e os webhooks. A divisão foi revista a 26 de dezembro (ver “Revisão a 26 de dezembro”).
 
 | Área | Rodrigo | Guilherme |
 | --- | --- | --- |
 | Fundações | Docker Compose, Prisma (esquema, migrações, seed), configuração e erros do backend | Projeto React, tema CSS, `Layout`, `api.js`, componentes base, ESLint e Prettier |
-| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores | Recursos (R5, R9), aprovação e rejeição (R8), eventos internos, WebSockets, webhooks, `/saude` |
-| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas | Catálogo, detalhe do recurso (sem grelha), pedidos pendentes, gestão de recursos, notificações ao vivo |
+| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores, aprovação e rejeição (R8), eventos internos, WebSockets | Recursos (R5, R9), webhooks, `/saude` |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo | Catálogo, pedidos pendentes, gestão de recursos |
 | Outros programas | Cliente de linha de comandos | Recetor de webhooks de demonstração |
 | Documentação | OpenAPI das suas rotas; README: instalação, modelo de dados, segurança, cliente | OpenAPI das suas rotas; AsyncAPI; README: arquitetura, endpoints, técnicas alternativas, testes |
-| Testes | T01 a T18, T26 | T19 a T25; coleção Postman |
+| Testes | T01 a T18, T22 a T24, T26 | T19 a T21, T25; coleção Postman |
 | Em conjunto | Esquema de dados (revisto pelos dois antes da primeira migração), esboço da grelha, `DECISOES.md`, `IA.md`, ensaio da demonstração | |
 
 **Pontos de ligação entre as duas metades**, a combinar logo no primeiro dia:
 
-- O serviço de reservas (Rodrigo) emite os eventos; o Guilherme define os nomes e o conteúdo de cada evento em `eventos/` antes de o Rodrigo os usar.
-- A grelha (Rodrigo) usa o hook `useWebSocket` (Guilherme).
-- A aprovação (Guilherme) volta a chamar a verificação de sobreposição escrita pelo Rodrigo, em vez de a duplicar.
+- O serviço de reservas (Rodrigo) emite os eventos em `eventos/`, com os nomes que estão no README. Os webhooks (Guilherme) só os escutam.
+- A página Pedidos pendentes (Guilherme) usa `POST /reservas/:id/aprovar` e `/rejeitar` (Rodrigo).
 
 **Cruzar conhecimento para a defesa individual:** cada um revê todos os pull requests do outro; na chamada diária, à vez, um explica ao outro, sem olhar para as notas, o percurso de um pedido da sua área (do clique no browser até à linha na base de dados e de volta). O Rodrigo explica WebSockets ao Guilherme no início, porque já os usou no TP2.
 
@@ -87,8 +86,8 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | GET | /reservas/:id | Rodrigo |
 | POST | /reservas | Rodrigo |
 | POST | /reservas/:id/cancelar | Rodrigo |
-| POST | /reservas/:id/aprovar | Guilherme |
-| POST | /reservas/:id/rejeitar | Guilherme |
+| POST | /reservas/:id/aprovar | Rodrigo |
+| POST | /reservas/:id/rejeitar | Rodrigo |
 | GET | /utilizadores | Rodrigo |
 | PATCH | /utilizadores/:id/papel | Rodrigo |
 | GET, POST | /webhooks | Guilherme |
@@ -116,6 +115,21 @@ A página `/admin/webhooks` foi cortada por causa do prazo; essas operações de
 ## Plano dia a dia
 
 A meta é entregar a 29 de dezembro de 2026, até às 23:59, um dia antes do prazo oficial: são 6 dias de trabalho efetivo, com o Natal pelo meio. Para o dia 29 caber, o README e a OpenAPI escrevem-se à medida que cada parte fica feita, e não no fim. Cada dia acaba com tudo integrado em `main` e uma chamada de 15 minutos para cada um mostrar ao outro o que fez.
+
+### Revisão a 26 de dezembro
+
+A parte do Rodrigo ficou pronta mais cedo e os WebSockets, que são obrigatórios, ainda não tinham começado. Por isso o Rodrigo fica com a aprovação, os eventos e os WebSockets, e o Guilherme concentra-se no painel do técnico e nos webhooks. **Esta tabela substitui as tarefas dos dias 26, 27 e 28 mais abaixo.**
+
+| Até quando | Rodrigo | Guilherme |
+| --- | --- | --- |
+| Sábado, 26 | Aprovar e rejeitar (R8), eventos internos, T22 e T23 | Acabar a Gestão de recursos e fechar o pull request #33 |
+| Domingo, 27, à tarde | Servidor WebSocket e T24; `useWebSocket`; grelha ao vivo e notificação da decisão | Webhooks: subscrições, assinatura HMAC, três tentativas, anfitriões permitidos, registo de entregas |
+| Domingo, 27, à noite | OpenAPI de aprovar e rejeitar; README: instalação, modelo de dados, segurança, cliente | Página Pedidos pendentes; recetor de webhooks |
+| Segunda, 28, até às 18:00 | AsyncAPI: mensagens WebSocket; rever os webhooks | T25; AsyncAPI: webhooks; coleção Postman; OpenAPI dos webhooks; README: arquitetura, endpoints, testes |
+
+- **Segunda, 28, às 18:00:** param as funcionalidades. Depois disso só há correções.
+- **Segunda à noite:** cada um instala num clone limpo, só com o README, e ensaiam a demonstração.
+- **Se os webhooks não enviarem o primeiro evento até domingo à noite**, o Rodrigo ajuda nessa parte. São obrigatórios, por isso passam à frente da página Pedidos pendentes.
 
 ### Cortes por causa do prazo
 
@@ -179,12 +193,10 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 ### Terça, 29 de dezembro — Qualidade e entrega
 
-- [ ] Ambos (manhã): cada um instala tudo num clone limpo, seguindo só o README, e corrige o que falhar
+- [ ] Ambos (manhã): gravar o vídeo da demonstração (não vai para o repositório)
 - [ ] Ambos (manhã): revisão cruzada de segurança (IDOR, papel no corpo, token alterado, corpos enormes, mensagens WebSocket inválidas); `npm audit`; T11
-- [ ] Ambos: às 15:00 congelar funcionalidades; a partir daí só correções
 - [ ] Ambos (tarde): evidências em `docs/evidencias/` (saída de `npm test`, capturas da grelha ao vivo, do recetor e do cliente)
 - [ ] Ambos (tarde): limitações, declaração de IA e distribuição do trabalho no README
-- [ ] Ambos (noite): ensaiar a demonstração e gravar o vídeo, se o professor confirmar que é preciso (não vai para o repositório)
 - [ ] Rodrigo: confirmar que os professores aceitaram o convite para o repositório (os convites expiram ao fim de 7 dias)
 - [ ] Ambos: tag `v1.0` e submeter até às 23:59
 
@@ -218,10 +230,10 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 **Autorização (Rodrigo e Guilherme)**
 
 - [x] T07 Pedido sem token a rota protegida devolve 401; token adulterado ou expirado devolve 401
-- [ ] T08 ESTUDANTE em `POST /recursos` e em `POST /reservas/:id/aprovar` devolve 403
+- [x] T08 ESTUDANTE em `POST /recursos` e em `POST /reservas/:id/aprovar` devolve 403
 - [x] T09 ESTUDANTE a ver ou cancelar reserva de outro devolve 404
 - [x] T10 Depois de um utilizador ser desativado (`ativo = false`, alterado pelo teste diretamente na base de dados), o token antigo deixa de funcionar
-- [ ] T11 A grelha pública não contém nomes nem emails
+- [x] T11 A grelha pública não contém nomes nem emails
 
 **Reservas (Rodrigo)**
 
@@ -238,8 +250,8 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 - [x] T19 CRUD de recursos pelo ADMIN; nome duplicado devolve 409
 - [x] T20 R5: reservar recurso inativo devolve 422
 - [x] T21 R9: apagar recurso com reservas futuras devolve 409
-- [ ] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
-- [ ] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
+- [x] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
+- [x] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
 - [ ] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
 - [ ] T25 Webhooks: assinatura HMAC confere; três tentativas com recetor em erro; URL fora da lista permitida devolve 400
 
