@@ -252,7 +252,7 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 - [x] T21 R9: apagar recurso com reservas futuras devolve 409
 - [x] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
 - [x] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
-- [ ] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
+- [x] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
 - [ ] T25 Webhooks: assinatura HMAC confere; três tentativas com recetor em erro; URL fora da lista permitida devolve 400
 
 **Cliente (Rodrigo)**

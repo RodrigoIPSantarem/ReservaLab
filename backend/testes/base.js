@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const request = require("supertest");
 const app = require("../src/app");
 const prisma = require("../src/db/prisma");
+const { ligarWebSocket } = require("../src/ws/servidor");
 
 let servidor;
 
@@ -24,9 +25,15 @@ async function prepararTestes() {
   // Se dermos a app ao supertest, ele abre e fecha um servidor em cada pedido.
   // A porta 0 pede ao sistema uma que esteja livre, para não chocar com o npm run dev.
   servidor = app.listen(0, "127.0.0.1");
+  ligarWebSocket(servidor);
   await once(servidor, "listening");
 
   return request(servidor);
+}
+
+// O endereço dos WebSockets, com a porta que o sistema escolheu.
+function enderecoWs() {
+  return `ws://127.0.0.1:${servidor.address().port}/ws`;
 }
 
 // Corre depois dos testes. Sem isto as ligações ficavam abertas e o npm test não terminava.
@@ -46,4 +53,4 @@ async function criarSessao(nome, papel) {
   return { utilizador, token };
 }
 
-module.exports = { prisma, prepararTestes, terminarTestes, criarSessao };
+module.exports = { prisma, prepararTestes, terminarTestes, criarSessao, enderecoWs };

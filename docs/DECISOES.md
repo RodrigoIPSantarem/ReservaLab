@@ -256,7 +256,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** O enunciado exige um programa cliente autónomo que consuma a API, sem reutilizar componentes do frontend.
 
-**Decisão.** Ferramenta `reservalab` em Node.js, na pasta `cliente/`, com `package.json` e README próprios. Argumentos lidos com `parseArgs` de `node:util`, pedidos com `fetch` nativo e WebSocket com `ws`. Configuração por `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`.
+**Decisão.** Ferramenta `reservalab` em Node.js, na pasta `cliente/`, com `package.json` e README próprios. Argumentos lidos com `parseArgs` de `node:util`, pedidos com `fetch` nativo e o `WebSocket` que já vem com o Node. Configuração por `RESERVALAB_API_URL` e `RESERVALAB_WS_URL`.
 
 **Alternativas.**
 - Python: provaria a independência da linguagem, mas obriga a mais um ambiente instalado.

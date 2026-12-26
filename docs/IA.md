@@ -259,6 +259,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/eventos/emissor.js`, `backend/src/servicos/reservas.js`, `backend/src/rotas/reservas.js`, `backend/src/validacao/reservas.js`, `backend/src/dto/reserva.js`, `backend/testes/aprovacao.test.js`, `docs/openapi.yaml`, `docs/PLANO.md` e `README.md`.
 - **Código gerado pela IA:** sim, na totalidade.
 
+### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** geração de código e testes (WebSockets).
+- **O que foi pedido:** escrever o servidor WebSocket descrito no README, com os testes T24.
+- **O que foi aproveitado:** o servidor, a validação das mensagens e os testes. Foi confirmado também com o comando `ouvir` do cliente.
+- **Onde:** `backend/src/ws/servidor.js`, `backend/src/validacao/mensagens.js`, `backend/src/servidor.js`, `backend/src/servicos/autenticacao.js`, `backend/src/middlewares/autenticacao.js`, `backend/testes/base.js`, `backend/testes/websocket.test.js`, `README.md`, `docs/PLANO.md` e `docs/DECISOES.md`.
+- **Código gerado pela IA:** sim, na totalidade.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.

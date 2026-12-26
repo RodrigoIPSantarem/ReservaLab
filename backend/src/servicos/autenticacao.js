@@ -72,4 +72,20 @@ async function obterUtilizadorAtivo(id) {
   return paraUtilizadorPublico(utilizador);
 }
 
-module.exports = { registar, iniciarSessao, obterUtilizadorAtivo };
+// Diz de quem é um token. Usada pela API REST e pelos WebSockets.
+async function utilizadorDoToken(token) {
+  let conteudo;
+  try {
+    // Confirma a assinatura e a validade. Só aceitamos HS256, para ninguém
+    // nos enviar um token que diga usar outro algoritmo, ou nenhum.
+    conteudo = jwt.verify(token, jwtSegredo, { algorithms: ["HS256"] });
+  } catch {
+    throw new ErroApp(401, "NAO_AUTENTICADO", "Token inválido ou expirado.");
+  }
+
+  // Fica fora do try de propósito: se a base de dados falhar, a resposta
+  // tem de ser 500 e não "token inválido".
+  return obterUtilizadorAtivo(Number(conteudo.sub));
+}
+
+module.exports = { registar, iniciarSessao, utilizadorDoToken };
