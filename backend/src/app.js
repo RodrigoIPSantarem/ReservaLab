@@ -1,5 +1,9 @@
 // Configura o Express: proteções HTTP, leitura do pedido, rotas e erros.
 // Recebe a origem CORS da configuração e encaminha pedidos para os middlewares.
+const swaggerUi = require("swagger-ui-express");
+const yaml = require("yaml");
+const fs = require("node:fs");
+const path = require("path");
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
@@ -12,6 +16,10 @@ const rotasOcupacao = require("./rotas/ocupacao");
 const rotasReservas = require("./rotas/reservas");
 const rotasSaude = require("./rotas/saude");
 const rotasUtilizadores = require("./rotas/utilizadores");
+//documento
+const caminho = path.join(__dirname, "..", "..", "docs", "openapi.yaml");
+const doc = fs.readFileSync(caminho, "utf8");
+const documento = yaml.parse(doc);
 
 const app = express();
 
@@ -36,6 +44,7 @@ rotasApi.use("/reservas", rotasReservas);
 rotasApi.use("/saude", rotasSaude);
 rotasApi.use("/utilizadores", rotasUtilizadores);
 app.use("/api/v1", rotasApi);
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(documento));
 
 // Tem de vir depois das rotas para apanhar caminhos que nenhuma delas tratou.
 app.use(naoEncontrado);

@@ -286,8 +286,8 @@ paths:
                   mensagem: Já existe um recurso com o mesmo nome.
     delete:
       tags: [Recursos]
-      summary: Devolve um recurso específico.
-      description: Apaga um recurso específico. Apenas ADMIN pode utilizar.
+      summary: Apaga um recurso.
+      description: Apenas ADMIN pode utilizar.
       operationId: apagarRecurso
       security:
         - token: []
