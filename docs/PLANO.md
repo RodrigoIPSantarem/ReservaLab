@@ -149,7 +149,7 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 - [x] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
 - [x] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
-- [ ] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
+- [x] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
 - [ ] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI
 
 ### Quinta e sexta, 24 e 25 de dezembro — Natal
@@ -234,9 +234,9 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 
 **Recursos, aprovação e eventos (Guilherme)**
 
-- [ ] T19 CRUD de recursos pelo ADMIN; nome duplicado devolve 409
-- [ ] T20 R5: reservar recurso inativo devolve 422
-- [ ] T21 R9: apagar recurso com reservas futuras devolve 409
+- [x] T19 CRUD de recursos pelo ADMIN; nome duplicado devolve 409
+- [x] T20 R5: reservar recurso inativo devolve 422
+- [x] T21 R9: apagar recurso com reservas futuras devolve 409
 - [ ] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
 - [ ] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
 - [ ] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
