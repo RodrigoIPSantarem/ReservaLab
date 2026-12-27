@@ -12,8 +12,9 @@ import Registo from "./paginas/Registo.jsx";
 import Recurso from "./paginas/Recurso.jsx";
 import AsMinhasReservas from "./paginas/AsMinhasReservas.jsx";
 import Utilizadores from "./paginas/Utilizadores.jsx";
-import Erro404 from "./paginas/Erro404";
 import GestaoRecurso from "./paginas/GestaoRecurso.jsx";
+import PedidosPendentes from "./paginas/PedidosPendentes.jsx";
+import Erro404 from "./paginas/Erro404";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
@@ -49,7 +50,15 @@ createRoot(document.getElementById("root")).render(
                 </RotaProtegida>
               }
             />
-            <Route path="*" element={<Erro404 />} />
+             <Route
+              path="/admin/pedidos"
+              element={
+                <RotaProtegida papeis={["ADMIN"]}>
+                  <PedidosPendentes />
+                </RotaProtegida>
+              }
+            />
+           <Route path="*" element={<Erro404 />} />
           </Routes>
         </Layout>
         {/* Fora das páginas, para avisar em qualquer uma. */}
