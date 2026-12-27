@@ -291,6 +291,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `docs/asyncapi.yaml` e `README.md`.
 - **Código gerado pela IA:** sim, o documento AsyncAPI na totalidade.
 
+### 2026-12-27 — Guilherme Caçador — Grok Bot
+
+- **Finalidade:** revisão do código
+- **O que foi pedido:**  Revisão do código da página pedidos pendentes.
+- **O que foi aproveitado:** Parte das reviões.
+- **Onde:** frontend/src/paginas/PedidosPendentes.
+- **Código gerado pela IA:** nenhum, apenas revisões.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
