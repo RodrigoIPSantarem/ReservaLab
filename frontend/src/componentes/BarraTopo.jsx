@@ -42,6 +42,11 @@ export default function BarraTopo() {
               <Link to="/admin/utilizadores">Utilizadores</Link>
             </li>
           )}
+          {utilizador.papel === "ADMIN" && (
+            <li>
+              <Link to="/admin/recursos">Recursos</Link>
+            </li>
+          )}
           <li>
             <strong>{utilizador.nome}</strong>{" "}
             {NOMES_DOS_PAPEIS[utilizador.papel]}

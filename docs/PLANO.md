@@ -164,7 +164,7 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 - [x] Rodrigo: registo, login, `/auth/eu`; `exigirAutenticacao`, `exigirPapel`; rate limiting do login
 - [x] Rodrigo: páginas Entrar e Registo, `SessaoContexto`, `RotaProtegida`; testes T01 a T08
 - [x] Guilherme: CRUD de recursos com paginação, pesquisa e filtro (R5, R9); testes T19 a T21
-- [ ] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI
+- [x] Guilherme: páginas Catálogo e Gestão de recursos; OpenAPI destas rotas e Swagger UI
 
 ### Quinta e sexta, 24 e 25 de dezembro — Natal
 
