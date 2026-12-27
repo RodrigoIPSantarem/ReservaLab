@@ -1,0 +1,15 @@
+.tabela-pedidos {
+  overflow-x: auto;
+}
+
+.tabela-pedidos table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela-pedidos th,
+.tabela-pedidos td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #dde1e7;
+}
