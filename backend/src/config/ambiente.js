@@ -16,6 +16,10 @@ const jwtValidade = process.env.JWT_VALIDADE || "30m";
 // Lê o endereço de ligação à base de dados PostgreSQL.
 const databaseUrl = process.env.DATABASE_URL;
 
+// Lê os anfitriões permitidos para o webhook e converte-os para um array.
+// Se não forem incluídos, utiliza "localhost" e "127.0.0.1".
+const webhookAnfitrioesPermitidos = (process.env.WEBHOOK_ANFITRIOES_PERMITIDOS || "localhost,127.0.0.1").split(",").map(anfitriao => anfitriao.trim().toLowerCase()).filter(Boolean);
+
 // A ligação à base de dados é obrigatória.
 // Se faltar, interrompe o arranque e explica como configurar o .env.
 if (!databaseUrl) {
@@ -38,10 +42,18 @@ if (!jwtSegredo || jwtSegredo.length < 32) {
     );
 }
 
+// Se não existir nenhum anfitrião, a API não arranca.
+if (!webhookAnfitrioesPermitidos || webhookAnfitrioesPermitidos.length < 1) {
+    throw new Error(
+        "WEBHOOK_ANFITRIOES_PERMITIDOS tem de existir e ter pelo menos um anfitrião. Insere um anfitrião e coloca-o em backend/.env."
+    );
+}
+
 // Disponibiliza as configurações usadas pela aplicação.
 module.exports = {
     porta,
     corsOrigem,
     jwtSegredo,
     jwtValidade,
+    webhookAnfitrioesPermitidos,
 };

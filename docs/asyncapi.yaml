@@ -7,7 +7,7 @@
 #   operations  quem envia e quem recebe, sempre visto do lado do servidor da API
 #   components  o formato de cada mensagem
 #
-# Por agora tem as mensagens WebSocket. Os webhooks juntam-se aqui quando estiverem feitos.
+# Há dois canais: o WebSocket, para quem tem a página aberta, e os webhooks, para outros sistemas.
 asyncapi: 3.0.0
 
 info:
@@ -16,7 +16,9 @@ info:
   description: |
     Avisos em tempo real das reservas de salas e equipamentos.
 
-    O WebSocket só serve para avisar. Reservar, cancelar e aprovar faz-se sempre pela API REST.
+    Nenhum destes canais altera nada. Reservar, cancelar e aprovar faz-se sempre pela API REST.
+
+    **WebSocket**
 
     - **Formato:** cada mensagem é um objeto JSON com o campo `tipo`.
     - **Sessão:** é opcional. Sem ela recebe-se a ocupação, que é pública. Para receber as
@@ -25,6 +27,15 @@ info:
     - **Ligação perdida:** os avisos enviados entretanto não se repetem. Ao voltar a ligar, é preciso
       autenticar e subscrever outra vez, e pedir os dados atuais à API REST.
 
+    **Webhooks**
+
+    - **Subscrição:** o ADMIN cria-a em `POST /webhooks`, e recebe o segredo uma única vez.
+    - **Assinatura:** quem recebe deve calcular o HMAC-SHA256 do corpo, tal como chegou, com o
+      segredo, e recusar o pedido se não for igual ao do cabeçalho.
+    - **Resposta:** qualquer código 2xx, em 5 segundos. Senão há mais duas tentativas, 1 s e 5 s depois.
+    - **Repetições:** as tentativas levam o mesmo `id`. Quem já o tratou deve ignorá-lo.
+    - **Ordem:** com novas tentativas, os eventos podem chegar trocados. O `ocorridoEm` diz a ordem certa.
+
 defaultContentType: application/json
 
 servers:
@@ -32,6 +43,10 @@ servers:
     host: localhost:3000
     protocol: ws
     description: A mesma porta da API REST
+  sistemaExterno:
+    host: localhost:4000
+    protocol: http
+    description: Exemplo. O endereço verdadeiro é o de cada subscrição
 
 channels:
   tempoReal:
@@ -57,6 +72,20 @@ channels:
         $ref: "#/components/messages/ReservaDecidida"
       erro:
         $ref: "#/components/messages/Erro"
+
+  webhook:
+    address: /webhook
+    title: Webhooks
+    description: A API faz um POST ao endereço de cada subscrição. O caminho é só um exemplo.
+    servers:
+      - $ref: "#/servers/sistemaExterno"
+    messages:
+      reserva:
+        $ref: "#/components/messages/EventoReserva"
+      recursoDesativado:
+        $ref: "#/components/messages/RecursoDesativado"
+      ping:
+        $ref: "#/components/messages/Ping"
 
 operations:
   # ---------- O que o servidor recebe ----------
@@ -122,6 +151,20 @@ operations:
     description: A ligação continua aberta.
     messages:
       - $ref: "#/channels/tempoReal/messages/erro"
+
+  enviarWebhook:
+    action: send
+    channel:
+      $ref: "#/channels/webhook"
+    summary: Avisa outro sistema do que aconteceu
+    description: O `ping` só é enviado a pedido, em `POST /webhooks/{id}/teste`.
+    bindings:
+      http:
+        method: POST
+    messages:
+      - $ref: "#/channels/webhook/messages/reserva"
+      - $ref: "#/channels/webhook/messages/recursoDesativado"
+      - $ref: "#/channels/webhook/messages/ping"
 
 components:
   messages:
@@ -283,7 +326,144 @@ components:
             codigo: LIMITE_SUBSCRICOES
             mensagem: O máximo é 10 recursos por ligação.
 
+    # ---------- Webhooks ----------
+    EventoReserva:
+      name: reserva
+      title: Mudança numa reserva
+      summary: Da pessoa só leva o id, nunca o nome nem o email.
+      headers:
+        $ref: "#/components/schemas/CabecalhosWebhook"
+      payload:
+        type: object
+        additionalProperties: false
+        required: [id, evento, ocorridoEm, dados]
+        properties:
+          id:
+            $ref: "#/components/schemas/IdEntrega"
+          evento:
+            type: string
+            enum: [reserva.criada, reserva.aprovada, reserva.rejeitada, reserva.cancelada]
+          ocorridoEm:
+            $ref: "#/components/schemas/DataHora"
+          dados:
+            type: object
+            additionalProperties: false
+            required: [id, recursoId, utilizadorId, inicio, fim, estado, motivoRejeicao]
+            properties:
+              id:
+                $ref: "#/components/schemas/Id"
+              recursoId:
+                $ref: "#/components/schemas/Id"
+              utilizadorId:
+                $ref: "#/components/schemas/Id"
+              inicio:
+                $ref: "#/components/schemas/DataHora"
+              fim:
+                $ref: "#/components/schemas/DataHora"
+              estado:
+                type: string
+                description: Se não precisar de aprovação, reserva.criada já vem com APROVADA
+                enum: [PENDENTE, APROVADA, REJEITADA, CANCELADA]
+              motivoRejeicao:
+                type: [string, "null"]
+      examples:
+        - payload:
+            id: 7ce61a49-155e-476c-a3ff-5afcd6dfac3c
+            evento: reserva.aprovada
+            ocorridoEm: "2027-01-12T09:30:00.000Z"
+            dados:
+              id: 12
+              recursoId: 1
+              utilizadorId: 4
+              inicio: "2027-01-14T14:00:00.000Z"
+              fim: "2027-01-14T16:00:00.000Z"
+              estado: APROVADA
+              motivoRejeicao: null
+
+    RecursoDesativado:
+      name: recurso.desativado
+      title: Recurso desativado
+      headers:
+        $ref: "#/components/schemas/CabecalhosWebhook"
+      payload:
+        type: object
+        additionalProperties: false
+        required: [id, evento, ocorridoEm, dados]
+        properties:
+          id:
+            $ref: "#/components/schemas/IdEntrega"
+          evento:
+            const: recurso.desativado
+          ocorridoEm:
+            $ref: "#/components/schemas/DataHora"
+          dados:
+            type: object
+            additionalProperties: false
+            required: [id, nome]
+            properties:
+              id:
+                $ref: "#/components/schemas/Id"
+              nome:
+                type: string
+      examples:
+        - payload:
+            id: 0b0c1f0e-3f0a-4c0e-9d1c-6a1f6f0f7a11
+            evento: recurso.desativado
+            ocorridoEm: "2027-01-12T09:30:00.000Z"
+            dados:
+              id: 1
+              nome: Sala 2.14
+
+    Ping:
+      name: ping
+      title: Teste
+      headers:
+        $ref: "#/components/schemas/CabecalhosWebhook"
+      payload:
+        type: object
+        additionalProperties: false
+        required: [id, evento, ocorridoEm, dados]
+        properties:
+          id:
+            $ref: "#/components/schemas/IdEntrega"
+          evento:
+            const: ping
+          ocorridoEm:
+            $ref: "#/components/schemas/DataHora"
+          dados:
+            type: object
+            additionalProperties: false
+            required: [mensagem]
+            properties:
+              mensagem:
+                type: string
+      examples:
+        - payload:
+            id: 381b06fb-062b-4cef-bc9c-9b74dac161ff
+            evento: ping
+            ocorridoEm: "2027-01-12T09:30:00.000Z"
+            dados:
+              mensagem: Teste do ReservaLab
+
   schemas:
+    CabecalhosWebhook:
+      type: object
+      required: [X-ReservaLab-Evento, X-ReservaLab-Entrega, X-ReservaLab-Assinatura]
+      properties:
+        X-ReservaLab-Evento:
+          type: string
+          description: O mesmo que evento, no corpo
+        X-ReservaLab-Entrega:
+          type: string
+          description: O mesmo que id, no corpo
+        X-ReservaLab-Assinatura:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+          description: HMAC-SHA256 do corpo, em hexadecimal
+    IdEntrega:
+      type: string
+      format: uuid
+      description: Igual em todas as tentativas da mesma entrega
     Id:
       type: integer
       minimum: 1

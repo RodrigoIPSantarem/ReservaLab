@@ -2,9 +2,9 @@
 // O serviço das reservas emite o aviso. Os WebSockets e os webhooks escutam-no.
 // Assim o serviço não precisa de saber que eles existem, e dá para testar cada parte à parte.
 //
-// Nomes: reserva.criada, reserva.aprovada, reserva.rejeitada, reserva.cancelada
+// Nomes: reserva.criada, reserva.aprovada, reserva.rejeitada, reserva.cancelada, recurso.desativado
 // Para escutar: escutar("reserva.criada", (dados) => { ... });
-// Os dados são os da função paraEventoReserva, em dto/reserva.js.
+// Nas reservas, os dados são os da função paraEventoReserva, em dto/reserva.js.
 const { EventEmitter } = require("node:events");
 
 // Com captureRejections, um erro dentro de uma função async de quem escuta vai para o "error"

@@ -1,4 +1,5 @@
 const prisma = require("../db/prisma");
+const { emitir } = require("../eventos/emissor");
 const ErroApp = require("../utils/ErroApp");
 
 async function nomeRepetido(id, nome) {
@@ -68,10 +69,15 @@ async function atualizar(id, dados) {
   if (dados.nome) await nomeRepetido(recurso.id, dados.nome);
   validarCapacidade(recurso.tipo, dados.capacidade);
   try {
-    return await prisma.recurso.update({
+    const atualizado = await prisma.recurso.update({
       where: { id: recurso.id },
       data: dados,
     });
+    // Só avisa quando passa de ativo a inativo, e não a cada alteração.
+    if (recurso.ativo && !atualizado.ativo) {
+      emitir("recurso.desativado", { id: atualizado.id, nome: atualizado.nome });
+    }
+    return atualizado;
   } catch (erro) {
     if (erro.code === "P2002") {
       throw new ErroApp(409, "CONFLITO", "Já existe um recurso com o mesmo nome.");
