@@ -307,6 +307,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** frontend/src/paginas/PedidosPendentes.
 - **Código gerado pela IA:** nenhum, apenas revisões.
 
+### 2026-12-27 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** revisão e correção de código.
+- **O que foi pedido:** o Rodrigo pediu para procurar erros e inconsistências no código gerado, e para o simplificar. Decidiu também que não se pode aprovar um pedido cuja hora já passou, e que esse pedido deve ser rejeitado sozinho (R12).
+- **O que foi aproveitado:** a regra R12, com teste. A página do recurso passou a fazer metade dos pedidos à API e a não perder o formulário quando uma atualização falha. Um `recursoId` grande demais devolve 400 em vez de 500, e o recetor de webhooks já não se desliga quando uma ligação cai.
+- **Onde:** `backend/src/` (`servicos/reservas.js`, `servicos/webhooks.js`, `servidor.js`, `middlewares/validacao.js`, `validacao/`), `backend/testes/aprovacao.test.js`, `ferramentas/recetor-webhook/recetor.js`, `frontend/src/hooks/useWebSocket.js`, `frontend/src/paginas/Recurso.jsx`, `docs/openapi.yaml` e `README.md`.
+- **Código gerado pela IA:** sim, na totalidade.
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.

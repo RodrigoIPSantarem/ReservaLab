@@ -65,7 +65,11 @@ const servidor = http.createServer(async (req, res) => {
   }
   // Junta os bocados do corpo. Tem de ser o texto original, porque foi esse que foi assinado.
   const bocados = [];
-  for await (const bocado of req) bocados.push(bocado);
+  try {
+    for await (const bocado of req) bocados.push(bocado);
+  } catch {
+    return; // a ligação caiu a meio: não há a quem responder
+  }
   res.writeHead(tratar(req, Buffer.concat(bocados))).end();
 });
 

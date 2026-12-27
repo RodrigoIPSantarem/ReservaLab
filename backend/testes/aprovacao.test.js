@@ -4,6 +4,7 @@ const { test, before, beforeEach, after, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { prisma, prepararTestes, terminarTestes, criarSessao } = require("./base");
 const { emitir, escutar } = require("../src/eventos/emissor");
+const { rejeitarForaDePrazo } = require("../src/servicos/reservas");
 
 let api;
 let ana, admin; // sessões: { utilizador, token }
@@ -98,6 +99,28 @@ describe("Aprovar e rejeitar (R8)", () => {
     const res = await agir(admin, id, "rejeitar", {});
     assert.equal(res.status, 400);
     assert.equal(res.body.erro.detalhes[0].campo, "motivo");
+  });
+
+  test("R12 um pedido cuja hora já passou não se aprova e é rejeitado sozinho", async () => {
+    const passado = await criarReserva();
+    const haUmaHora = new Date(Date.now() - 60 * 60 * 1000);
+    await prisma.reserva.update({ where: { id: passado.id }, data: { inicio: haUmaHora } });
+    const futuro = await criarReserva();
+
+    const res = await agir(admin, passado.id, "aprovar");
+    assert.equal(res.status, 422);
+    assert.equal(res.body.erro.codigo, "PRAZO_APROVACAO");
+
+    await rejeitarForaDePrazo();
+    const guardada = await prisma.reserva.findUnique({ where: { id: passado.id } });
+    assert.equal(guardada.estado, "REJEITADA");
+    assert.equal(guardada.motivoRejeicao, "O pedido não foi decidido a tempo.");
+    assert.equal(guardada.decididoPorId, null);
+    assert.deepEqual(avisos.map(({ nome, dados }) => [nome, dados.id]), [["reserva.rejeitada", passado.id]]);
+
+    // O que ainda vai a tempo fica como estava.
+    const outra = await prisma.reserva.findUnique({ where: { id: futuro.id } });
+    assert.equal(outra.estado, "PENDENTE");
   });
 
   test("T23 aprovar quando já há outra reserva no horário devolve 409", async () => {

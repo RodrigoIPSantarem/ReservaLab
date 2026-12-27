@@ -2,7 +2,7 @@
 // Aqui só se vê o formato. As regras que precisam da base de dados estão no serviço.
 const { z } = require("zod");
 const { DIA } = require("../utils/datas");
-const { paginacao } = require("./comum");
+const { paginacao, ID_MAXIMO } = require("./comum");
 
 // Uma data em ISO 8601 com fuso, como "2026-12-28T10:00:00Z", transformada em Date.
 // Sem fuso não sabíamos se 10:00 era a hora de Lisboa ou a UTC.
@@ -13,7 +13,10 @@ function data(campo) {
 }
 
 const criarReservaSchema = z.object({
-  recursoId: z.int("O recurso é obrigatório.").positive("O recurso não é válido."),
+  recursoId: z
+    .int("O recurso é obrigatório.")
+    .positive("O recurso não é válido.")
+    .max(ID_MAXIMO, "O recurso não é válido."),
   inicio: data("O início"),
   fim: data("O fim"),
   // Opcional porque só faz sentido nas salas. O serviço exige-o quando é uma sala.
@@ -31,7 +34,12 @@ const criarReservaSchema = z.object({
 // Filtros da lista, que vêm no endereço (?estado=PENDENTE&pagina=2).
 const listarReservasSchema = z.object({
   estado: z.enum(["PENDENTE", "APROVADA", "REJEITADA", "CANCELADA"], "O estado não é válido.").optional(),
-  recursoId: z.coerce.number().int("O recurso não é válido.").positive("O recurso não é válido.").optional(),
+  recursoId: z.coerce
+    .number()
+    .int("O recurso não é válido.")
+    .positive("O recurso não é válido.")
+    .max(ID_MAXIMO, "O recurso não é válido.")
+    .optional(),
   ...paginacao,
 });
 

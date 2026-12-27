@@ -95,10 +95,11 @@ REJEITADA e CANCELADA são estados finais. Nenhuma reserva é apagada: muda de e
 | R5 | Recurso desativado não aceita novas reservas | 422 RECURSO\_INATIVO |
 | R6 | Estado inicial: estudante num recurso com `requerAprovacao` fica PENDENTE; nos restantes casos fica APROVADA | — |
 | R7 | Cancelar: só o dono e só até 1 h antes do início; o ADMIN pode sempre. Só PENDENTE ou APROVADA podem ser canceladas | 404 / 422 PRAZO\_CANCELAMENTO / 422 ESTADO\_INVALIDO |
-| R8 | Aprovar/rejeitar: só ADMIN e só reservas PENDENTE; ao aprovar volta a verificar R2; rejeitar exige motivo (5 a 300 caracteres) | 400 / 403 / 409 / 422 ESTADO\_INVALIDO |
+| R8 | Aprovar/rejeitar: só ADMIN e só reservas PENDENTE; ao aprovar volta a verificar R2, e a hora do pedido não pode ter passado; rejeitar exige motivo (5 a 300 caracteres) | 400 / 403 / 409 / 422 ESTADO\_INVALIDO / 422 PRAZO\_APROVACAO |
 | R9 | Recurso com reservas futuras ativas não pode ser apagado, só desativado | 409 RECURSO\_COM\_RESERVAS |
 | R10 | Na grelha pública só se mostra ocupado/livre; nome de quem reservou só para o dono e o ADMIN | (filtro de DTO) |
 | R11 | Ver o detalhe de uma reserva alheia devolve 404 (não 403), para não revelar que existe | 404 NAO\_ENCONTRADO |
+| R12 | Um pedido PENDENTE cuja hora passou é rejeitado automaticamente, no máximo um minuto depois, e o dono é avisado | (automático) |
 
 ## Arquitetura e tecnologias
 
@@ -114,7 +115,7 @@ flowchart TB
     subgraph API["API Express · porta 3000"]
         R["Rotas REST /api/v1<br/>auth, papel, Zod, limites"]
         W["Servidor WebSocket /ws<br/>salas por recurso"]
-        S["Serviços<br/>regras R1 a R11, transações"]
+        S["Serviços<br/>regras R1 a R12, transações"]
         E["Eventos internos<br/>emitidos após o commit"]
         H["Envio de webhooks<br/>HMAC · 3 tentativas"]
     end
@@ -139,7 +140,7 @@ Cada pedido passa sempre pelas mesmas camadas:
 
 1. **Rota** (`rotas/`): define método e caminho, aplica os middlewares e chama o serviço. Não tem regras de negócio.
 2. **Middlewares** (`middlewares/`): rate limiting, autenticação, verificação de papel, validação do corpo e dos parâmetros.
-3. **Serviço** (`servicos/`): aplica as regras R1 a R11, abre transações e fala com o Prisma. É a única camada que conhece o modelo de dados.
+3. **Serviço** (`servicos/`): aplica as regras R1 a R12, abre transações e fala com o Prisma. É a única camada que conhece o modelo de dados.
 4. **Prisma + PostgreSQL**: persistência.
 5. **Eventos** (`eventos/`): depois de uma alteração confirmada, o serviço emite um evento interno (por exemplo `reserva.aprovada`). O módulo de WebSockets e o módulo de webhooks escutam esses eventos. Assim o serviço de reservas não sabe que existem WebSockets nem webhooks, e cada técnica pode ser testada isoladamente.
 6. **Tratamento de erros** (`middlewares/erros`): um único sítio converte erros em respostas JSON com o formato comum, sem stack trace.
@@ -644,7 +645,7 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 
 | Tipo | Ferramenta | O que cobre |
 | --- | --- | --- |
-| Integração da API | `node:test` + `supertest` | Endpoints REST, regras R1 a R11, autenticação e autorização |
+| Integração da API | `node:test` + `supertest` | Endpoints REST, regras R1 a R12, autenticação e autorização |
 | Unitários | `node:test` | Funções puras: sobreposição de intervalos, validação de blocos de 30 min |
 | WebSockets | `node:test` + `ws` | Um cliente subscreve um recurso, outro cria uma reserva por REST, o primeiro recebe `ocupacao.atualizada` |
 | Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500; endereços proibidos |

@@ -24,7 +24,7 @@ export default function Recurso() {
   const { id } = useParams(); // o número que vem no endereço
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { utilizador } = useSessao();
+  const { utilizador, aCarregar } = useSessao();
 
   const [agora, setAgora] = useState(() => new Date());
   const [segunda, setSegunda] = useState(() =>
@@ -43,6 +43,8 @@ export default function Recurso() {
 
   // Pede os dados quando a página abre, quando muda a semana e quando se recarrega.
   useEffect(() => {
+    // Sem isto pedia tudo duas vezes: antes e depois de saber quem tem sessão.
+    if (aCarregar) return;
     let abandonado = false;
 
     async function carregar() {
@@ -81,16 +83,16 @@ export default function Recurso() {
     return () => {
       abandonado = true;
     };
-  }, [id, segunda, podeTerReservas, versao]);
+  }, [id, segunda, podeTerReservas, aCarregar, versao]);
 
   // Grelha ao vivo: quando a API avisa de uma mudança, volta a pedir os dados.
-  // "subscrito" chega ao ligar e ao voltar a ligar. Também recarrega, porque enquanto
-  // a ligação esteve em baixo podem ter-se perdido avisos.
+  // "religado" chega quando a ligação volta. Também recarrega, porque enquanto
+  // esteve em baixo podem ter-se perdido avisos.
   const emDireto = useWebSocket({
     recursoId: Number(id),
     aoReceber: ({ tipo }) => {
       if (
-        ["subscrito", "ocupacao.atualizada", "reserva.decidida"].includes(tipo)
+        ["religado", "ocupacao.atualizada", "reserva.decidida"].includes(tipo)
       )
         recarregar();
     },
@@ -124,7 +126,8 @@ export default function Recurso() {
     recarregar();
   }
 
-  if (erro) return <EstadoErro erro={erro} aoTentarDeNovo={recarregar} />;
+  // Se já há dados no ecrã, uma falha a atualizar não os apaga, nem ao formulário aberto.
+  if (erro && !recurso) return <EstadoErro erro={erro} aoTentarDeNovo={recarregar} />;
   if (!recurso) return <Carregando />;
 
   const domingo = somarDias(segunda, 6);

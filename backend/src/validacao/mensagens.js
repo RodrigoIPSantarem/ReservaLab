@@ -1,8 +1,8 @@
 // Regras das mensagens que o servidor WebSocket aceita.
 const { z } = require("zod");
+const { ID_MAXIMO } = require("./comum");
 
-// 2147483647 é o maior inteiro que a coluna id aceita no PostgreSQL.
-const recursoId = z.int().positive().max(2147483647);
+const recursoId = z.int().positive().max(ID_MAXIMO);
 
 // O campo "tipo" diz qual dos três formatos a mensagem tem de cumprir.
 const mensagemSchema = z.discriminatedUnion("tipo", [
