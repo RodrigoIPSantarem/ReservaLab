@@ -550,7 +550,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Erro"
         "422":
-          description: A reserva já não está pendente (ESTADO_INVALIDO)
+          description: |
+            - `ESTADO_INVALIDO`: a reserva já não está pendente
+            - `PRAZO_APROVACAO`: a hora do pedido já passou
           content:
             application/json:
               schema:

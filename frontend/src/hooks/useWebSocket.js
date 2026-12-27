@@ -24,6 +24,7 @@ export function useWebSocket({ recursoId, aoReceber }) {
     let temporizador;
     let espera = ESPERA_MINIMA;
     let saiu = false;
+    let caiu = false;
 
     function ligar() {
       ligacao = new WebSocket(URL_WS);
@@ -39,13 +40,18 @@ export function useWebSocket({ recursoId, aoReceber }) {
 
       ligacao.onmessage = (evento) => {
         const aviso = JSON.parse(evento.data);
-        if (aviso.tipo === "subscrito") setEmDireto(true);
+        if (aviso.tipo === "subscrito") {
+          setEmDireto(true);
+          if (caiu) tratar({ tipo: "religado" });
+          return;
+        }
         tratar(aviso);
       };
 
       // Acontece quando a ligação cai e também quando nem chega a abrir.
       ligacao.onclose = () => {
         if (saiu) return;
+        caiu = true;
         setEmDireto(false);
         // Espera 1 s, depois 2, 4, 8... até 30, para não insistir com uma API que está em baixo.
         temporizador = setTimeout(ligar, espera);

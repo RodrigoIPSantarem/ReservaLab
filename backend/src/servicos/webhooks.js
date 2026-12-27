@@ -39,9 +39,10 @@ async function criarWebhook(admin, { url, eventos }) {
 
 // As entregas desta subscrição apagam-se com ela (onDelete: Cascade, no schema.prisma).
 async function removerWebhook(id) {
-  await encontrarWebhook(id);
-  // deleteMany não dá erro se alguém a tiver apagado entretanto.
-  await prisma.webhookSubscricao.deleteMany({ where: { id } });
+  const { count } = await prisma.webhookSubscricao.deleteMany({ where: { id } });
+  if (count === 0) {
+    throw new ErroApp(404, "NAO_ENCONTRADO", "A subscrição não existe.");
+  }
 }
 
 // Envia um evento "ping", para confirmar que o outro sistema está a receber.

@@ -1,5 +1,6 @@
 // Verifica os dados do pedido antes de eles chegarem à rota.
 // Serve para qualquer rota: router.post("/caminho", validar(esquema), ...)
+const { ID_MAXIMO } = require("../validacao/comum");
 const ErroApp = require("../utils/ErroApp");
 
 // Recebe um esquema do Zod e devolve um middleware que o aplica.
@@ -28,8 +29,7 @@ function validar(esquema, origem = "body") {
 // Verifica o :id do endereço e guarda-o como número em req.idValidado.
 function validarId(req, res, next) {
   const id = Number(req.params.id);
-  // 2147483647 é o maior inteiro que a coluna id aceita no PostgreSQL.
-  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+  if (!Number.isInteger(id) || id < 1 || id > ID_MAXIMO) {
     throw new ErroApp(400, "VALIDACAO", "O identificador não é válido.");
   }
   req.idValidado = id;

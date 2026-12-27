@@ -190,9 +190,13 @@ async function decidirReserva(admin, id, { estado, motivoRejeicao }) {
       throw new ErroApp(422, "ESTADO_INVALIDO", "Só se pode decidir uma reserva pendente.");
     }
 
-    // Ao aprovar, confirma outra vez que o horário está livre (R2).
     if (estado === "APROVADA") {
       const { recursoId, inicio, fim } = pedido;
+      // Entre a hora do pedido e a rejeição automática (R12) pode passar até um minuto.
+      if (inicio <= new Date()) {
+        throw new ErroApp(422, "PRAZO_APROVACAO", "A hora deste pedido já passou.");
+      }
+      // Confirma outra vez que o horário está livre (R2).
       await verificarSobreposicao(tx, { recursoId, inicio, fim, ignorarId: id });
     }
 
@@ -219,6 +223,27 @@ function rejeitarReserva(admin, id, motivo) {
   return decidirReserva(admin, id, { estado: "REJEITADA", motivoRejeicao: motivo });
 }
 
+// R12: um pedido que ninguém decidiu antes da hora fica rejeitado sozinho.
+// Corre de minuto a minuto (ver servidor.js).
+async function rejeitarForaDePrazo() {
+  // Procura e altera na mesma instrução. Assim, se o ADMIN decidir um pedido no mesmo
+  // instante, não ficamos a escrever por cima da decisão dele.
+  const rejeitadas = await prisma.reserva.updateManyAndReturn({
+    where: { estado: "PENDENTE", inicio: { lte: new Date() } },
+    data: {
+      estado: "REJEITADA",
+      motivoRejeicao: "O pedido não foi decidido a tempo.",
+      // O decididoPorId fica vazio: é assim que se sabe que não foi uma pessoa.
+      decididoEm: new Date(),
+    },
+    include: COM_NOMES,
+  });
+  for (const reserva of rejeitadas) {
+    console.log(`Reserva ${reserva.id} REJEITADA por passar da hora`);
+    emitir("reserva.rejeitada", paraEventoReserva(reserva));
+  }
+}
+
 // Horários ocupados de um recurso, para a grelha semanal.
 async function listarOcupacao(recursoId, { de, ate }) {
   const recurso = await prisma.recurso.findUnique({ where: { id: recursoId } });
@@ -241,5 +266,6 @@ module.exports = {
   cancelarReserva,
   aprovarReserva,
   rejeitarReserva,
+  rejeitarForaDePrazo,
   listarOcupacao,
 };

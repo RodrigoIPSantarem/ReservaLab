@@ -1,6 +1,10 @@
 // Peças de validação usadas por várias listas da API (reservas, utilizadores, recursos).
 const { z } = require("zod");
 
+// 2147483647 é o maior inteiro que as colunas id aceitam no PostgreSQL.
+// Sem este máximo, um número maior passava aqui e dava erro 500 na base de dados.
+const ID_MAXIMO = 2147483647;
+
 // Paginação: ?pagina=2&limite=20
 // O que vem no endereço chega sempre como texto. O "coerce" converte-o para número.
 // O limite máximo evita que alguém peça a tabela inteira de uma vez.
@@ -14,4 +18,4 @@ const paginacao = {
     .default(20),
 };
 
-module.exports = { paginacao };
+module.exports = { paginacao, ID_MAXIMO };

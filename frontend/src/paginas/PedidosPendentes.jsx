@@ -40,11 +40,17 @@ export default function PedidosPendentes() {
       })
       .catch((falha) => setErro(falha.message));
   }, [pagina, versao]);
+  // Se este era o único pedido da página, volta à anterior, senão a lista ficava vazia.
+  // Mudar de página já pede os dados outra vez.
+  function atualizarLista() {
+    if (lista.dados.length === 1 && pagina > 1) setPagina(pagina - 1);
+    else recarregar();
+  }
   async function aprovar(reserva) {
     try {
       await enviar(`/reservas/${reserva.id}/aprovar`, {}, "POST");
       setAviso("Pedido aprovado.");
-      recarregar();
+      atualizarLista();
     } catch (erro) {
       setErro(erro.message);
     }
@@ -68,7 +74,7 @@ export default function PedidosPendentes() {
       await enviar(`/reservas/${form.id}/rejeitar`, dados, "POST");
       setAviso("Pedido rejeitado.");
       setModalAberto(false);
-      recarregar();
+      atualizarLista();
     } catch (erro) {
       setErrosForm(errosPorCampo(erro));
       setErroForm(erro.message);
