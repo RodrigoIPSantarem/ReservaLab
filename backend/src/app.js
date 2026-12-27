@@ -16,6 +16,7 @@ const rotasOcupacao = require("./rotas/ocupacao");
 const rotasReservas = require("./rotas/reservas");
 const rotasSaude = require("./rotas/saude");
 const rotasUtilizadores = require("./rotas/utilizadores");
+const rotasWebhooks = require("./rotas/webhooks");
 //documento
 const caminho = path.join(__dirname, "..", "..", "docs", "openapi.yaml");
 const doc = fs.readFileSync(caminho, "utf8");
@@ -43,6 +44,7 @@ rotasApi.use("/recursos", rotasOcupacao);
 rotasApi.use("/reservas", rotasReservas);
 rotasApi.use("/saude", rotasSaude);
 rotasApi.use("/utilizadores", rotasUtilizadores);
+rotasApi.use("/webhooks", rotasWebhooks);
 app.use("/api/v1", rotasApi);
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(documento));
 

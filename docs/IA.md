@@ -285,6 +285,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 
 ### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
 
+- **Finalidade:** geração de código, testes e documentação (webhooks).
+- **O que foi pedido:** o Rodrigo ficou com os webhooks e pediu para os escrever como estão descritos no README, com o recetor e o teste T25.
+- **O que foi aproveitado:** as subscrições, o envio assinado com novas tentativas, o recetor, os testes, o OpenAPI e o AsyncAPI. O README falava em três esperas (1 s, 5 s e 25 s), mas entre três tentativas só há duas: ficaram 1 s e 5 s.
+- **Onde:** `backend/src/` (`webhooks/envio.js`, `servicos/webhooks.js`, `servicos/recursos.js`, `rotas/webhooks.js`, `validacao/webhooks.js`, `dto/webhook.js`, `eventos/emissor.js`, `app.js`, `servidor.js`), `backend/testes/webhooks.test.js`, `backend/testes/ambiente.js`, `ferramentas/recetor-webhook/recetor.js`, `docs/openapi.yaml`, `docs/asyncapi.yaml`, `docs/PLANO.md`, `docs/DECISOES.md` e `README.md`.
+- **Código gerado pela IA:** sim, na totalidade.
+
+### 2026-12-26 — Rodrigo Silva — Claude (Anthropic)
+
 - **Finalidade:** documentação.
 - **O que foi pedido:** escrever o documento AsyncAPI das mensagens WebSocket e corrigir a instalação do README.
 - **O que foi aproveitado:** o documento, comparado com as mensagens que a API troca nos testes T24. O Rodrigo seguiu a instalação num clone limpo, com Docker, e assim se descobriu que faltava o `npx prisma generate`.
@@ -305,6 +313,6 @@ Atualizar no fim, a partir das entradas acima.
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documentos OpenAPI e AsyncAPI, aprovação de reservas, eventos internos, WebSockets e testes automáticos |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documentos OpenAPI e AsyncAPI, aprovação de reservas, eventos internos, WebSockets, webhooks e testes automáticos |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |

@@ -48,21 +48,21 @@ O tema escolhido tem de reaproveitar tudo isto sem esforço artificial.
 
 ## Divisão de trabalho Rodrigo / Guilherme
 
-A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a ponta (serviço, rota, validação, testes, página e documentação OpenAPI). O Rodrigo fica com a identidade, o núcleo das reservas e os WebSockets; o Guilherme com o catálogo, a gestão do ADMIN e os webhooks. A divisão foi revista a 26 de dezembro (ver “Revisão a 26 de dezembro”).
+A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a ponta (serviço, rota, validação, testes, página e documentação OpenAPI). O Rodrigo fica com a identidade, o núcleo das reservas, os WebSockets e os webhooks; o Guilherme com o catálogo e a gestão do ADMIN. A divisão foi revista a 26 de dezembro (ver “Revisão a 26 de dezembro”).
 
 | Área | Rodrigo | Guilherme |
 | --- | --- | --- |
 | Fundações | Docker Compose, Prisma (esquema, migrações, seed), configuração e erros do backend | Projeto React, tema CSS, `Layout`, `api.js`, componentes base, ESLint e Prettier |
-| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores, aprovação e rejeição (R8), eventos internos, WebSockets | Recursos (R5, R9), webhooks, `/saude` |
+| Backend | Autenticação, middlewares de segurança, reservas (R1 a R4, R6, R7, R10, R11), ocupação, utilizadores, aprovação e rejeição (R8), eventos internos, WebSockets, webhooks | Recursos (R5, R9), `/saude` |
 | Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo | Catálogo, pedidos pendentes, gestão de recursos |
-| Outros programas | Cliente de linha de comandos | Recetor de webhooks de demonstração |
-| Documentação | OpenAPI das suas rotas; README: instalação, modelo de dados, segurança, cliente | OpenAPI das suas rotas; AsyncAPI; README: arquitetura, endpoints, técnicas alternativas, testes |
-| Testes | T01 a T18, T22 a T24, T26 | T19 a T21, T25; coleção Postman |
+| Outros programas | Cliente de linha de comandos, recetor de webhooks de demonstração | |
+| Documentação | OpenAPI das suas rotas; AsyncAPI; README: instalação, modelo de dados, segurança, cliente, técnicas alternativas | OpenAPI das suas rotas; README: arquitetura, endpoints, testes |
+| Testes | T01 a T18, T22 a T26 | T19 a T21; coleção Postman |
 | Em conjunto | Esquema de dados (revisto pelos dois antes da primeira migração), esboço da grelha, `DECISOES.md`, `IA.md`, ensaio da demonstração | |
 
 **Pontos de ligação entre as duas metades**, a combinar logo no primeiro dia:
 
-- O serviço de reservas (Rodrigo) emite os eventos em `eventos/`, com os nomes que estão no README. Os webhooks (Guilherme) só os escutam.
+- O serviço de reservas (Rodrigo) emite os eventos em `eventos/`, com os nomes que estão no README. Os webhooks só os escutam.
 - A página Pedidos pendentes (Guilherme) usa `POST /reservas/:id/aprovar` e `/rejeitar` (Rodrigo).
 
 **Cruzar conhecimento para a defesa individual:** cada um revê todos os pull requests do outro; na chamada diária, à vez, um explica ao outro, sem olhar para as notas, o percurso de um pedido da sua área (do clique no browser até à linha na base de dados e de volta). O Rodrigo explica WebSockets ao Guilherme no início, porque já os usou no TP2.
@@ -90,10 +90,10 @@ A divisão é por fatias verticais: cada um faz a sua funcionalidade de ponta a 
 | POST | /reservas/:id/rejeitar | Rodrigo |
 | GET | /utilizadores | Rodrigo |
 | PATCH | /utilizadores/:id/papel | Rodrigo |
-| GET, POST | /webhooks | Guilherme |
-| DELETE | /webhooks/:id | Guilherme |
-| POST | /webhooks/:id/teste | Guilherme |
-| GET | /webhooks/:id/entregas | Guilherme |
+| GET, POST | /webhooks | Rodrigo |
+| DELETE | /webhooks/:id | Rodrigo |
+| POST | /webhooks/:id/teste | Rodrigo |
+| GET | /webhooks/:id/entregas | Rodrigo |
 | GET | /saude | Guilherme |
 
 ### Responsáveis por página
@@ -118,18 +118,17 @@ A meta é entregar a 29 de dezembro de 2026, até às 23:59, um dia antes do pra
 
 ### Revisão a 26 de dezembro
 
-A parte do Rodrigo ficou pronta mais cedo e os WebSockets, que são obrigatórios, ainda não tinham começado. Por isso o Rodrigo fica com a aprovação, os eventos e os WebSockets, e o Guilherme concentra-se no painel do técnico e nos webhooks. **Esta tabela substitui as tarefas dos dias 26, 27 e 28 mais abaixo.**
+A parte do Rodrigo ficou pronta mais cedo e os WebSockets, que são obrigatórios, ainda não tinham começado. Por isso o Rodrigo fica com a aprovação, os eventos e os WebSockets, e o Guilherme concentra-se no painel do técnico. À noite, com os WebSockets prontos, o Rodrigo ficou também com os webhooks, o recetor e o T25. **Esta tabela substitui as tarefas dos dias 26, 27 e 28 mais abaixo.**
 
 | Até quando | Rodrigo | Guilherme |
 | --- | --- | --- |
 | Sábado, 26 | Aprovar e rejeitar (R8), eventos internos, T22 e T23 | Acabar a Gestão de recursos e fechar o pull request #33 |
-| Domingo, 27, à tarde | Servidor WebSocket e T24; `useWebSocket`; grelha ao vivo e notificação da decisão | Webhooks: subscrições, assinatura HMAC, três tentativas, anfitriões permitidos, registo de entregas |
-| Domingo, 27, à noite | OpenAPI de aprovar e rejeitar; README: instalação, modelo de dados, segurança, cliente | Página Pedidos pendentes; recetor de webhooks |
-| Segunda, 28, até às 18:00 | AsyncAPI: mensagens WebSocket; rever os webhooks | T25; AsyncAPI: webhooks; coleção Postman; OpenAPI dos webhooks; README: arquitetura, endpoints, testes |
+| Domingo, 27, à tarde | Servidor WebSocket e T24; `useWebSocket`; grelha ao vivo e notificação da decisão; webhooks: subscrições, assinatura HMAC, três tentativas, anfitriões permitidos, registo de entregas | Página Pedidos pendentes |
+| Domingo, 27, à noite | OpenAPI de aprovar e rejeitar; README: instalação, modelo de dados, segurança, cliente; recetor de webhooks | Coleção Postman |
+| Segunda, 28, até às 18:00 | T25; AsyncAPI; OpenAPI dos webhooks | README: arquitetura, endpoints, testes; rever os webhooks |
 
 - **Segunda, 28, às 18:00:** param as funcionalidades. Depois disso só há correções.
 - **Segunda à noite:** cada um instala num clone limpo, só com o README, e ensaiam a demonstração.
-- **Se os webhooks não enviarem o primeiro evento até domingo à noite**, o Rodrigo ajuda nessa parte. São obrigatórios, por isso passam à frente da página Pedidos pendentes.
 
 ### Cortes por causa do prazo
 
@@ -183,12 +182,13 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 - [ ] Rodrigo: grelha semanal, formulário de reserva, As minhas reservas; ligar a grelha ao WebSocket
 - [ ] Guilherme: hook `useWebSocket`, notificação de `reserva.decidida`, páginas Pedidos pendentes e Detalhe do recurso
-- [ ] Guilherme: webhooks no backend (subscrições, HMAC, três tentativas, lista de anfitriões permitidos, registo de entregas)
+- [x] Rodrigo: webhooks no backend (subscrições, HMAC, três tentativas, lista de anfitriões permitidos, registo de entregas)
 
 ### Segunda, 28 de dezembro — Cliente e documentação
 
 - [x] Rodrigo: cliente de linha de comandos completo, com README próprio e teste T26; endpoint de mudar papel (T10)
-- [ ] Guilherme: recetor de webhooks; teste T25; AsyncAPI; coleção Postman com os fluxos da demonstração
+- [x] Rodrigo: recetor de webhooks; teste T25; AsyncAPI
+- [ ] Guilherme: coleção Postman com os fluxos da demonstração
 - [ ] Ambos (noite): OpenAPI completo e revisto; secções do README quase fechadas
 
 ### Terça, 29 de dezembro — Qualidade e entrega
@@ -253,7 +253,7 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 - [x] T22 R8: aprovar reserva que já não é PENDENTE devolve 422; rejeitar sem motivo devolve 400
 - [x] T23 R8: aprovar quando entretanto surgiu conflito devolve 409
 - [x] T24 WebSockets: subscritor recebe `ocupacao.atualizada`; o dono recebe `reserva.decidida`; mensagem inválida recebe `erro` sem fechar a ligação
-- [ ] T25 Webhooks: assinatura HMAC confere; três tentativas com recetor em erro; URL fora da lista permitida devolve 400
+- [x] T25 Webhooks: assinatura HMAC confere; três tentativas com recetor em erro; URL fora da lista permitida devolve 400
 
 **Cliente (Rodrigo)**
 

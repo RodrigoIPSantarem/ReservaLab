@@ -12,8 +12,8 @@ Projeto Aplicado de LEI022 — Laboratório de Desenvolvimento de Software · Li
 
 | Nome | Número | Áreas principais |
 | --- | --- | --- |
-| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, WebSockets, cliente de linha de comandos |
-| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN, webhooks |
+| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, WebSockets, webhooks, cliente de linha de comandos |
+| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN |
 
 O enunciado prevê grupos de 3 estudantes; a realização por 2 foi autorizada pelo docente Filipe Madeira por email, a 21 de dezembro de 2026.
 
@@ -250,7 +250,19 @@ node src/reservalab.js minhas
 
 Os outros comandos estão em [`cliente/README.md`](cliente/README.md).
 
-**6. Recetor de webhooks de demonstração:** em `ferramentas/recetor-webhook/`, `npm install`, `npm start`.
+**6. Recetor de webhooks de demonstração** (opcional). Também não tem dependências:
+
+1. No Swagger UI, entrar como ADMIN, copiar o token para **Authorize** e criar uma subscrição em `POST /webhooks`, com o endereço `http://localhost:4000/webhook`.
+2. Copiar o `segredo` da resposta, que só aparece dessa vez, e arrancar o recetor com ele:
+
+```text
+cd ferramentas/recetor-webhook
+node recetor.js --segredo SEGREDO_DA_RESPOSTA
+```
+
+3. Em `POST /webhooks/{id}/teste`, enviar um `ping`. O recetor escreve `RECEBIDO ping` e `assinatura válida`.
+
+Com `--falhar 2`, o recetor recusa os dois primeiros pedidos, para se verem as novas tentativas em `GET /webhooks/{id}/entregas`.
 
 ### Usar a partir de outro computador da rede
 
@@ -408,7 +420,7 @@ Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do
 
 | Código | Quando |
 | --- | --- |
-| 200 / 201 / 204 | Sucesso / criado / sem conteúdo |
+| 200 / 201 / 202 / 204 | Sucesso / criado / aceite, continua em segundo plano / sem conteúdo |
 | 400 VALIDACAO | Corpo ou parâmetros inválidos (formato, obrigatoriedade, limites) |
 | 401 NAO\_AUTENTICADO | Sem token, token inválido ou expirado, login falhado |
 | 403 SEM\_PERMISSAO | Autenticado mas sem o papel necessário |
@@ -452,29 +464,29 @@ Regras de implementação:
 
 ### Webhooks
 
-Eventos disponíveis: `reserva.criada`, `reserva.aprovada`, `reserva.rejeitada`, `reserva.cancelada`, `recurso.desativado` e `ping` (teste).
+Eventos disponíveis: `reserva.criada`, `reserva.aprovada`, `reserva.rejeitada`, `reserva.cancelada`, `recurso.desativado` e `ping`. O `ping` não se subscreve: só é enviado quando o ADMIN pede um teste.
 
-Nos eventos de reservas, `dados` tem `id`, `recursoId`, `utilizadorId`, `inicio`, `fim`, `estado` e `motivoRejeicao`. Uma reserva que não precisa de aprovação só emite `reserva.criada`, já com o estado `APROVADA`.
+Nos eventos de reservas, `dados` tem `id`, `recursoId`, `utilizadorId`, `inicio`, `fim`, `estado` e `motivoRejeicao`. Uma reserva que não precisa de aprovação só emite `reserva.criada`, já com o estado `APROVADA`. No `recurso.desativado`, `dados` tem `id` e `nome`.
 
 Cada entrega é um `POST` JSON para o URL subscrito, com:
 
 - Corpo: `{ "id": "<id da entrega>", "evento": "reserva.aprovada", "ocorridoEm": "...", "dados": { ... } }`, sem dados pessoais além do id do utilizador.
 - Cabeçalho `X-ReservaLab-Evento` com o nome do evento.
-- Cabeçalho `X-ReservaLab-Assinatura` com o HMAC-SHA256 do corpo, calculado com o segredo da subscrição. O recetor recalcula e compara: prova que o pedido veio do ReservaLab e não foi alterado.
+- Cabeçalho `X-ReservaLab-Assinatura` com o HMAC-SHA256 do corpo, em hexadecimal, calculado com o segredo da subscrição. O recetor recalcula e compara: prova que o pedido veio do ReservaLab e não foi alterado.
 - Cabeçalho `X-ReservaLab-Entrega` com o id da entrega, para o recetor ignorar repetições (idempotência).
 
 Regras de entrega:
 
 - Assíncrona: a resposta ao utilizador não espera pelo envio do webhook.
-- Limite de 5 s por tentativa; até 3 tentativas com espera de 1 s, 5 s e 25 s; cada tentativa fica registada em WebhookEntrega.
-- Proteção SSRF: só são aceites URLs cujo anfitrião esteja na variável `WEBHOOK_ANFITRIOES_PERMITIDOS` (na demonstração, `localhost`).
+- Limite de 5 s por tentativa; até 3 tentativas, a segunda 1 s depois da primeira e a terceira 5 s depois da segunda; cada tentativa fica registada em WebhookEntrega. Só uma resposta 2xx conta como sucesso.
+- Proteção SSRF: só são aceites URLs cujo anfitrião esteja na variável `WEBHOOK_ANFITRIOES_PERMITIDOS` (na demonstração, `localhost` e `127.0.0.1`). Os redirecionamentos não são seguidos, porque podiam levar a um endereço proibido.
 - Limitação conhecida: as tentativas pendentes ficam em memória e perdem-se se a API reiniciar. Uma fila persistente fica fora do âmbito.
 
 Para a demonstração há um pequeno **recetor de webhooks** (`ferramentas/recetor-webhook`) que escuta na porta 4000, verifica a assinatura e escreve no terminal os eventos recebidos. Para testar as tentativas repetidas, aceita uma opção que o faz responder 500 às primeiras N entregas.
 
 ### Documentação dos eventos
 
-As mensagens WebSocket estão descritas em `docs/asyncapi.yaml` (AsyncAPI 3.0, matéria da aula 5): nome de cada mensagem, sentido, formato do conteúdo e exemplos. Os eventos de webhook juntam-se ao mesmo ficheiro.
+As mensagens WebSocket e os eventos de webhook estão descritos em `docs/asyncapi.yaml` (AsyncAPI 3.0, matéria da aula 5): nome de cada mensagem, sentido, formato do conteúdo e exemplos.
 
 Para o ver formatado, colar o conteúdo em [AsyncAPI Studio](https://studio.asyncapi.com/).
 
@@ -566,7 +578,7 @@ Outras medidas:
 | `backend/.env` | `CORS_ORIGEM` | Endereço do site, o único que o browser deixa usar a API |
 | `backend/.env` | `JWT_SEGREDO` | Assina os tokens. Com menos de 32 caracteres a API não arranca |
 | `backend/.env` | `JWT_VALIDADE` | Duração dos tokens (`30m` se faltar) |
-| `backend/.env` | `WEBHOOK_ANFITRIOES_PERMITIDOS` | Anfitriões para onde se podem enviar webhooks |
+| `backend/.env` | `WEBHOOK_ANFITRIOES_PERMITIDOS` | Anfitriões para onde se podem enviar webhooks, separados por vírgulas. Se faltar, valem localhost e 127.0.0.1 |
 | `frontend/.env` | `VITE_API_URL`, `VITE_WS_URL` | Endereços da API. Só é preciso se não forem os de `localhost` |
 | Ambiente do cliente | `RESERVALAB_API_URL`, `RESERVALAB_WS_URL` | O mesmo, para o cliente de linha de comandos |
 
@@ -633,9 +645,9 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 | Tipo | Ferramenta | O que cobre |
 | --- | --- | --- |
 | Integração da API | `node:test` + `supertest` | Endpoints REST, regras R1 a R11, autenticação e autorização |
-| Unitários | `node:test` | Funções puras: sobreposição de intervalos, validação de blocos de 30 min, assinatura HMAC |
+| Unitários | `node:test` | Funções puras: sobreposição de intervalos, validação de blocos de 30 min |
 | WebSockets | `node:test` + `ws` | Um cliente subscreve um recurso, outro cria uma reserva por REST, o primeiro recebe `ocupacao.atualizada` |
-| Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500 |
+| Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500; endereços proibidos |
 | Fluxos manuais | Coleção Postman em `postman/` | Os fluxos da demonstração |
 | Cliente independente | `node:test` em `cliente/testes/` | O programa a correr contra uma API a fingir: login, reservar, disponibilidade, `--json`, API desligada e erros 401, 403, 409 e 400 |
 | Interface | Lista de verificação manual em `docs/testes-interface.md` | Estados de carregamento, vazio e erro; validação dos formulários; grelha ao vivo em dois browsers |
@@ -709,6 +721,7 @@ reservalab/
 
 - Sem refresh tokens: depois de 30 minutos é preciso voltar a fazer login.
 - As novas tentativas de entrega de webhooks ficam em memória e perdem-se se a API reiniciar.
+- O segredo de cada webhook fica legível na base de dados, porque é preciso para assinar cada envio.
 - Sem tabela de auditoria: as ações relevantes ficam apenas no log do servidor.
 - A gestão de webhooks não tem página própria no frontend; faz-se pela API.
 - Uma ligação WebSocket já autenticada continua a receber as decisões do dono depois de o token expirar, até fechar o separador.
@@ -723,10 +736,10 @@ reservalab/
 
 | Área | Rodrigo Silva | Guilherme Caçador |
 | --- | --- | --- |
-| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores, aprovação e rejeição, eventos internos, WebSockets | Recursos, webhooks |
+| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores, aprovação e rejeição, eventos internos, WebSockets, webhooks | Recursos |
 | Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo | Catálogo, pedidos pendentes, gestão de recursos |
-| Outros programas | Cliente de linha de comandos | Recetor de webhooks |
-| Documentação | OpenAPI das suas rotas, AsyncAPI dos WebSockets, instalação, modelo de dados, segurança | OpenAPI das suas rotas, AsyncAPI dos webhooks, arquitetura, testes |
+| Outros programas | Cliente de linha de comandos, recetor de webhooks | Coleção Postman |
+| Documentação | OpenAPI das suas rotas, AsyncAPI, instalação, modelo de dados, segurança | OpenAPI das suas rotas, arquitetura, testes |
 | Em conjunto | Modelo de dados, componentes base, `DECISOES.md`, revisão de todos os pull requests | |
 
 > **A completar:** confirmar no fim com o histórico Git.
@@ -735,7 +748,7 @@ reservalab/
 
 | Ferramenta | Quem | Finalidade | Contributo |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração, revisão, documentação e, a partir de 24 de dezembro, geração de código e de testes | Desenho da solução, plano, estrutura dos documentos e decisões técnicas. Revisão do Docker Compose, do esquema Prisma, do seed e da primeira versão da autenticação, escritos por nós. Gerou as correções da autenticação, as reservas, a aprovação, os eventos internos, os WebSockets, a gestão de utilizadores, o cliente de linha de comandos, as páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas e os respetivos testes |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração, revisão, documentação e, a partir de 24 de dezembro, geração de código e de testes | Desenho da solução, plano, estrutura dos documentos e decisões técnicas. Revisão do Docker Compose, do esquema Prisma, do seed e da primeira versão da autenticação, escritos por nós. Gerou as correções da autenticação, as reservas, a aprovação, os eventos internos, os WebSockets, os webhooks, a gestão de utilizadores, o cliente de linha de comandos, as páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas e os respetivos testes |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
 

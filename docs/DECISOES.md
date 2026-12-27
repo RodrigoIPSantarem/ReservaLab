@@ -195,13 +195,14 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** O enunciado exige uma alternativa de comunicação assíncrona. Sistemas externos querem ser avisados de mudanças sem fazer polling.
 
-**Decisão.** Webhooks enviados depois do commit, sem atrasar a resposta ao utilizador. Cada entrega leva o cabeçalho `X-ReservaLab-Assinatura` (HMAC-SHA256 do corpo com o segredo da subscrição) e um id de entrega para idempotência. Até 3 tentativas (1 s, 5 s, 25 s), com limite de 5 s cada, registadas em `WebhookEntrega`. Só são aceites URLs de anfitriões em `WEBHOOK_ANFITRIOES_PERMITIDOS` (proteção SSRF).
+**Decisão.** Webhooks enviados depois do commit, sem atrasar a resposta ao utilizador. Cada entrega leva o cabeçalho `X-ReservaLab-Assinatura` (HMAC-SHA256 do corpo com o segredo da subscrição) e um id de entrega para idempotência. Até 3 tentativas, com esperas de 1 s e de 5 s entre elas e limite de 5 s cada, registadas em `WebhookEntrega`. Só são aceites URLs de anfitriões em `WEBHOOK_ANFITRIOES_PERMITIDOS` (proteção SSRF), e não se seguem redirecionamentos.
 
 **Alternativas.**
+- Biblioteca de filas (BullMQ, por exemplo): trata das repetições por nós, mas obriga a instalar o Redis.
 - Fila persistente (por exemplo, uma tabela de trabalhos ou Redis): sobrevive a reinícios, mas é demasiado para o prazo.
 - Sem assinatura: o recetor não conseguiria confirmar a origem.
 
-**Consequências.** As tentativas pendentes perdem-se se a API reiniciar; é uma limitação declarada no README.
+**Consequências.** As tentativas pendentes perdem-se se a API reiniciar; é uma limitação declarada no README. O segredo fica legível na base de dados, porque é preciso para assinar cada envio.
 
 ---
 

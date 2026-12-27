@@ -15,5 +15,6 @@ process.env.DATABASE_URL = url;
 // Segredo próprio, para os testes poderem criar tokens e não dependerem do .env de cada um.
 process.env.JWT_SEGREDO = "segredo-usado-apenas-nos-testes-automaticos";
 process.env.CORS_ORIGEM = "http://localhost:5173";
+process.env.WEBHOOK_ANFITRIOES_PERMITIDOS = "localhost,127.0.0.1";
 // Os testes escrevem horas de Lisboa, seja qual for o fuso do computador onde correm.
 process.env.TZ = "Europe/Lisbon";
