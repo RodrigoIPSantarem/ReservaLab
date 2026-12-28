@@ -496,6 +496,15 @@
             },
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"recursoId\": {{recursoId}},\r\n  \"inicio\": \"{{reservaInicio}}\",\r\n  \"fim\": \"{{reservaFim}}\",\r\n  \"numPessoas\": 4,\r\n  \"finalidade\": \"Teste da coleção Postman\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/reservas",
               "host": [
@@ -881,7 +890,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Devolve 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Não contém nenhum segredo\", () => pm.expect(pm.response.text()).to.not.include("segredo"));"
+                  "pm.test(\"Não contém nenhum segredo\", () => pm.expect(pm.response.text()).to.not.include(\"segredo\"));"
                 ]
               }
             }
@@ -1075,4 +1084,5 @@
       "value": "localhost:3000/api/v1"
     }
   ]
+
 }
