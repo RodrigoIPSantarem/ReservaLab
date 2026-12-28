@@ -881,7 +881,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Devolve 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Não contém nenhum segredo\", () => !pm.response.json().segredo);"
+                  "pm.test(\"Não contém nenhum segredo\", () => pm.expect(pm.response.text()).to.not.include("segredo"));"
                 ]
               }
             }
