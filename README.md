@@ -659,8 +659,29 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 - Capturas de ecrã da grelha ao vivo (dois browsers lado a lado), do recetor de webhooks e do cliente.
 
 ### Como correr
+#### Testes do backend
 
-> **A completar:** comandos exatos (preparar a base de teste, `npm test` no backend, teste do cliente com a API a correr, importar a coleção Postman) e resumo dos resultados.
+Para executar estes testes:
+
+- O servidor do PostgreSQL deve estar ligado no Docker.
+- Na pasta `backend`, executar o comando `npm run test`.
+- Devem passar 85 testes no total.
+#### Testes do cliente
+
+Os testes são executados na pasta `cliente` com o comando `npm run test`, sem a necessidade de ligar nenhum servidor.
+
+Devem passar 9 testes no total.
+#### Testes do Postman
+
+Para executar estes testes:
+
+- Os servidores do PostgreSQL (no Docker) e do backend (`npm run dev` na pasta `backend`) devem estar ligados.
+- Na pasta `backend`, executar o comando `npm run seed` (necessário para executar ou repetir os testes).
+- No Postman, escolher a opção "Use resources or import", e arrastar o ficheiro `ReservaLab.postman_collection.json` da pasta `postman` para a janela.
+- Em "Collections", clicar na secção "ReservaLab", e depois em "Run".
+- No total, devem passar 23 testes.
+
+Nota: o teste "Login utilizador" poderá dar erro ao executar os testes do Postman. Se isto acontecer, escolher a opção "Rerun".
 
 ## Estrutura do repositório
 
