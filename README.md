@@ -392,7 +392,7 @@ Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do
 | GET | /recursos/:id/ocupacao | Público | Intervalos ocupados entre `?de=` e `?ate=` (máx. 14 dias), sem nomes (R10) |
 | POST | /recursos | ADMIN | Cria recurso |
 | PATCH | /recursos/:id | ADMIN | Edita, ativa ou desativa |
-| DELETE | /recursos/:id | ADMIN | Apaga, só sem reservas futuras ativas (R9) |
+| DELETE | /recursos/:id | ADMIN | Apaga, só sem reservas associadas (R9) |
 | GET | /reservas | Autenticado | As minhas; o ADMIN vê todas, com filtros `?estado=` e `?recursoId=` |
 | GET | /reservas/:id | Dono ou ADMIN | Detalhe; reserva alheia dá 404 (R11) |
 | POST | /reservas | ESTUDANTE, DOCENTE | Cria reserva (R1 a R6) |
@@ -646,7 +646,7 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 | Tipo | Ferramenta | O que cobre |
 | --- | --- | --- |
 | Integração da API | `node:test` + `supertest` | Endpoints REST, regras R1 a R12, autenticação e autorização |
-| Unitários | `node:test` | Funções puras: sobreposição de intervalos, validação de blocos de 30 min |
+| Unitários | `node:test` | Funções puras: validação de blocos de 30 min, janela 08:00–23:00 e fuso de Lisboa |
 | WebSockets | `node:test` + `ws` | Um cliente subscreve um recurso, outro cria uma reserva por REST, o primeiro recebe `ocupacao.atualizada` |
 | Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500; endereços proibidos |
 | Fluxos manuais | Coleção Postman em `postman/` | Os fluxos da demonstração |
@@ -659,8 +659,29 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 - Capturas de ecrã da grelha ao vivo (dois browsers lado a lado), do recetor de webhooks e do cliente.
 
 ### Como correr
+#### Testes do backend
 
-> **A completar:** comandos exatos (preparar a base de teste, `npm test` no backend, teste do cliente com a API a correr, importar a coleção Postman) e resumo dos resultados.
+Para executar estes testes:
+
+- O servidor do PostgreSQL deve estar ligado no Docker.
+- Na pasta `backend`, executar o comando `npm run test`.
+- Devem passar 85 testes no total.
+#### Testes do cliente
+
+Os testes são executados na pasta `cliente` com o comando `npm run test`, sem a necessidade de ligar nenhum servidor.
+
+Devem passar 9 testes no total.
+#### Testes do Postman
+
+Para executar estes testes:
+
+- Os servidores do PostgreSQL (no Docker) e do backend (`npm run dev` na pasta `backend`) devem estar ligados.
+- Na pasta `backend`, executar o comando `npm run seed` (necessário para executar ou repetir os testes).
+- No Postman, escolher a opção "Use resources or import", e arrastar o ficheiro `ReservaLab.postman_collection.json` da pasta `postman` para a janela.
+- Em "Collections", clicar na secção "ReservaLab", e depois em "Run".
+- No total, os 24 testes dos 23 pedidos devem passar.
+
+Nota: o teste "Login utilizador" poderá dar erro ao executar os testes do Postman. Se isto acontecer, escolher a opção "Rerun".
 
 ## Estrutura do repositório
 
@@ -750,7 +771,7 @@ reservalab/
 | Ferramenta | Quem | Finalidade | Contributo |
 | --- | --- | --- | --- |
 | Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração, revisão, documentação e, a partir de 24 de dezembro, geração de código e de testes | Desenho da solução, plano, estrutura dos documentos e decisões técnicas. Revisão do Docker Compose, do esquema Prisma, do seed e da primeira versão da autenticação, escritos por nós. Gerou as correções da autenticação, as reservas, a aprovação, os eventos internos, os WebSockets, os webhooks, a gestão de utilizadores, o cliente de linha de comandos, as páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas e os respetivos testes |
-| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
+| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do frontend (incluindo tema.css), backend e testes do Postman. |
 | Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
 
 O registo detalhado de cada utilização está em [`docs/IA.md`](docs/IA.md).
