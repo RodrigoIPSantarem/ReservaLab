@@ -315,6 +315,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/` (`servicos/reservas.js`, `servicos/webhooks.js`, `servidor.js`, `middlewares/validacao.js`, `validacao/`), `backend/testes/aprovacao.test.js`, `ferramentas/recetor-webhook/recetor.js`, `frontend/src/hooks/useWebSocket.js`, `frontend/src/paginas/Recurso.jsx`, `frontend/src/paginas/PedidosPendentes.jsx`, `docs/openapi.yaml` e `README.md`.
 - **Código gerado pela IA:** sim, na totalidade. Na página do Guilherme, só a função `atualizarLista`.
 
+### 2026-12-28 — Guilherme Caçador — Grok Bot
+
+- **Finalidade:** criação de testes
+- **O que foi pedido:**  Ajuda nos testes, a maioria deles foi feito de forma humana.
+- **O que foi aproveitado:** Parte dos testes.
+- **Onde:** postman/ReservaLab.postman_collection.json
+- **Código gerado pela IA:** apenas pequenas linhas de sintaxe dos scripts Post-response (pm.test e pm.collectionVariables.set).
+
 ## Resumo para a declaração do README
 
 Atualizar no fim, a partir das entradas acima.
