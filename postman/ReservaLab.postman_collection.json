@@ -498,7 +498,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"recursoId\": {{recursoId}},\r\n  \"inicio\": \"2027-01-05T10:00:00Z\",\r\n  \"fim\": \"2027-01-05T11:00:00Z\",\r\n  \"numPessoas\": 4,\r\n  \"finalidade\": \"Teste da coleção Postman\"\r\n}",
+              "raw": "{\r\n  \"recursoId\": {{recursoId}},\r\n  \"inicio\": \"{{reservaInicio}}\",\r\n  \"fim\": \"{{reservaFim}}\",\r\n  \"numPessoas\": 4,\r\n  \"finalidade\": \"Teste da coleção Postman\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
