@@ -94,13 +94,25 @@
                   "pm.test(\"Devolve 200\", () => pm.response.to.have.status(200));"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const de = new Date();",
+                  "const ate = new Date(de.getTime() + 7 * 24 * 60 * 60 * 1000);",
+                  "pm.collectionVariables.set(\"ocupacaoDe\", de.toISOString());",
+                  "pm.collectionVariables.set(\"ocupacaoAte\", ate.toISOString());"
+                ]
+              }
             }
           ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/recursos/{{recursoId}}/ocupacao?de=2026-12-25T10:00:00Z&ate=2026-12-28T10:00:00Z",
+              "raw": "{{baseUrl}}/recursos/{{recursoId}}/ocupacao?de={{ocupacaoDe}}&ate={{ocupacaoAte}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -112,11 +124,11 @@
               "query": [
                 {
                   "key": "de",
-                  "value": "2026-12-25T10:00:00Z"
+                  "value": "{{ocupacaoDe}}"
                 },
                 {
                   "key": "ate",
-                  "value": "2026-12-28T10:00:00Z"
+                  "value": "{{ocupacaoAte}}"
                 }
               ]
             }
@@ -408,6 +420,20 @@
                   "pm.test(\"Devolve 201\", () => pm.response.to.have.status(201));"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const inicio = new Date();",
+                  "inicio.setUTCDate(inicio.getUTCDate() + 1);",
+                  "inicio.setUTCHours(10, 0, 0, 0);",
+                  "const fim = new Date(inicio.getTime() +  2 * 60 * 60 * 1000);",
+                  "pm.collectionVariables.set(\"reservaInicio\", inicio.toISOString());",
+                  "pm.collectionVariables.set(\"reservaFim\", fim.toISOString());"
+                ]
+              }
             }
           ],
           "request": {
@@ -425,7 +451,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"recursoId\": {{recursoId}},\r\n  \"inicio\": \"2027-01-05T10:00:00Z\",\r\n  \"fim\": \"2027-01-05T11:00:00Z\",\r\n  \"numPessoas\": 4,\r\n  \"finalidade\": \"Teste da coleção Postman\"\r\n}",
+              "raw": "{\r\n  \"recursoId\": {{recursoId}},\r\n  \"inicio\": \"{{reservaInicio}}\",\r\n  \"fim\": \"{{reservaFim}}\",\r\n  \"numPessoas\": 4,\r\n  \"finalidade\": \"Teste da coleção Postman\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
