@@ -679,7 +679,7 @@ Para executar estes testes:
 - Na pasta `backend`, executar o comando `npm run seed` (necessário para executar ou repetir os testes).
 - No Postman, escolher a opção "Use resources or import", e arrastar o ficheiro `ReservaLab.postman_collection.json` da pasta `postman` para a janela.
 - Em "Collections", clicar na secção "ReservaLab", e depois em "Run".
-- No total, os 23 pedidos devem passar 24 testes.
+- No total, os 24 testes dos 23 pedidos devem passar.
 
 Nota: o teste "Login utilizador" poderá dar erro ao executar os testes do Postman. Se isto acontecer, escolher a opção "Rerun".
 
