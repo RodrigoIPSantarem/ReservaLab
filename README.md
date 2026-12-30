@@ -4,6 +4,8 @@ Sistema de reservas de salas e equipamentos da escola, com aprovação de pedido
 
 Projeto Aplicado de LEI022 — Laboratório de Desenvolvimento de Software · Licenciatura em Engenharia Informática · Escola Superior de Gestão e Tecnologia de Santarém · 2026/27
 
+Link para o vídeo: [https://youtu.be/N-srq3YUneQ](https://youtu.be/N-srq3YUneQ)
+
 > **Entrega:** 30 de dezembro de 2026. A organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
 
 ## Membros do grupo
