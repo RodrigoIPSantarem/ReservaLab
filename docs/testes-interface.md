@@ -6,7 +6,7 @@ Lista de verificação do site: o que se faz, o que tem de acontecer e a captura
 
 **Resultado de 27 de dezembro de 2026:** 21 de 21, no Google Chrome, sobre o commit `3eca506`. Os passos foram executados por um guião (Playwright) preparado e corrido pela IA, que também tirou as primeiras capturas (ver [`IA.md`](IA.md)).
 
-**Repetidos à mão:** Rodrigo Silva, de 28 a 30 de dezembro de 2026, no browser Brave. As capturas e o vídeo das tabelas são dessa repetição, exceto a captura 09, que é a de 27 de dezembro.
+**Repetidos à mão:** Rodrigo Silva, de 28 a 30 de dezembro de 2026, no browser Brave. As capturas e o vídeo das tabelas são dessa repetição.
 
 **Capturas da IA:** as ligações marcadas com "IA" são as capturas de 27 de dezembro, feitas pela IA. Ficam ao lado das outras porque o ecrã se vê mais perto.
 
@@ -34,7 +34,7 @@ Lista de verificação do site: o que se faz, o que tem de acontecer e a captura
 | N.º | Passos | Tem de acontecer | Captura |
 | --- | --- | --- | --- |
 | I08 | Reservar a Sala 1.05 para 99 pessoas | O erro da capacidade aparece no campo, e o formulário não se perde | [08](evidencias/interface/08-reserva-errov2.png) ([IA](evidencias/interface/08-reserva-erro.png)) |
-| I09 | Corrigir para 4 pessoas e reservar | O bloco fica verde, com "Aprovada" | [09](evidencias/interface/09-reserva-aprovada.png) |
+| I09 | Corrigir para 4 pessoas e reservar | O bloco fica verde, com "Aprovada" | [09](evidencias/interface/09-reserva-aprovadav2.png) ([IA](evidencias/interface/09-reserva-aprovada.png)) |
 | I10 | Abrir o formulário e, antes de enviar, outra pessoa reservar o mesmo horário | "Já existe uma reserva neste horário." | [10](evidencias/interface/10-conflitov2.png) ([IA](evidencias/interface/10-conflito.png)) |
 | I11 | Com um estudante que já tem duas reservas ativas, fazer outra | "Só pode ter 2 reservas ativas ao mesmo tempo." | [11](evidencias/interface/11-limitev2.png) ([IA](evidencias/interface/11-limite.png)) |
 | I16 | Em As minhas reservas, cancelar uma e confirmar | Aparece "Reserva cancelada."; a reserva fica nas próximas, com o estado "Cancelada" | [17](evidencias/interface/17-minhas-reservasv2.png) ([IA](evidencias/interface/17-minhas-reservas.png)) |
