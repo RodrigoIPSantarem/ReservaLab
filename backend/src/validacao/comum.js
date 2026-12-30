@@ -9,9 +9,13 @@ const ID_MAXIMO = 2147483647;
 // O que vem no endereço chega sempre como texto. O "coerce" converte-o para número.
 // O limite máximo evita que alguém peça a tabela inteira de uma vez.
 const paginacao = {
-  pagina: z.coerce.number().int("A página não é válida.").min(1, "A página começa em 1.").default(1),
+  pagina: z.coerce
+    .number("A página não é válida.")
+    .int("A página não é válida.")
+    .min(1, "A página começa em 1.")
+    .default(1),
   limite: z.coerce
-    .number()
+    .number("O limite não é válido.")
     .int("O limite não é válido.")
     .min(1, "O limite é entre 1 e 50.")
     .max(50, "O limite é entre 1 e 50.")

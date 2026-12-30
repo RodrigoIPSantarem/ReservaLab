@@ -11,5 +11,6 @@
 }
 
 .etiqueta-cancelada {
-  color: var(--cor-neutra);
+  /* A --cor-neutra não chega ao contraste de 4,5:1. */
+  color: var(--cor-texto-suave);
 }

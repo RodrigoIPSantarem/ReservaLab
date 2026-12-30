@@ -44,7 +44,7 @@ O tema escolhido tem de reaproveitar tudo isto sem esforço artificial.
 - **WebSockets têm justificação real:** dois estudantes a olhar para a mesma sala veem o horário ocupar-se no momento, e o cliente subscreve/cancela salas dinamicamente (comunicação nos dois sentidos).
 - **Webhooks têm justificação real:** sistemas externos (calendário da escola, bot do Discord do curso) querem saber quando uma reserva é aprovada sem fazer polling.
 - **O cliente independente é natural:** uma ferramenta de linha de comandos para consultar disponibilidade e reservar rapidamente.
-- **É próximo da realidade da ESGTS**, o que torna a apresentação convincente.
+- **O cenário é simulado** (uma escola imaginada), mas fácil de reconhecer, o que ajuda a apresentação.
 
 ## Divisão de trabalho Rodrigo / Guilherme
 
@@ -175,28 +175,28 @@ Tudo o que o enunciado exige mantém-se: REST, WebSockets, webhooks, Prisma, aut
 
 - [x] Rodrigo: serviço de reservas com R1 a R4, R6 e transação Serializable; cancelar (R7); listar e detalhe com filtro por dono (R11); `GET /recursos/:id/ocupacao` (R10)
 - [x] Rodrigo: testes T09, T12 a T18
-- [ ] Guilherme: aprovar e rejeitar (R8), reutilizando a verificação de sobreposição; emissor de eventos internos
-- [ ] Guilherme: servidor WebSocket (salas por recurso, autenticação na primeira mensagem, ping/pong); testes T22 a T24
+- [x] Guilherme: aprovar e rejeitar (R8), reutilizando a verificação de sobreposição; emissor de eventos internos (feito conforme a revisão de 26 de dezembro)
+- [x] Guilherme: servidor WebSocket (salas por recurso, autenticação na primeira mensagem, ping/pong); testes T22 a T24 (feito conforme a revisão de 26 de dezembro)
 
 ### Domingo, 27 de dezembro — Interface das reservas e webhooks
 
-- [ ] Rodrigo: grelha semanal, formulário de reserva, As minhas reservas; ligar a grelha ao WebSocket
-- [ ] Guilherme: hook `useWebSocket`, notificação de `reserva.decidida`, páginas Pedidos pendentes e Detalhe do recurso
+- [x] Rodrigo: grelha semanal, formulário de reserva, As minhas reservas; ligar a grelha ao WebSocket
+- [x] Guilherme: hook `useWebSocket`, notificação de `reserva.decidida`, páginas Pedidos pendentes e Detalhe do recurso (feito conforme a revisão de 26 de dezembro)
 - [x] Rodrigo: webhooks no backend (subscrições, HMAC, três tentativas, lista de anfitriões permitidos, registo de entregas)
 
 ### Segunda, 28 de dezembro — Cliente e documentação
 
 - [x] Rodrigo: cliente de linha de comandos completo, com README próprio e teste T26; endpoint de mudar papel (T10)
 - [x] Rodrigo: recetor de webhooks; teste T25; AsyncAPI
-- [ ] Guilherme: coleção Postman com os fluxos da demonstração
-- [ ] Ambos (noite): OpenAPI completo e revisto; secções do README quase fechadas
+- [x] Guilherme: coleção Postman com os fluxos da demonstração
+- [x] Ambos (noite): OpenAPI completo e revisto; secções do README quase fechadas (fechado a 30 de dezembro)
 
 ### Terça, 29 de dezembro — Qualidade e entrega
 
-- [ ] Ambos (manhã): gravar o vídeo da demonstração (não vai para o repositório)
+- [x] Ambos (manhã): gravar o vídeo da demonstração (não vai para o repositório) (feito a 30 de dezembro)
 - [ ] Ambos (manhã): revisão cruzada de segurança (IDOR, papel no corpo, token alterado, corpos enormes, mensagens WebSocket inválidas); `npm audit`; T11
-- [ ] Ambos (tarde): evidências em `docs/evidencias/` (saída de `npm test`, capturas da grelha ao vivo, do recetor e do cliente)
-- [ ] Ambos (tarde): limitações, declaração de IA e distribuição do trabalho no README
+- [x] Ambos (tarde): evidências em `docs/evidencias/` (saída de `npm test`, capturas da grelha ao vivo, do recetor e do cliente) (fechado a 30 de dezembro)
+- [x] Ambos (tarde): limitações, declaração de IA e distribuição do trabalho no README (fechado a 30 de dezembro)
 - [ ] Rodrigo: confirmar que os professores aceitaram o convite para o repositório (os convites expiram ao fim de 7 dias)
 - [ ] Ambos: tag `v1.0` e submeter até às 23:59
 
@@ -257,7 +257,7 @@ Se a 28 à noite faltar algum requisito obrigatório, a meta passa para o dia 30
 
 **Cliente (Rodrigo)**
 
-- [x] T26 Fluxo completo do cliente com a API a correr; mensagem certa com a API desligada
+- [x] T26 Fluxo do cliente (login, reservar, disponibilidade) com uma API a fingir; mensagem certa com a API desligada
 
 ## Repositório e fluxo Git
 
@@ -339,17 +339,17 @@ Cada entrada de `docs/DECISOES.md` tem: número e título, data, autor e revisor
 
 ## Lista de verificação do enunciado
 
-- [ ] Interface Web com páginas, componentes reutilizáveis, estados de carregamento, sucesso, vazio e erro, e validação nos formulários
-- [ ] API REST consistente, com erros previsíveis e sem informação interna
-- [ ] WebSockets e webhooks com justificação funcional, demonstrados
-- [ ] API pública documentada (OpenAPI + AsyncAPI), com base URL, portas, autenticação e credenciais de demonstração
-- [ ] Persistência com Prisma; dados mantêm-se depois de reiniciar; migrações e seed documentados
-- [ ] Autenticação; autorização por papel e por propriedade no backend; nada de dados sensíveis nas respostas
-- [ ] Validação no backend; medidas de segurança da UC aplicadas; logs sem segredos
-- [ ] Testes de sucesso, erro, autenticação, autorização e do cliente, com passos de reprodução e evidências
-- [ ] Cliente independente com consulta, alteração, tratamento de erros e README próprio
-- [ ] Execução local só com o README; configuração por variáveis de ambiente; `.env.example` sem segredos
-- [ ] README com problema, funcionalidades, utilizadores, arquitetura, tecnologias e versões, instalação, endpoints, modelo de dados, segurança, testes, membros e distribuição do trabalho
+- [x] Interface Web com páginas, componentes reutilizáveis, estados de carregamento, sucesso, vazio e erro, e validação nos formulários
+- [x] API REST consistente, com erros previsíveis e sem informação interna
+- [x] WebSockets e webhooks com justificação funcional, demonstrados
+- [x] API pública documentada (OpenAPI + AsyncAPI), com base URL, portas, autenticação e credenciais de demonstração
+- [x] Persistência com Prisma; dados mantêm-se depois de reiniciar; migrações e seed documentados
+- [x] Autenticação; autorização por papel e por propriedade no backend; nada de dados sensíveis nas respostas
+- [x] Validação no backend; medidas de segurança da UC aplicadas; logs sem segredos
+- [x] Testes de sucesso, erro, autenticação, autorização e do cliente, com passos de reprodução e evidências
+- [x] Cliente independente com consulta, alteração, tratamento de erros e README próprio
+- [x] Execução local só com o README; configuração por variáveis de ambiente; `.env.example` sem segredos
+- [x] README com problema, funcionalidades, utilizadores, arquitetura, tecnologias e versões, instalação, endpoints, modelo de dados, segurança, testes, membros e distribuição do trabalho
 - [ ] Histórico Git com contribuições equilibradas dos dois
-- [ ] Declaração de utilização de IA
-- [ ] Autorização do grupo de dois referida no README
+- [x] Declaração de utilização de IA
+- [x] Autorização do grupo de dois referida no README

@@ -102,6 +102,7 @@ export default function Recurso() {
     setSegunda(somarDias(segunda, dias));
     // Limpa a grelha. Senão, a semana nova parecia toda livre até a resposta chegar.
     setOcupacao(null);
+    setErro("");
   }
 
   function aoEscolher(dia, hora) {
@@ -186,6 +187,9 @@ export default function Recurso() {
           bloqueada={!recurso.ativo || utilizador?.papel === "ADMIN"}
           aoEscolher={aoEscolher}
         />
+      ) : erro ? (
+        // Mudou de semana e o pedido falhou: sem isto ficava "A carregar..." para sempre.
+        <EstadoErro erro={erro} aoTentarDeNovo={recarregar} />
       ) : (
         <Carregando />
       )}

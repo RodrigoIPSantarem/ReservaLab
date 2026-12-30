@@ -2,35 +2,35 @@
 
 Decisões que atravessam o projeto, com o contexto, as alternativas consideradas e as consequências. As decisões sobre uma linha ou função concreta ficam em comentários no código; as que afetam várias partes ficam aqui.
 
-As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, com apoio de IA (ver [`IA.md`](IA.md)). Ficam com o estado **Proposta** até os dois membros as reverem e concordarem; passam então a **Aceite**. Uma decisão que mude mais tarde não se apaga: marca-se como **Substituída por Dxx** e escreve-se uma nova entrada.
+As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, com apoio de IA (ver [`IA.md`](IA.md)). Ficam com o estado **Proposta** até os dois membros as reverem e concordarem; passam então a **Aceite**. Os dois membros aceitaram D01 a D17 a 30 de dezembro de 2026. Uma decisão que mude mais tarde não se apaga: marca-se como **Substituída por Dxx** e escreve-se uma nova entrada.
 
 ## Índice
 
 | N.º | Decisão | Estado |
 | --- | --- | --- |
-| D01 | Tema: reservas de salas e equipamentos (ReservaLab) | Proposta |
-| D02 | Backend em rotas, serviços e eventos internos | Proposta |
-| D03 | Node.js, Express 5, Prisma e PostgreSQL | Proposta |
-| D04 | Docker só para o PostgreSQL | Proposta |
-| D05 | Transições de estado como ações, não como `PATCH` do estado | Proposta |
-| D06 | Sobreposição de horários verificada numa transação `Serializable` | Proposta |
-| D07 | JWT no cabeçalho `Authorization`, guardado em `sessionStorage` | Proposta |
-| D08 | Papel do utilizador lido da base de dados em cada pedido | Proposta |
-| D09 | 404 em vez de 403 para reservas de outros utilizadores | Proposta |
-| D10 | WebSockets com a biblioteca `ws`, só para notificar | Proposta |
-| D11 | Webhooks assinados com HMAC e novas tentativas em memória | Proposta |
-| D12 | Validação com Zod, a ignorar campos a mais | Proposta |
-| D13 | Datas em UTC na base de dados e na API | Proposta |
-| D14 | Reservas e recursos não se apagam: mudam de estado | Proposta |
-| D15 | Cliente de linha de comandos em Node.js sem framework | Proposta |
-| D16 | CSS próprio com variáveis, sem biblioteca de componentes | Proposta |
-| D17 | Cortes de âmbito por causa do prazo | Proposta |
+| D01 | Tema: reservas de salas e equipamentos (ReservaLab) | Aceite |
+| D02 | Backend em rotas, serviços e eventos internos | Aceite |
+| D03 | Node.js, Express 5, Prisma e PostgreSQL | Aceite |
+| D04 | Docker só para o PostgreSQL | Aceite |
+| D05 | Transições de estado como ações, não como `PATCH` do estado | Aceite |
+| D06 | Sobreposição de horários verificada numa transação `Serializable` | Aceite |
+| D07 | JWT no cabeçalho `Authorization`, guardado em `sessionStorage` | Aceite |
+| D08 | Papel do utilizador lido da base de dados em cada pedido | Aceite |
+| D09 | 404 em vez de 403 para reservas de outros utilizadores | Aceite |
+| D10 | WebSockets com a biblioteca `ws`, só para notificar | Aceite |
+| D11 | Webhooks assinados com HMAC e novas tentativas em memória | Aceite |
+| D12 | Validação com Zod, a ignorar campos a mais | Aceite |
+| D13 | Datas em UTC na base de dados e na API | Aceite |
+| D14 | Reservas e recursos não se apagam: mudam de estado | Aceite |
+| D15 | Cliente de linha de comandos em Node.js sem framework | Aceite |
+| D16 | CSS próprio com variáveis, sem biblioteca de componentes | Aceite |
+| D17 | Cortes de âmbito por causa do prazo | Aceite |
 
 ---
 
 ## D01 — Tema: reservas de salas e equipamentos (ReservaLab)
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** O enunciado pede um domínio coerente em que as técnicas alternativas de comunicação tenham justificação funcional e não sejam uma demonstração isolada. Não pede o maior número de funcionalidades.
 
@@ -47,7 +47,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D02 — Backend em rotas, serviços e eventos internos
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** O código tem de ser compreendido pelos dois e cada um tem de explicar o percurso de um pedido. Os WebSockets e os webhooks reagem às mesmas alterações.
 
@@ -63,7 +63,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D03 — Node.js, Express 5, Prisma e PostgreSQL
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** O prazo é curto (entrega a 30 de dezembro) e o enunciado exige ORM e persistência.
 
@@ -80,7 +80,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D04 — Docker só para o PostgreSQL
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** Os dois membros e o docente têm de conseguir arrancar a base de dados da mesma forma. O desenvolvimento é feito em Windows.
 
@@ -96,7 +96,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D05 — Transições de estado como ações, não como `PATCH` do estado
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** Uma reserva passa por PENDENTE, APROVADA, REJEITADA e CANCELADA, e cada mudança tem permissões e regras diferentes.
 
@@ -111,7 +111,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D06 — Sobreposição de horários verificada numa transação `Serializable`
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** A regra R2 impede duas reservas ativas sobrepostas no mesmo recurso. Dois pedidos simultâneos podem passar ambos a verificação "não há conflito" se esta for feita fora de uma transação.
 
@@ -128,7 +128,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D07 — JWT no cabeçalho `Authorization`, guardado em `sessionStorage`
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** A autenticação tem de servir o frontend e o cliente de linha de comandos da mesma forma.
 
@@ -144,9 +144,9 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D08 — Papel do utilizador lido da base de dados em cada pedido
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
-**Contexto.** O enunciado proíbe confiar em papéis ou identificadores enviados pelo cliente. Um ADMIN pode mudar o papel de alguém ou desativar uma conta.
+**Contexto.** O enunciado proíbe confiar em papéis ou identificadores enviados pelo cliente. O papel de alguém pode mudar, ou a conta pode ser desativada, com a sessão ainda aberta.
 
 **Decisão.** O middleware `exigirAutenticacao` valida o token e vai buscar o utilizador à base de dados. O papel e o estado `ativo` usados na autorização vêm sempre daí, nunca do token nem do pedido.
 
@@ -159,7 +159,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D09 — 404 em vez de 403 para reservas de outros utilizadores
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** Um estudante que pede `GET /reservas/15` de outra pessoa não deve ver os dados. Um 403 confirmaria que a reserva 15 existe.
 
@@ -174,7 +174,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D10 — WebSockets com a biblioteca `ws`, só para notificar
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** Quem está a ver a grelha de um recurso deve ver a ocupação mudar no momento, e o estudante deve saber logo quando o pedido é decidido.
 
@@ -191,7 +191,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D11 — Webhooks assinados com HMAC e novas tentativas em memória
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** O enunciado exige uma alternativa de comunicação assíncrona. Sistemas externos querem ser avisados de mudanças sem fazer polling.
 
@@ -208,11 +208,11 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D12 — Validação com Zod, a ignorar campos a mais
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** Todos os dados recebidos têm de ser validados no backend (formato, obrigatoriedade, limites). Campos inesperados, como `papel` no registo, não podem passar.
 
-**Decisão.** Um esquema Zod por corpo, query e parâmetro, aplicado por um middleware de validação. Os campos não previstos são deitados fora: a rota só usa `req.dadosValidados`, nunca `req.body`. Os erros devolvem o caminho de cada campo em `detalhes`. As regras que dependem da base de dados (sobreposição, limites por papel) ficam nos serviços.
+**Decisão.** Um esquema Zod por corpo e query, aplicado por um middleware de validação; o `:id` do endereço é verificado por `validarId`. Os campos não previstos são deitados fora: a rota só usa `req.dadosValidados`, nunca `req.body`. Os erros devolvem o caminho de cada campo em `detalhes`. As regras que dependem da base de dados (sobreposição, limites por papel) ficam nos serviços.
 
 **Alternativas.**
 - Zod em modo estrito, que recusa o pedido com 400: também seguro, mas um cliente que envie um campo a mais deixava de funcionar sem necessidade. Foi a ideia inicial.
@@ -225,7 +225,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D13 — Datas em UTC na base de dados e na API
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** As reservas têm início e fim, e Portugal muda de hora duas vezes por ano.
 
@@ -240,11 +240,11 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D14 — Reservas e recursos não se apagam: mudam de estado
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** É preciso manter o histórico de reservas, e um recurso com reservas futuras não pode desaparecer.
 
-**Decisão.** Uma reserva cancelada ou rejeitada fica guardada com o estado, a data e quem decidiu. Um recurso desativa-se (`ativo = false`); só se apaga se não tiver reservas futuras ativas (R9). As relações usam `onDelete: Restrict`.
+**Decisão.** Uma reserva cancelada ou rejeitada fica guardada com o estado, a data e quem decidiu. Um recurso desativa-se (`ativo = false`); só se apaga se não tiver nenhuma reserva associada (R9). As relações usam `onDelete: Restrict`.
 
 **Alternativas.**
 - Apagar em cascata: perde o histórico e quebra a rastreabilidade.
@@ -255,7 +255,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D15 — Cliente de linha de comandos em Node.js sem framework
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** O enunciado exige um programa cliente autónomo que consuma a API, sem reutilizar componentes do frontend.
 
@@ -271,11 +271,11 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D16 — CSS próprio com variáveis, sem biblioteca de componentes
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
 **Contexto.** O enunciado pede páginas e componentes reutilizáveis, e os dois têm de conseguir explicar a interface.
 
-**Decisão.** Componentes React próprios (`Botao`, `Modal`, `Tabela`, `GrelhaSemanal`...) e um único ficheiro `estilos/tema.css` com as cores, os espaçamentos e as fontes em variáveis CSS.
+**Decisão.** Componentes React próprios (`Botao`, `Modal`, `Tabela`, `GrelhaSemanal`...), as cores em variáveis CSS num único ficheiro, `estilos/tema.css`, e um ficheiro CSS por componente ou página para o resto.
 
 **Alternativas.**
 - Tailwind, MUI ou Bootstrap: mais rápidos para algumas peças, mas acrescentam dependências e convenções que não fazem parte da matéria e são mais difíceis de justificar.
@@ -286,9 +286,9 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 ## D17 — Cortes de âmbito por causa do prazo
 
-- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
+- **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Aceite
 
-**Contexto.** A entrega é a 30 de dezembro de 2026, com 7 dias de trabalho efetivo.
+**Contexto.** A entrega é a 30 de dezembro de 2026, e a nossa meta é o dia 29, com 6 dias de trabalho efetivo.
 
 **Decisão.** Ficam de fora: a tabela de auditoria (substituída pelo log do servidor), a página `/admin/webhooks` (as operações existem na API), a restrição `EXCLUDE` no PostgreSQL, a identidade externa no cliente, a integração contínua e o relatório HTML do Newman. Todos os requisitos obrigatórios do enunciado mantêm-se.
 

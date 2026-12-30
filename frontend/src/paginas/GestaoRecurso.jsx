@@ -42,12 +42,19 @@ export default function GestaoRecurso() {
     const params = new URLSearchParams({ pagina });
     if (tipo) params.set("tipo", tipo);
     if (pesquisa.trim()) params.set("pesquisa", pesquisa.trim());
+    let abandonado = false; // para uma resposta antiga não tapar a pesquisa mais recente
     Requisicao(`/recursos?${params}`)
       .then((resposta) => {
+        if (abandonado) return;
         setLista(resposta);
         setErro("");
       })
-      .catch((falha) => setErro(falha.message));
+      .catch((falha) => {
+        if (!abandonado) setErro(falha.message);
+      });
+    return () => {
+      abandonado = true;
+    };
   }, [pagina, tipo, pesquisa, versao]);
   async function alternarAtivo(recurso) {
     try {
@@ -217,6 +224,7 @@ export default function GestaoRecurso() {
               etiqueta="Nome"
               valor={form.nome}
               erro={errosForm.nome}
+              obrigatorio
               aoMudar={(novo) => setForm({ ...form, nome: novo })}
             />
             {!aEditar && (
@@ -252,6 +260,7 @@ export default function GestaoRecurso() {
                 tipo="number"
                 etiqueta="Capacidade"
                 erro={errosForm.capacidade}
+                obrigatorio
                 valor={form.capacidade}
                 aoMudar={(novo) => setForm({ ...form, capacidade: novo })}
               />

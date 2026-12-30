@@ -26,12 +26,19 @@ export default function Index() {
     const params = new URLSearchParams({ pagina });
     if (tipo) params.set("tipo", tipo);
     if (pesquisa.trim()) params.set("pesquisa", pesquisa.trim());
+    let abandonado = false; // para uma resposta antiga não tapar a pesquisa mais recente
     Requisicao(`/recursos?${params}`)
       .then((resposta) => {
+        if (abandonado) return;
         setLista(resposta);
         setErro("");
       })
-      .catch((falha) => setErro(falha.message));
+      .catch((falha) => {
+        if (!abandonado) setErro(falha.message);
+      });
+    return () => {
+      abandonado = true;
+    };
   }, [pagina, tipo, pesquisa, versao]);
   return (
     <>

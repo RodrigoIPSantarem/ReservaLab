@@ -12,6 +12,11 @@ import Modal from "../componentes/Modal.jsx";
 import { enviar, errosPorCampo } from "../servicos/pedidos.js";
 import "../estilos/pedidospendentes.css";
 
+// Hora de Lisboa, como no resto do site, mesmo que o computador esteja noutro fuso.
+function dataEHora(data) {
+  return new Date(data).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
+}
+
 export default function PedidosPendentes() {
   const [lista, setLista] = useState(null);
   const [erro, setErro] = useState("");
@@ -87,11 +92,11 @@ export default function PedidosPendentes() {
     { titulo: "Utilizador", render: (item) => item.utilizador.nome },
     {
       titulo: "Início",
-      render: (item) => new Date(item.inicio).toLocaleString("pt-PT"),
+      render: (item) => dataEHora(item.inicio),
     },
     {
       titulo: "Fim",
-      render: (item) => new Date(item.fim).toLocaleString("pt-PT"),
+      render: (item) => dataEHora(item.fim),
     },
     {
       titulo: "Número de pessoas",
@@ -103,7 +108,7 @@ export default function PedidosPendentes() {
     },
     {
       titulo: "Criado em",
-      render: (item) => new Date(item.criadoEm).toLocaleString("pt-PT"),
+      render: (item) => dataEHora(item.criadoEm),
     },
     {
       titulo: "Ações",
@@ -155,6 +160,7 @@ export default function PedidosPendentes() {
               etiqueta="Motivo (obrigatório)"
               valor={form.motivo}
               erro={errosForm.motivo}
+              obrigatorio
               aoMudar={(novo) => setForm({ ...form, motivo: novo })}
             />
             <br />

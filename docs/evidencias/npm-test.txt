@@ -1,0 +1,168 @@
+
+> backend@1.0.0 pretest
+> node testes/migrar.js
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "reservalab_teste", schema "public" at "127.0.0.1:5432"
+
+2 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+
+> backend@1.0.0 test
+> node --test --test-concurrency=1 "testes/**/*.test.js"
+
+Reserva 379 APROVADA pelo utilizador 181
+▶ Aprovar e rejeitar (R8)
+  ✔ aprovar muda o estado e guarda quem decidiu (51.9796ms)
+Reserva 380 REJEITADA pelo utilizador 181
+  ✔ rejeitar guarda o motivo e liberta o horário (50.4475ms)
+  ✔ T08 um estudante recebe 403 ao aprovar e ao rejeitar, mesmo a sua (26.357ms)
+  ✔ T22 decidir uma reserva que já não está pendente devolve 422 (54.0729ms)
+  ✔ T22 rejeitar sem motivo devolve 400 (18.3387ms)
+Reserva 386 REJEITADA por passar da hora
+  ✔ R12 um pedido cuja hora já passou não se aprova e é rejeitado sozinho (49.4403ms)
+  ✔ T23 aprovar quando já há outra reserva no horário devolve 409 (32.2115ms)
+Reserva 390 APROVADA pelo utilizador 181
+  ✔ aprovar e rejeitar ao mesmo tempo: só uma decisão fica (37.5033ms)
+  ✔ uma reserva que não existe devolve 404 (14.0803ms)
+✔ Aprovar e rejeitar (R8) (406.5902ms)
+Reserva 391 APROVADA pelo utilizador 181
+▶ Eventos internos
+  ✔ aprovar e cancelar avisam, só com o id da pessoa (53.0625ms)
+  ✔ uma decisão recusada não avisa ninguém (21.7764ms)
+Erro a tratar o evento teste.erro: avaria a fingir
+Erro a tratar um evento: avaria a fingir
+  ✔ um erro em quem escuta não estraga o pedido (5.5442ms)
+✔ Eventos internos (80.9946ms)
+▶ Registo
+  ✔ T01 registo válido devolve 201 sem o hash da palavra-passe (332.7285ms)
+  ✔ T02 email já usado, com maiúsculas diferentes, devolve 409 (247.8994ms)
+  ✔ T03 palavra-passe curta devolve 400 com o campo em detalhes (5.4215ms)
+  ✔ palavra-passe com mais de 72 bytes é recusada, porque o bcrypt ignorava o resto (4.8664ms)
+  ✔ T04 papel ADMIN no corpo é ignorado e cria um ESTUDANTE (248.0722ms)
+✔ Registo (1335.0735ms)
+▶ Login
+  ✔ login certo devolve um token que abre a sessão (245.067ms)
+Login falhado: ninguem@exemplo.pt
+Login falhado: ana@exemplo.pt
+  ✔ T05 email inexistente e palavra-passe errada dão a mesma resposta 401 (473.7641ms)
+Login falhado: limite@exemplo.pt
+Login falhado: limite@exemplo.pt
+Login falhado: limite@exemplo.pt
+Login falhado: limite@exemplo.pt
+Login falhado: limite@exemplo.pt
+  ✔ T06 a sexta tentativa no mesmo minuto devolve 429 (1194.5705ms)
+✔ Login (1913.7878ms)
+▶ Sessão
+  ✔ T07 sem token devolve 401 (5.0511ms)
+  ✔ T07 token adulterado ou expirado devolve 401 (9.0536ms)
+  ✔ T10 depois de desativar a conta, o token antigo deixa de funcionar (489.2741ms)
+✔ Sessão (503.6609ms)
+▶ T13 horário da reserva (R1)
+  ✔ aceita um horário normal (16.4065ms)
+  ✔ aceita os limites: 30 minutos, 4 horas, abertura e fecho (0.4836ms)
+  ✔ recusa o fim antes do início (0.6458ms)
+  ✔ recusa mais de 4 horas (0.5203ms)
+  ✔ recusa horas que não sejam certas ou meias (0.389ms)
+  ✔ recusa o passado (0.4566ms)
+  ✔ recusa mais de 30 dias de antecedência (0.2963ms)
+  ✔ recusa antes das 08:00, depois das 23:00 e a passar da meia-noite (0.8904ms)
+  ✔ usa a hora de Lisboa: no verão, 07:00 UTC são 08:00 e já se pode reservar (0.3547ms)
+✔ T13 horário da reserva (R1) (22.588ms)
+▶ Recursos
+  ✔ T08 (parte) ESTUDANTE em POST /recursos devolve 403 (27.8473ms)
+  ✔ T19 (parte 1) CRUD de recursos pelo ADMIN (60.5526ms)
+  ✔ T19 (parte 2) nome duplicado devolve 409 (7.5444ms)
+  ✔ T19 (parte 3) nome duplicado devolve 409 (9.855ms)
+  ✔ T20 R5: reservar recurso inativo devolve 422 (24.9626ms)
+  ✔ T21 R9: apagar recurso com reservas futuras devolve 409 (36.3321ms)
+✔ Recursos (236.4408ms)
+▶ Criar
+  ✔ T12 num recurso normal fica logo APROVADA (73.694ms)
+  ✔ T12 num recurso que exige aprovação, o estudante fica PENDENTE e o docente APROVADA (46.3412ms)
+  ✔ T13 um horário inválido devolve 400 pela API (9.9814ms)
+  ✔ não aceita estado nem dono enviados no pedido (20.2599ms)
+  ✔ sem sessão devolve 401 e o ADMIN não pode reservar (403) (11.1221ms)
+  ✔ recurso que não existe devolve 404 (8.91ms)
+  ✔ T20 recurso inativo devolve 422 (12.6308ms)
+  ✔ T17 mais pessoas do que a capacidade devolve 422 (9.1005ms)
+  ✔ numa sala o número de pessoas é obrigatório, num equipamento não (23.6994ms)
+  ✔ T16 a terceira reserva ativa de um estudante devolve 422 (46.9806ms)
+✔ Criar (338.9067ms)
+▶ Sobreposição (R2)
+  ✔ T14 horário que toca noutro devolve 409, e outra sala à mesma hora não (45.5234ms)
+  ✔ T14 começar exatamente quando a outra acaba é aceite (38.9133ms)
+  ✔ T14 uma reserva cancelada liberta o horário (55.5791ms)
+  ✔ T15 dois pedidos ao mesmo tempo para o mesmo horário: só um fica (31.4894ms)
+  ✔ dois pedidos ao mesmo tempo para salas diferentes: ficam os dois (141.4337ms)
+✔ Sobreposição (R2) (313.3324ms)
+▶ Ver e listar
+  ✔ T09 a reserva de outra pessoa devolve 404 ao ver e ao cancelar (42.957ms)
+  ✔ cada um lista só as suas, e o ADMIN lista todas (65.1159ms)
+  ✔ filtra por estado e divide em páginas (74.3884ms)
+  ✔ um id que não é número devolve 400 (8.321ms)
+✔ Ver e listar (191.0739ms)
+▶ Cancelar (R7)
+  ✔ T18 cancelar duas vezes devolve 422 à segunda (41.0299ms)
+  ✔ T18 a menos de 1 hora devolve 422 ao dono, mas o ADMIN pode (31.1189ms)
+✔ Cancelar (R7) (72.343ms)
+▶ Ocupação pública (R10)
+  ✔ T11 mostra só os horários, sem nomes nem emails (28.4975ms)
+  ✔ recusa períodos com mais de 14 dias e recursos que não existem (9.407ms)
+✔ Ocupação pública (R10) (38.2873ms)
+▶ Utilizadores
+  ✔ T08 um estudante recebe 403 ao listar e ao mudar papéis (36.1472ms)
+  ✔ o ADMIN lista por páginas, e o hash nunca aparece (15.2608ms)
+  ✔ mudar o papel tem efeito imediato, com o mesmo token (33.0433ms)
+  ✔ um ADMIN não pode mudar o próprio papel (5.5808ms)
+  ✔ papel inventado devolve 400 e utilizador inexistente devolve 404 (18.2918ms)
+✔ Utilizadores (170.8615ms)
+▶ T25 subscrições
+  ✔ o segredo só aparece ao criar (51.1017ms)
+  ✔ só o ADMIN tem acesso (19.6755ms)
+  ✔ um endereço fora da lista permitida devolve 400 (35.5321ms)
+  ✔ sem eventos, ou com um que não existe, devolve 400 (15.9737ms)
+  ✔ apagar a subscrição apaga as entregas, e depois devolve 404 (146.4294ms)
+✔ T25 subscrições (332.0634ms)
+▶ T25 entregas
+  ✔ a reserva chega ao outro sistema, com a assinatura certa e sem dados pessoais (82.4392ms)
+Reserva 421 APROVADA pelo utilizador 196
+  ✔ cada sistema só recebe os eventos que subscreveu (238.9853ms)
+  ✔ o teste envia um ping, mesmo sem reservas (95.5765ms)
+  ✔ não segue redirecionamentos, que podiam levar a um endereço proibido (104.7266ms)
+✔ T25 entregas (522.3419ms)
+Webhook 44: reserva.criada falhou 3 vezes.
+▶ T25 novas tentativas
+  ✔ tenta até 3 vezes, com o mesmo id, e não atrasa a reserva (6703.6611ms)
+  ✔ um sistema desligado fica registado, e apagar a subscrição para as tentativas (1637.8651ms)
+✔ T25 novas tentativas (8341.9605ms)
+▶ T24 ocupação ao vivo
+  ✔ quem acompanha o recurso sabe que ficou ocupado e que ficou livre, sem nomes (110.2833ms)
+  ✔ quem acompanha outro recurso, ou deixou de acompanhar este, não recebe nada (189.2054ms)
+✔ T24 ocupação ao vivo (379.5641ms)
+Reserva 425 REJEITADA pelo utilizador 199
+▶ T24 decisão da reserva
+  ✔ só o dono recebe a decisão, com o motivo (220.7653ms)
+Reserva 426 APROVADA pelo utilizador 199
+  ✔ ao aprovar, o dono é avisado e a ocupação não muda (81.4874ms)
+✔ T24 decisão da reserva (302.7103ms)
+▶ T24 mensagens com problemas
+  ✔ recebem um erro e a ligação continua a funcionar (25.0466ms)
+  ✔ não deixa acompanhar mais de 10 recursos (45.9ms)
+Ligação WebSocket fechada: Max payload size exceeded
+  ✔ uma mensagem enorme fecha só essa ligação, e a API continua de pé (37.9062ms)
+  ✔ mensagens a mais fecham a ligação (11.1369ms)
+✔ T24 mensagens com problemas (120.5004ms)
+ℹ tests 85
+ℹ suites 19
+ℹ pass 85
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20941.1323

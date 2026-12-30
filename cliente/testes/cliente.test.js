@@ -155,5 +155,10 @@ test("comando mal escrito mostra como se usa, com o código 64, e não chama a A
   }
   const semHoras = await correr(["reservar", "3"]);
   assert.match(semHoras.texto, /Falta: --inicio, --fim, --finalidade\s+Uso: reservalab reservar/);
+
+  // Um dia que não existe não pode passar em silêncio para o mês seguinte.
+  const diaFalso = await correr(["disponibilidade", "3", "--dia", "2027-02-30"]);
+  assert.match(diaFalso.texto, /--dia tem de ser como 2026-12-28\./);
+  assert.equal(diaFalso.codigo, 64);
   assert.equal(pedidos.length, 0);
 });

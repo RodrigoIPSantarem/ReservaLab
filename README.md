@@ -4,16 +4,14 @@ Sistema de reservas de salas e equipamentos da escola, com aprovação de pedido
 
 Projeto Aplicado de LEI022 — Laboratório de Desenvolvimento de Software · Licenciatura em Engenharia Informática · Escola Superior de Gestão e Tecnologia de Santarém · 2026/27
 
-> **Estado:** em desenvolvimento · **Entrega:** 30 de dezembro de 2026
->
-> As secções abaixo descrevem a solução planeada e são revistas à medida que cada parte fica implementada. As marcadas com **A completar** são preenchidas até à entrega. A organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
+> **Entrega:** 30 de dezembro de 2026. A organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
 
 ## Membros do grupo
 
 | Nome | Número | Áreas principais |
 | --- | --- | --- |
-| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, WebSockets, webhooks, cliente de linha de comandos |
-| Guilherme Caçador | 240000675 | Catálogo, painel do ADMIN |
+| Rodrigo Silva | 240000762 | Base de dados, autenticação e segurança, reservas, grelha, utilizadores, WebSockets, webhooks, cliente de linha de comandos |
+| Guilherme Caçador | 240000675 | Base do frontend, catálogo, gestão de recursos, pedidos pendentes, coleção Postman |
 
 O enunciado prevê grupos de 3 estudantes; a realização por 2 foi autorizada pelo docente Filipe Madeira por email, a 21 de dezembro de 2026.
 
@@ -38,7 +36,7 @@ O enunciado prevê grupos de 3 estudantes; a realização por 2 foi autorizada p
 
 ## Problema, utilizadores e funcionalidades
 
-**Problema:** hoje, reservar uma sala de estudo, um laboratório fora de horas ou um equipamento (portátil, kit Arduino, câmara, projetor) faz-se por email ou papel. Há reservas em duplicado, ninguém sabe o que está livre e o técnico perde tempo a confirmar pedidos. O ReservaLab centraliza o catálogo, mostra a disponibilidade em tempo real, impede conflitos de horário e organiza a aprovação.
+**Problema (cenário simulado):** imaginámos uma escola onde reservar uma sala de estudo, um laboratório fora de horas ou um equipamento (portátil, kit Arduino, câmara, projetor) se faz por email ou papel. Há reservas em duplicado, ninguém sabe o que está livre e o técnico perde tempo a confirmar pedidos. O ReservaLab centraliza o catálogo, mostra a disponibilidade em tempo real, impede conflitos de horário e organiza a aprovação.
 
 ### Tipos de utilizador
 
@@ -77,8 +75,8 @@ stateDiagram-v2
     [*] --> PENDENTE: estudante + recurso com aprovação
     [*] --> APROVADA: outros casos
     PENDENTE --> APROVADA: admin aprova
-    PENDENTE --> REJEITADA: admin rejeita
-    PENDENTE --> CANCELADA: dono cancela
+    PENDENTE --> REJEITADA: admin rejeita ou a hora passa (R12)
+    PENDENTE --> CANCELADA: dono ou admin
     APROVADA --> CANCELADA: dono ou admin
     REJEITADA --> [*]
     CANCELADA --> [*]
@@ -96,7 +94,7 @@ REJEITADA e CANCELADA são estados finais. Nenhuma reserva é apagada: muda de e
 | R6 | Estado inicial: estudante num recurso com `requerAprovacao` fica PENDENTE; nos restantes casos fica APROVADA | — |
 | R7 | Cancelar: só o dono e só até 1 h antes do início; o ADMIN pode sempre. Só PENDENTE ou APROVADA podem ser canceladas | 404 / 422 PRAZO\_CANCELAMENTO / 422 ESTADO\_INVALIDO |
 | R8 | Aprovar/rejeitar: só ADMIN e só reservas PENDENTE; ao aprovar volta a verificar R2, e a hora do pedido não pode ter passado; rejeitar exige motivo (5 a 300 caracteres) | 400 / 403 / 409 / 422 ESTADO\_INVALIDO / 422 PRAZO\_APROVACAO |
-| R9 | Recurso com reservas futuras ativas não pode ser apagado, só desativado | 409 RECURSO\_COM\_RESERVAS |
+| R9 | Só se pode apagar um recurso sem nenhuma reserva associada (mesmo passada ou cancelada); os outros podem ser desativados | 409 RECURSO\_COM\_RESERVAS |
 | R10 | Na grelha pública só se mostra ocupado/livre; nome de quem reservou só para o dono e o ADMIN | (filtro de DTO) |
 | R11 | Ver o detalhe de uma reserva alheia devolve 404 (não 403), para não revelar que existe | 404 NAO\_ENCONTRADO |
 | R12 | Um pedido PENDENTE cuja hora passou é rejeitado automaticamente, no máximo um minuto depois, e o dono é avisado | (automático) |
@@ -154,7 +152,7 @@ Cada pedido passa sempre pelas mesmas camadas:
 | Runtime | Node.js 24 LTS | Versão indicada em `.nvmrc` |
 | API | Express 5 | Trata erros de funções `async` sem código extra |
 | ORM e base de dados | Prisma + PostgreSQL 16 (em Docker Compose) | Migrações versionadas no Git; a base de dados arranca com um só comando |
-| Validação | Zod | O mesmo esquema valida e documenta os campos; erros com o caminho do campo |
+| Validação | Zod | O mesmo esquema valida e limpa os campos; erros com o caminho do campo |
 | Autenticação | JWT (`jsonwebtoken`) + `bcrypt` | Serve igual para o frontend e para o cliente de linha de comandos |
 | Proteções HTTP | `helmet`, `express-rate-limit`, `cors` | Medidas da aula de segurança aplicacional |
 | WebSockets | biblioteca `ws` | Protocolo WebSocket puro, por isso o browser e o Node ligam-se com o `WebSocket` que já trazem, sem biblioteca |
@@ -162,7 +160,7 @@ Cada pedido passa sempre pelas mesmas camadas:
 | Documentação da API | OpenAPI 3.0 (`docs/openapi.yaml`) + `swagger-ui-express` em `/api/docs`; AsyncAPI para eventos | Matéria das aulas 3 e 5 |
 | Frontend | React + Vite + React Router; CSS com variáveis (sem framework de UI) | Componentes e estilos próprios, sem dependências de UI |
 | Testes | `node:test` + `supertest`; coleção Postman | Executor de testes nativo do Node.js |
-| Qualidade | ESLint + Prettier, configuração partilhada | Código com o mesmo aspeto, independentemente de quem o escreveu |
+| Qualidade | ESLint + Prettier, no frontend | Erros apanhados cedo e código com o mesmo aspeto |
 
 Versões principais, fixadas nos `package-lock.json`: Node.js 24, PostgreSQL 16, Express 5.3.0, Prisma 6.19.3, Zod 4.6.7, `jsonwebtoken` 9.0.3, `bcrypt` 6.0.0, `ws` 8.23.4, React 19.3.1, React Router 7.18.8 e Vite 8.4.6.
 
@@ -177,7 +175,7 @@ Versões principais, fixadas nos `package-lock.json`: Node.js 24, PostgreSQL 16,
 | PostgreSQL | `localhost:5432` (base `reservalab`; testes em `reservalab_teste`) |
 | Recetor de webhooks de demonstração | `http://localhost:4000/webhook` |
 
-Para a demonstração na rede local, a API escuta em `0.0.0.0` e o endereço é configurável por variável de ambiente.
+Para a demonstração na rede local, a API escuta em `0.0.0.0` (a porta muda com `PORTA`) e o site e o cliente recebem o endereço dela por variáveis de ambiente.
 
 ## Instalação, configuração e execução
 
@@ -376,7 +374,7 @@ Dois pedidos ao mesmo tempo para o mesmo horário poderiam passar ambos a verifi
 
 ## API REST: endpoints e erros
 
-Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do projeto: o frontend e o cliente de linha de comandos usam exatamente os mesmos endpoints, descritos em `docs/openapi.yaml` e consultáveis no Swagger UI em `http://localhost:3000/api/docs`.
+Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do projeto: o frontend e o cliente de linha de comandos usam exatamente os mesmos endpoints, descritos em `docs/openapi.yaml` e consultáveis no Swagger UI em `http://localhost:3000/api/docs`. O Swagger UI abre-se no computador da API: a partir de outro computador da rede a página fica em branco.
 
 **Autenticação:** `POST /auth/login` devolve um token JWT, válido 30 minutos, que se envia em todos os pedidos protegidos no cabeçalho `Authorization: Bearer <token>`. As operações marcadas como Público não precisam de token.
 
@@ -414,8 +412,9 @@ Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do
 - Sucesso com um objeto: o próprio objeto (DTO), por exemplo uma reserva com `recurso: { id, nome }` incluído.
 - Listas: `{ "dados": [...], "pagina": 1, "limite": 20, "total": 57 }`.
 - Erro, sempre igual: `{ "erro": { "codigo": "CONFLITO_HORARIO", "mensagem": "Já existe uma reserva neste horário.", "detalhes": [ ... ] } }`. O campo `detalhes` só aparece em erros de validação (campo e motivo).
+- A exceção é o `GET /saude`, que responde `{ "estado": "ok" }` ou, com o código 503, `{ "estado": "down" }`.
 - Datas em ISO 8601 com fuso (`2027-01-15T14:00:00Z`); o frontend converte para a hora de Lisboa.
-- Os DTOs são criados por funções de mapeamento (`paraReservaPublica`, `paraUtilizadorPublico`). Nunca se devolve o objeto do Prisma diretamente, para não vazar `passwordHash` ou o segredo dos webhooks.
+- Reservas, utilizadores e webhooks saem através de funções de mapeamento (`paraReservaPublica`, `paraUtilizadorPublico`, `paraWebhookPublico`), para não vazar `passwordHash` ou o segredo dos webhooks. Os recursos não têm campos sensíveis e saem como estão na base de dados.
 
 ### Códigos HTTP
 
@@ -428,6 +427,7 @@ Base: `/api/v1`. Todos os pedidos e respostas em JSON. Esta é a API pública do
 | 404 NAO\_ENCONTRADO | Não existe ou não pertence ao utilizador (R11) |
 | 409 | Conflito de estado: horário ocupado, email já registado, recurso com reservas |
 | 413 CORPO\_DEMASIADO\_GRANDE | Corpo do pedido com mais de 10 kB |
+| 415 VALIDACAO | Charset ou compressão do corpo não suportados |
 | 422 | Regra de negócio violada com dados bem formados (limite, capacidade, prazo, estado, mudar o próprio papel) |
 | 429 DEMASIADOS\_PEDIDOS | Rate limiting |
 | 500 ERRO\_INTERNO | Erro inesperado; mensagem genérica, detalhe só no log do servidor |
@@ -543,7 +543,7 @@ A autenticação é feita com JWT no cabeçalho `Authorization: Bearer <token>`,
 
 ### Autorização
 
-- Middleware `exigirAutenticacao`: valida o token e **vai buscar o utilizador à base de dados** em cada pedido. Assim, se o ADMIN mudar o papel ou desativar a conta, o efeito é imediato; o papel nunca é lido do token nem do pedido.
+- Middleware `exigirAutenticacao`: valida o token e **vai buscar o utilizador à base de dados** em cada pedido. Assim, se o papel mudar, ou se a conta for desativada diretamente na base de dados, o efeito é imediato; o papel nunca é lido do token nem do pedido.
 - Middleware `exigirPapel('ADMIN')`: RBAC por rota; cada rota privada declara explicitamente a sua política (“cobertura total”, como na aula).
 - **Propriedade dos dados:** as consultas de reservas filtram por `utilizadorId` no serviço (`where: { id, utilizadorId }`), o que impede IDOR; reserva alheia dá 404 (R11).
 - Os identificadores do utilizador vêm sempre de `req.utilizador`, nunca do corpo ou da query string.
@@ -566,7 +566,7 @@ Outras medidas:
 - Webhooks com assinatura HMAC e lista de anfitriões permitidos (SSRF).
 - O log do servidor nunca tem tokens, palavras-passe nem o motivo de uma rejeição; os erros 500 respondem com uma mensagem genérica.
 - Segredos só em `.env` (no `.gitignore`); `.env.example` com nomes e valores de exemplo.
-- `npm audit` antes da entrega, com o resultado guardado nas evidências.
+- `npm audit` às dependências; o que ficou por resolver está nas [limitações conhecidas](#limitações-conhecidas).
 
 ### Variáveis de ambiente
 
@@ -605,13 +605,13 @@ A gestão de webhooks faz-se pela API (Swagger UI ou coleção Postman). As rota
 
 ### Componentes reutilizáveis
 
-- **Base:** `Botao`, `CampoTexto`, `CampoSelecao`, `CampoDataHora`, `Cartao`, `EtiquetaEstado`, `Modal`, `Notificacao` (toast), `Tabela`, `Paginacao`.
-- **Estados de ecrã:** `Carregando` (esqueleto cinzento), `EstadoVazio` (mensagem e ação sugerida), `EstadoErro` (mensagem e botão “Tentar de novo”). Cada página usa os três, como o enunciado pede.
+- **Base:** `Botao`, `CampoTexto`, `CampoSelecao`, `Cartao`, `EtiquetaEstado`, `Modal`, `Notificacao` (toast), `Tabela`, `Paginacao`.
+- **Estados de ecrã:** `Carregando` (indicador circular e “A carregar...”), `EstadoVazio` (mensagem e, quando faz sentido, ação sugerida), `EstadoErro` (mensagem e botão “Tentar de novo”). São usados nas páginas que pedem dados à API.
 - **Estrutura:** `Layout` (barra de topo e conteúdo), `BarraTopo` (logótipo, menu conforme o papel, utilizador, sair), `RotaProtegida` (redireciona para `/entrar` ou mostra “sem permissão”).
-- **Específicos:** `GrelhaSemanal`, `CartaoRecurso`, `FormularioReserva`, `FormularioRecurso`, `ListaReservas`.
-- **Lógica partilhada:** `servicos/api.js` (um único sítio que faz `fetch`, junta o token e converte erros), contexto `SessaoContexto` (utilizador e token), hook `useWebSocket` (liga, subscreve e volta a ligar).
+- **Específicos:** `GrelhaSemanal`, `FormularioReserva`, `ListaReservas`, `AvisoDecisao`.
+- **Lógica partilhada:** `servicos/api.js` (um único sítio que faz `fetch`, junta o token e converte erros), contexto `SessaoContexto` (utilizador, entrar e sair), hook `useWebSocket` (liga, subscreve e volta a ligar).
 
-Os formulários validam no browser (obrigatoriedade, formatos, fim depois do início, número de pessoas) e mostram o erro junto do campo. Os erros devolvidos pelo servidor (`detalhes`) são mostrados nos mesmos campos, porque a validação do servidor é a que conta.
+Os formulários validam no browser antes de enviar: no registo, no login e na reserva, os dados pedidos e o seu formato; na gestão de recursos e na rejeição, os campos obrigatórios. Os erros devolvidos pelo servidor (`detalhes`) são mostrados junto do campo, porque a validação do servidor é a que conta.
 
 ### Aspeto gráfico
 
@@ -621,21 +621,21 @@ Os formulários validam no browser (obrigatoriedade, formatos, fim depois do in�
 
 | Variável | Cor | Utilização |
 | --- | --- | --- |
-| `--cor-primaria` | #1F5F8B (azul-petróleo) | Botões principais, ligações, bloco selecionado |
+| `--cor-primaria` | #1F5F8B (azul-petróleo) | Botões principais, ligações, bloco livre com o rato por cima ou com o foco |
 | `--cor-fundo` | #F6F7F9 | Fundo das páginas |
 | `--cor-superficie` | #FFFFFF | Cartões, tabelas, modais |
 | `--cor-texto` | #1C2430 | Texto principal |
-| `--cor-texto-suave` | #5B6675 | Legendas e ajudas |
+| `--cor-texto-suave` | #5B6675 | Legendas, ajudas, CANCELADA |
 | `--cor-sucesso` | #2E7D4F | APROVADA, mensagens de sucesso |
 | `--cor-aviso` | #B26A00 | PENDENTE: contornos e fundos |
 | `--cor-aviso-texto` | #8A5200 | PENDENTE: texto (o #B26A00 não chega ao contraste de 4,5:1) |
 | `--cor-erro` | #B3261E | REJEITADA, erros |
-| `--cor-neutra` | #8A94A3 | CANCELADA, ocupado na grelha |
+| `--cor-neutra` | #8A94A3 | Contornos dos campos, botões desativados, indicador de carregamento |
 
-- **Grelha semanal:** 7 colunas (dias) e linhas de 30 minutos entre as 08:00 e as 23:00. Livre a branco; ocupado a cinzento; a minha reserva aprovada a verde; a minha reserva pendente a âmbar com contorno tracejado; seleção a azul. Cada estado tem também texto ou padrão, para não depender só da cor (acessibilidade). Em ecrãs pequenos passa a mostrar um dia de cada vez.
+- **Grelha semanal:** 7 colunas (dias) e linhas de 30 minutos entre as 08:00 e as 23:00. Livre a branco; ocupado a cinzento; a minha reserva aprovada a verde; a minha reserva pendente a âmbar com contorno tracejado; o bloco livre fica azul com o rato por cima ou com o foco. Cada estado tem também texto ou padrão, para não depender só da cor (acessibilidade). Em ecrãs pequenos passa a mostrar um dia de cada vez.
 - **Espaçamento e forma:** múltiplos de 4 px (4, 8, 16, 24, 32); cantos arredondados de 8 px; sombras muito leves só em cartões e modais.
 - **Acessibilidade:** contraste mínimo de 4,5:1, foco visível com o teclado, `label` em todos os campos, modais que fecham com Esc.
-- **Responsivo:** pensado para portátil, a funcionar em telemóvel (menu recolhido, tabelas com deslocamento horizontal).
+- **Responsivo:** pensado para portátil, a funcionar em telemóvel (as ligações do topo passam para a linha de baixo, tabelas com deslocamento horizontal).
 
 ## Testes
 
@@ -651,12 +651,16 @@ Os testes automatizados correm com `npm test` numa base de dados de teste separa
 | Webhooks | `node:test` + servidor HTTP de teste | Entrega com assinatura válida; novas tentativas quando o recetor responde 500; endereços proibidos |
 | Fluxos manuais | Coleção Postman em `postman/` | Os fluxos da demonstração |
 | Cliente independente | `node:test` em `cliente/testes/` | O programa a correr contra uma API a fingir: login, reservar, disponibilidade, `--json`, API desligada e erros 401, 403, 409 e 400 |
-| Interface | Lista de verificação manual em `docs/testes-interface.md` | Estados de carregamento, vazio e erro; validação dos formulários; grelha ao vivo em dois browsers |
+| Interface | Lista de 21 verificações em `docs/testes-interface.md`, com capturas | Estados de carregamento, vazio e erro; validação dos formulários; grelha ao vivo em dois browsers |
 
 ### Evidências
 
-- Resultado de `npm test` guardado em `docs/evidencias/`.
-- Capturas de ecrã da grelha ao vivo (dois browsers lado a lado), do recetor de webhooks e do cliente.
+Em `docs/evidencias/`:
+
+- `npm-test.txt`: resultado de `npm test`.
+- `interface/`: capturas do site, com a grelha ao vivo em dois browsers em `12-grelha-ao-vivov2.png`.
+- `recetor-webhooks.txt`: o recetor a falhar duas vezes, a receber e a recusar uma assinatura falsa.
+- `cliente.txt`: o cliente de linha de comandos, com um conflito e com a API desligada.
 
 ### Como correr
 #### Testes do backend
@@ -685,7 +689,7 @@ Nota: o teste "Login utilizador" poderá dar erro ao executar os testes do Postm
 
 ## Estrutura do repositório
 
-Todo o código entra no ramo `main` por pull request revisto pelo outro membro do grupo; a organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
+Todo o código entra no ramo `main` por pull request; a organização do trabalho está em [`docs/PLANO.md`](docs/PLANO.md).
 
 ```text
 reservalab/
@@ -750,30 +754,31 @@ reservalab/
 - Os contadores do limite de pedidos ficam em memória: recomeçam quando a API reinicia.
 - “As minhas reservas” mostra só as 50 mais recentes.
 - O `npm audit` indica 4 avisos na ferramenta de linha de comandos do Prisma 6 (`deepmerge-ts` e `effect`). Só desaparecem com o Prisma 8, que muda a configuração do projeto; essas bibliotecas não tratam pedidos dos utilizadores.
+- Não há horários próprios por recurso, nem dias de encerramento ou férias: a janela das 08:00 às 23:00 é igual todos os dias.
+- O seed e as contas servem só para demonstração: a palavra-passe está publicada neste README e o `npm run seed` apaga todos os dados.
+- Não há forma de mudar ou recuperar a palavra-passe, nem de desativar uma conta pela API ou pelo site.
+- Apagar um recurso só se faz pela API; o site permite desativar.
+- Cortes do planeamento (D17): sem restrição `EXCLUDE` no PostgreSQL, sem identidade externa no cliente, sem integração contínua e sem relatório HTML do Newman.
 - Fora do âmbito: reservas recorrentes, envio real de email, pagamentos.
-
-> **A completar:** outras limitações encontradas durante o desenvolvimento.
 
 ## Distribuição do trabalho
 
 | Área | Rodrigo Silva | Guilherme Caçador |
 | --- | --- | --- |
-| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores, aprovação e rejeição, eventos internos, WebSockets, webhooks | Recursos |
-| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo | Catálogo, pedidos pendentes, gestão de recursos |
+| Backend | Autenticação, middlewares de segurança, reservas, ocupação, utilizadores, aprovação e rejeição, eventos internos, WebSockets, webhooks; Docker Compose, esquema, migrações, seed e base do backend | Recursos e `/saude` |
+| Frontend | Entrar, registo, sessão, grelha semanal, formulário de reserva, as minhas reservas, utilizadores, notificações ao vivo, proteção das rotas | Projeto React, tema, `Layout`, `api.js`, componentes base, catálogo, pedidos pendentes, gestão de recursos, página 404 |
 | Outros programas | Cliente de linha de comandos, recetor de webhooks | Coleção Postman |
-| Documentação | OpenAPI das suas rotas, AsyncAPI, instalação, modelo de dados, segurança | OpenAPI das suas rotas, arquitetura, testes |
-| Em conjunto | Modelo de dados, componentes base, `DECISOES.md`, revisão de todos os pull requests | |
-
-> **A completar:** confirmar no fim com o histórico Git.
+| Documentação | OpenAPI das suas rotas, AsyncAPI, arquitetura, instalação, modelo de dados, segurança, `DECISOES.md` | OpenAPI das suas rotas, testes |
+| Em conjunto | Modelo de dados | |
 
 ## Declaração de utilização de ferramentas de IA
 
 | Ferramenta | Quem | Finalidade | Contributo |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração, revisão, documentação e, a partir de 24 de dezembro, geração de código e de testes | Desenho da solução, plano, estrutura dos documentos e decisões técnicas. Revisão do Docker Compose, do esquema Prisma, do seed e da primeira versão da autenticação, escritos por nós. Gerou as correções da autenticação, as reservas, a aprovação, os eventos internos, os WebSockets, os webhooks, a gestão de utilizadores, o cliente de linha de comandos, as páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas e os respetivos testes |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão, documentação, geração de código e de testes | Tema, desenho da solução, protótipos dos ecrãs, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação, registo inicial e propostas de decisões técnicas. Revisão do Docker Compose, do esquema Prisma e da primeira versão da autenticação, escritos pelo Rodrigo, e do seed, escrito por ele com exemplos e listas dados pela IA. Deu exemplos de sintaxe e indicou algumas linhas de configuração. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, aprovação, eventos internos, WebSockets, webhooks, o recetor de webhooks, gestão de utilizadores, cliente de linha de comandos, páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas, o AsyncAPI e os respetivos testes. Fez revisões e correções do código (incluindo a regra R12 e uma função na página Pedidos pendentes), os testes da interface com as capturas, a revisão da coleção Postman e, a 30 de dezembro, uma revisão com vários agentes de IA |
 | Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do frontend (incluindo tema.css), backend e testes do Postman. |
-| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
+| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css e de ficheiros do frontend, pesquisas de sintaxe e pequenos trechos no código dos recursos. |
 
-O registo detalhado de cada utilização está em [`docs/IA.md`](docs/IA.md).
+**Como o Rodrigo trabalhou com a IA.** O projeto foi feito com o apoio de IA. Na área do Rodrigo, foi ele que disse o que era para fazer (em que contexto e para quê), as decisões técnicas são dele, muitas delas a partir de propostas da IA, e nada entrou sem que entendesse o que estava a ser feito. O Docker Compose, o esquema da base de dados e a primeira versão da autenticação foram escritos por ele e revistos pela IA. Os dados de demonstração foram escritos por ele, com exemplos e listas dados pela IA, e revistos por ela. A partir de 24 de dezembro, a IA gerou grande parte do código e dos testes da sua área, a pedido dele.
 
-> **A completar:** restantes utilizações até à entrega.
+O registo detalhado de cada utilização está em [`docs/IA.md`](docs/IA.md). A conversa do Rodrigo com o Claude está [partilhada para consulta](https://claude.ai/share/a2c3d2c4-bd56-4f10-ab20-f15b10be27b1).

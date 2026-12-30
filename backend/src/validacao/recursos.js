@@ -1,4 +1,5 @@
 const { z } = require("zod");
+const { paginacao } = require("./comum");
 
 const descricao = z
   .string("A descrição tem de ser um texto.")
@@ -36,19 +37,7 @@ const listarSchema = z.object({
     .string()
     .trim()
     .optional(),
-  pagina: z
-    .coerce
-    .number()
-    .int()
-    .min(1, "No mínimo só há uma página")
-    .optional(),
-  limite: z
-    .coerce
-    .number()
-    .int()
-    .min(1, "O limite mínimo é 1.")
-    .max(50, "O limite máximo é 50.")
-    .optional(),
+  ...paginacao,
 });
 
 
