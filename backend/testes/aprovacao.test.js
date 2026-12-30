@@ -99,6 +99,8 @@ describe("Aprovar e rejeitar (R8)", () => {
     const res = await agir(admin, id, "rejeitar", {});
     assert.equal(res.status, 400);
     assert.equal(res.body.erro.detalhes[0].campo, "motivo");
+    // O PostgreSQL não guarda o carácter nulo: tem de dar 400 e não 500.
+    assert.equal((await agir(admin, id, "rejeitar", { motivo: "abcdef\u0000" })).status, 400);
   });
 
   test("R12 um pedido cuja hora já passou não se aprova e é rejeitado sozinho", async () => {

@@ -84,7 +84,7 @@
           "response": []
         },
         {
-          "name": "Recurso de até",
+          "name": "Ocupação do recurso",
           "event": [
             {
               "listen": "test",
@@ -908,15 +908,6 @@
             },
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"url\": \"http://localhost:4000/webhook\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/webhooks",
               "host": [
@@ -955,15 +946,6 @@
             },
             "method": "POST",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"url\": \"http://localhost:4000/webhook\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/webhooks/{{webhookId}}/teste",
               "host": [
@@ -1004,15 +986,6 @@
             },
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"url\": \"http://localhost:4000/webhook\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/webhooks/{{webhookId}}/entregas",
               "host": [
@@ -1053,15 +1026,6 @@
             },
             "method": "DELETE",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"url\": \"http://localhost:4000/webhook\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/webhooks/{{webhookId}}",
               "host": [

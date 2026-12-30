@@ -183,10 +183,13 @@ describe("Ver e listar", () => {
     assert.equal(pagina.body.dados.length, 1);
     assert.equal(pagina.body.total, 3);
     assert.equal((await ver(admin, "?limite=500")).status, 400);
+    const invalida = await ver(admin, "?pagina=abc");
+    assert.equal(invalida.body.erro.detalhes[0].motivo, "A página não é válida.");
   });
 
   test("um id que não é número devolve 400", async () => {
     assert.equal((await ver(ana, "/abc")).status, 400);
+    assert.equal((await ver(ana, "/%E0%A4%A")).status, 400); // endereço que não se consegue ler
   });
 });
 

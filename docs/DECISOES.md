@@ -146,7 +146,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 - **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
 
-**Contexto.** O enunciado proíbe confiar em papéis ou identificadores enviados pelo cliente. Um ADMIN pode mudar o papel de alguém ou desativar uma conta.
+**Contexto.** O enunciado proíbe confiar em papéis ou identificadores enviados pelo cliente. O papel de alguém pode mudar, ou a conta pode ser desativada, com a sessão ainda aberta.
 
 **Decisão.** O middleware `exigirAutenticacao` valida o token e vai buscar o utilizador à base de dados. O papel e o estado `ativo` usados na autorização vêm sempre daí, nunca do token nem do pedido.
 
@@ -212,7 +212,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** Todos os dados recebidos têm de ser validados no backend (formato, obrigatoriedade, limites). Campos inesperados, como `papel` no registo, não podem passar.
 
-**Decisão.** Um esquema Zod por corpo, query e parâmetro, aplicado por um middleware de validação. Os campos não previstos são deitados fora: a rota só usa `req.dadosValidados`, nunca `req.body`. Os erros devolvem o caminho de cada campo em `detalhes`. As regras que dependem da base de dados (sobreposição, limites por papel) ficam nos serviços.
+**Decisão.** Um esquema Zod por corpo e query, aplicado por um middleware de validação; o `:id` do endereço é verificado por `validarId`. Os campos não previstos são deitados fora: a rota só usa `req.dadosValidados`, nunca `req.body`. Os erros devolvem o caminho de cada campo em `detalhes`. As regras que dependem da base de dados (sobreposição, limites por papel) ficam nos serviços.
 
 **Alternativas.**
 - Zod em modo estrito, que recusa o pedido com 400: também seguro, mas um cliente que envie um campo a mais deixava de funcionar sem necessidade. Foi a ideia inicial.
@@ -244,7 +244,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** É preciso manter o histórico de reservas, e um recurso com reservas futuras não pode desaparecer.
 
-**Decisão.** Uma reserva cancelada ou rejeitada fica guardada com o estado, a data e quem decidiu. Um recurso desativa-se (`ativo = false`); só se apaga se não tiver reservas futuras ativas (R9). As relações usam `onDelete: Restrict`.
+**Decisão.** Uma reserva cancelada ou rejeitada fica guardada com o estado, a data e quem decidiu. Um recurso desativa-se (`ativo = false`); só se apaga se não tiver nenhuma reserva associada (R9). As relações usam `onDelete: Restrict`.
 
 **Alternativas.**
 - Apagar em cascata: perde o histórico e quebra a rastreabilidade.
@@ -275,7 +275,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 **Contexto.** O enunciado pede páginas e componentes reutilizáveis, e os dois têm de conseguir explicar a interface.
 
-**Decisão.** Componentes React próprios (`Botao`, `Modal`, `Tabela`, `GrelhaSemanal`...) e um único ficheiro `estilos/tema.css` com as cores, os espaçamentos e as fontes em variáveis CSS.
+**Decisão.** Componentes React próprios (`Botao`, `Modal`, `Tabela`, `GrelhaSemanal`...), as cores em variáveis CSS num único ficheiro, `estilos/tema.css`, e um ficheiro CSS por componente ou página para o resto.
 
 **Alternativas.**
 - Tailwind, MUI ou Bootstrap: mais rápidos para algumas peças, mas acrescentam dependências e convenções que não fazem parte da matéria e são mais difíceis de justificar.
@@ -288,7 +288,7 @@ As entradas D01 a D17 foram propostas no planeamento de 21 de dezembro de 2026, 
 
 - **Data:** 2026-12-21 · **Autor:** Rodrigo Silva · **Revisor:** Guilherme Caçador · **Estado:** Proposta
 
-**Contexto.** A entrega é a 30 de dezembro de 2026, com 7 dias de trabalho efetivo.
+**Contexto.** A entrega é a 30 de dezembro de 2026, e a nossa meta é o dia 29, com 6 dias de trabalho efetivo.
 
 **Decisão.** Ficam de fora: a tabela de auditoria (substituída pelo log do servidor), a página `/admin/webhooks` (as operações existem na API), a restrição `EXCLUDE` no PostgreSQL, a identidade externa no cliente, a integração contínua e o relatório HTML do Newman. Todos os requisitos obrigatórios do enunciado mantêm-se.
 

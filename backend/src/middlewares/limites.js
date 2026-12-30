@@ -28,7 +28,8 @@ const limiteLogin = rateLimit({
   keyGenerator(req) {
     const email = String(req.body?.email).trim().toLowerCase();
     // ipKeyGenerator é a forma pedida pela biblioteca para tratar endereços IPv6.
-    return ipKeyGenerator(req.ip) + email;
+    // O espaço separa as duas partes: sem ele, o IP "…2" e o email "5ana@…" davam a chave do IP "…25".
+    return `${ipKeyGenerator(req.ip)} ${email}`;
   },
 });
 

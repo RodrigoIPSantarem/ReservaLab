@@ -1,0 +1,45 @@
+$ reservalab login --email estudante1@reservalab.local
+Palavra-passe: 
+Olá, Ana Silva. Sessão iniciada como ESTUDANTE.
+(código de saída 0)
+
+$ reservalab recursos --tipo SALA
+ID   NOME                 TIPO  LUGARES  APROVACAO
+---  -------------------  ----  -------  ---------
+534  Laboratório 3.02     SALA  24       sim
+532  Sala 1.05            SALA  30       não
+530  Sala 2.14            SALA  8        não
+531  Sala 2.16            SALA  6        não
+533  Sala de Estudo 0.03  SALA  4        não
+(código de saída 0)
+
+$ reservalab reservar 532 --inicio 2027-01-01T10:00 --fim 2027-01-01T12:00 --pessoas 4 --finalidade "Estudo de grupo"
+Reserva confirmada.
+ID   RECURSO    QUEM       DIA         HORAS        ESTADO
+---  ---------  ---------  ----------  -----------  --------
+811  Sala 1.05  Ana Silva  2027-01-01  10:00-12:00  APROVADA
+(código de saída 0)
+
+$ reservalab disponibilidade 532 --dia 2027-01-01
+Recurso 532, dia 2027-01-01
+HORAS        ESTADO
+-----------  -------
+08:00-10:00  livre
+10:00-12:00  ocupado
+12:00-23:00  livre
+(código de saída 0)
+
+$ reservalab reservar 532 --inicio 2027-01-01T11:00 --fim 2027-01-01T12:00 --pessoas 4 --finalidade "Outro grupo"
+Já existe uma reserva neste horário.
+(código de saída 1)
+
+$ reservalab pendentes
+ID   RECURSO      QUEM       DIA         HORAS        ESTADO
+---  -----------  ---------  ----------  -----------  --------
+804  Projetor 02  Ana Silva  2026-12-29  10:00-12:00  PENDENTE
+(código de saída 0)
+
+$ reservalab minhas
+Não foi possível contactar a API em http://localhost:3000/api/v1. Confirme que está a correr.
+(código de saída 2)
+

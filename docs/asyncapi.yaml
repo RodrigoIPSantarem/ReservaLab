@@ -138,8 +138,10 @@ operations:
     action: send
     channel:
       $ref: "#/channels/tempoReal"
-    summary: O técnico aprovou ou rejeitou uma reserva
-    description: Vai só para o dono da reserva, em todas as ligações em que se autenticou.
+    summary: Uma reserva pendente foi aprovada ou rejeitada
+    description: |
+      Decide o técnico, ou a própria API quando a hora do pedido passa sem decisão (regra R12).
+      Vai só para o dono da reserva, em todas as ligações em que se autenticou.
     messages:
       - $ref: "#/channels/tempoReal/messages/reservaDecidida"
 

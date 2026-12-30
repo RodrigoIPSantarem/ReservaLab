@@ -20,6 +20,11 @@ function validar(esquema, origem = "body") {
       throw new ErroApp(400, "VALIDACAO", "Os dados enviados são inválidos.", detalhes);
     }
 
+    // O PostgreSQL não guarda o carácter nulo: sem esta verificação o pedido dava 500.
+    if (Object.values(resultado.data).some((valor) => typeof valor === "string" && valor.includes("\0"))) {
+      throw new ErroApp(400, "VALIDACAO", "Os dados enviados são inválidos.");
+    }
+
     // As rotas usam estes dados, já limpos, e nunca o req.body.
     req.dadosValidados = resultado.data;
     next();

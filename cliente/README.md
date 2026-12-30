@@ -40,7 +40,12 @@ As horas são sempre as de Lisboa. As consultas e o `reservar` aceitam `--json`,
 | `RESERVALAB_API_URL` | `http://localhost:3000/api/v1` |
 | `RESERVALAB_WS_URL` | `ws://localhost:3000/ws` |
 
-Para usar a API de outro computador, em PowerShell: `$env:RESERVALAB_API_URL = "http://192.168.1.20:3000/api/v1"`.
+Para usar a API de outro computador, definem-se as duas variáveis. A segunda é a do comando `ouvir`. Em PowerShell:
+
+```text
+$env:RESERVALAB_API_URL = "http://192.168.1.20:3000/api/v1"
+$env:RESERVALAB_WS_URL = "ws://192.168.1.20:3000/ws"
+```
 
 O token fica em `.reservalab.json`, na pasta pessoal do utilizador, e deixa de funcionar ao fim de 30 minutos.
 

@@ -54,6 +54,9 @@ describe("Recursos", () => {
     assert.equal(res4.status, 204);
     assert.equal(res5.status, 200);
     assert.equal(res5.body.total, 0);
+    // O % é texto e não um curinga: nenhum nome o tem, por isso não encontra nada.
+    const res6 = await api.get("/api/v1/recursos").query({ pesquisa: "%" });
+    assert.equal(res6.body.total, 0);
   });
 
   test("T19 (parte 2) nome duplicado devolve 409", async () => {
@@ -61,6 +64,8 @@ describe("Recursos", () => {
 
     assert.equal(res.status, 409);
     assert.equal(res.body.erro.codigo, "CONFLITO");
+    // O _ é texto e não um curinga: este nome não é repetido.
+    assert.equal((await criar(admin, { nome: "Portátil_07", tipo: "EQUIPAMENTO" })).status, 201);
   });
 
   test("T19 (parte 3) nome duplicado devolve 409", async () => {
@@ -83,5 +88,8 @@ describe("Recursos", () => {
 
     assert.equal(res.status, 409);
     assert.equal(res.body.erro.codigo, "RECURSO_COM_RESERVAS");
+    // Uma reserva cancelada também impede: o histórico não se perde.
+    await prisma.reserva.updateMany({ data: { estado: "CANCELADA" } });
+    assert.equal((await apagar(admin, laboratorio.id)).status, 409);
   });
 });

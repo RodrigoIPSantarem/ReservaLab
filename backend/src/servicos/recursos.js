@@ -7,7 +7,7 @@ async function nomeRepetido(id, nome) {
   const orecurso = await prisma.recurso.findFirst({
     where: {
       nome: {
-        equals: nome.trim(),
+        equals: literal(nome.trim()),
         mode: 'insensitive' //O mesmo que o .toLowerCase()
       },
       NOT: {
@@ -30,7 +30,7 @@ function validarCapacidade(tipo, capacidade) {
 async function listar({tipo, pesquisa, pagina=1, limite=20}) {
   const where={};
   if (tipo) where.tipo=tipo;
-  if (pesquisa) where.nome = { contains: pesquisa.trim(), mode: "insensitive" };
+  if (pesquisa) where.nome = { contains: literal(pesquisa.trim()), mode: "insensitive" };
   const dados = await prisma.recurso.findMany({ where, skip: (pagina - 1) * limite, take: limite, orderBy: { nome: "asc" } });
   const total = await prisma.recurso.count({ where });
   return { dados, pagina, limite, total }
@@ -102,4 +102,10 @@ async function remover(id) {
     throw erro;
   }
 }
+// Na comparação sem distinguir maiúsculas, o Prisma usa o ILIKE, onde % e _ são curingas.
+// A barra antes deles faz com que sejam procurados como texto.
+function literal(texto) {
+  return texto.replace(/[\\%_]/g, "\\$&");
+}
+
 module.exports={ listar, encontrar, criar, atualizar, remover }

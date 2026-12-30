@@ -303,7 +303,7 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 
 - **Finalidade:** revisão do código
 - **O que foi pedido:**  Revisão do código da página pedidos pendentes.
-- **O que foi aproveitado:** Parte das reviões.
+- **O que foi aproveitado:** Parte das revisões.
 - **Onde:** frontend/src/paginas/PedidosPendentes.
 - **Código gerado pela IA:** nenhum, apenas revisões.
 
@@ -315,6 +315,14 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** `backend/src/` (`servicos/reservas.js`, `servicos/webhooks.js`, `servidor.js`, `middlewares/validacao.js`, `validacao/`), `backend/testes/aprovacao.test.js`, `ferramentas/recetor-webhook/recetor.js`, `frontend/src/hooks/useWebSocket.js`, `frontend/src/paginas/Recurso.jsx`, `frontend/src/paginas/PedidosPendentes.jsx`, `docs/openapi.yaml` e `README.md`.
 - **Código gerado pela IA:** sim, na totalidade. Na página do Guilherme, só a função `atualizarLista`.
 
+### 2026-12-27 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** testes da interface e evidências.
+- **O que foi pedido:** fazer a lista de testes da interface e as capturas de ecrã.
+- **O que foi aproveitado:** a lista de 21 verificações, as capturas e as saídas do recetor e do cliente. Foram obtidas no ambiente da IA, com o código do projeto e os dados de demonstração. De 28 a 30 de dezembro, o Rodrigo repetiu os testes à mão e substituiu as capturas, exceto a 09; a IA ligou-as ao documento e cortou a barra do browser na 04.
+- **Onde:** `docs/testes-interface.md`, `docs/evidencias/` e `README.md`.
+- **Código gerado pela IA:** sim, a lista na totalidade. O guião que executou os passos não faz parte do projeto.
+
 ### 2026-12-28 — Guilherme Caçador — Grok Bot
 
 - **Finalidade:** criação de testes
@@ -323,12 +331,42 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 - **Onde:** postman/ReservaLab.postman_collection.json
 - **Código gerado pela IA:** apenas pequenas linhas de sintaxe dos scripts Post-response (pm.test e pm.collectionVariables.set).
 
-## Resumo para a declaração do README
+### 2026-12-28 — Rodrigo Silva — Claude (Anthropic)
 
-Atualizar no fim, a partir das entradas acima.
+- **Finalidade:** revisão e correção de testes (coleção Postman).
+- **O que foi pedido:** rever a coleção Postman feita pelo Guilherme.
+- **O que foi aproveitado:** a correção do ficheiro, que tinha JSON inválido e não tinha o corpo do pedido "Conflito de reserva".
+- **Onde:** `postman/ReservaLab.postman_collection.json`.
+- **Código gerado pela IA:** sim, as correções ao ficheiro.
+
+### 2026-12-29 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** documentação (vídeo de demonstração).
+- **O que foi pedido:** rever o guião do vídeo escrito pelo Rodrigo e preparar um documento com as falas do Guilherme.
+- **O que foi aproveitado:** a revisão do guião e o documento com as falas.
+- **Onde:** documentos do vídeo, que não fazem parte do repositório.
+- **Código gerado pela IA:** não.
+
+### 2026-12-30 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** revisão e correção de código, testes e documentação.
+- **O que foi pedido:** uma revisão do projeto com vários agentes de IA (quatro, um por área, e um revisor), com autorização para corrigir erros, sem publicar nada no GitHub.
+- **O que foi aproveitado:** correções propostas pela IA, para o Rodrigo rever antes de publicar.
+- **Onde:** `backend/src/` (`middlewares/erros.js`, `middlewares/limites.js`, `middlewares/validacao.js`, `rotas/saude.js`, `servicos/recursos.js`, `servicos/reservas.js`, `validacao/comum.js`, `validacao/recursos.js`), `backend/testes/` (`aprovacao.test.js`, `recursos.test.js`, `reservas.test.js`), `frontend/index.html`, `frontend/src/estilos/` (`etiquetaestado.css`, `modal.css`), `frontend/src/paginas/` (`GestaoRecurso.jsx`, `Index.jsx`, `PedidosPendentes.jsx`, `Recurso.jsx`), `cliente/` (`README.md`, `src/comandos.js`, `testes/cliente.test.js`), `docs/openapi.yaml`, `docs/asyncapi.yaml`, `postman/ReservaLab.postman_collection.json`, `README.md`, `docs/DECISOES.md`, `docs/IA.md`, `docs/PLANO.md` e `docs/testes-interface.md`.
+- **Código gerado pela IA:** sim, nas correções propostas.
+
+### 2026-12-30 — Rodrigo Silva — Claude (Anthropic)
+
+- **Finalidade:** vídeo de demonstração.
+- **O que foi pedido:** montar o vídeo a partir dos áudios gravados pelo Rodrigo e pelo Guilherme.
+- **O que foi aproveitado:** o vídeo montado pela IA, com gravações do ecrã da aplicação feitas por código. Os áudios foram cortados, limpos e juntos, e algumas palavras mal ditas foram trocadas por outras gravações da mesma pessoa, sem gerar vozes.
+- **Onde:** vídeo da demonstração, que não faz parte do repositório.
+- **Código gerado pela IA:** sim, o que grava o ecrã e monta o vídeo; não faz parte do repositório.
+
+## Resumo para a declaração do README
 
 | Ferramenta | Quem | Finalidades | Contributos relevantes |
 | --- | --- | --- | --- |
-| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão e geração de código, testes, documentação | Tema, desenho da solução, protótipos visuais da interface, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação e registo inicial das decisões técnicas. Revisão do Docker Compose, do esquema Prisma e do seed, escritos por nós. Deu exemplos de sintaxe com outros temas e indicou algumas linhas de configuração, assinaladas nas entradas. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, gestão de utilizadores, cliente de linha de comandos, páginas de sessão e de reservas, documentos OpenAPI e AsyncAPI, aprovação de reservas, eventos internos, WebSockets, webhooks e testes automáticos |
-| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do tema.css. |
-| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css. |
+| Claude (Anthropic) | Rodrigo Silva | Planeamento, explicação de conceitos, depuração de erros, revisão, documentação, geração de código e de testes, vídeo de demonstração | Tema, desenho da solução, protótipos dos ecrãs, divisão do trabalho, plano diário, organização do Docker em equipa, estrutura da documentação, registo inicial e propostas de decisões técnicas. Revisão do Docker Compose, do esquema Prisma e da primeira versão da autenticação, escritos pelo Rodrigo, e do seed, escrito por ele com exemplos e listas dados pela IA. Deu exemplos de sintaxe e indicou algumas linhas de configuração. A partir de 24 de dezembro gerou código: correções da autenticação, reservas, aprovação, eventos internos, WebSockets, webhooks, o recetor de webhooks, gestão de utilizadores, cliente de linha de comandos, páginas de sessão, de reservas e de utilizadores, o OpenAPI dessas rotas, o AsyncAPI e os respetivos testes. Fez revisões e correções do código (incluindo a regra R12 e uma função na página Pedidos pendentes), os testes da interface com as capturas, a revisão da coleção Postman e do guião do vídeo, a montagem do vídeo de demonstração e, a 30 de dezembro, uma revisão com vários agentes de IA |
+| Grok Bot | Guilherme Caçador | Suporte | Ajuda no código e no desenvolvimento do frontend (incluindo tema.css), backend e testes do Postman. |
+| Google (baseado no Gemini) | Guilherme Caçador | Suporte | Ajuda no desenvolvimento do tema.css e de ficheiros do frontend, pesquisas de sintaxe e pequenos trechos no código dos recursos. |

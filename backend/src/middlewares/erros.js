@@ -57,6 +57,11 @@ function tratarErros(erro, req, res, next) {
     );
   }
 
+  // O Express também recusa endereços, charsets e compressões inválidos. A culpa é do pedido.
+  if (erro.status >= 400 && erro.status < 500) {
+    return responderErro(res, erro.status, "VALIDACAO", "O pedido não é válido.");
+  }
+
   // Regista o erro completo no servidor, mas não revela detalhes ao cliente.
   console.error(erro);
   return responderErro(res, 500, "ERRO_INTERNO", "Ocorreu um erro interno.");

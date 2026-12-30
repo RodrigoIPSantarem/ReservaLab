@@ -132,7 +132,8 @@ paths:
     get:
       tags: [Saúde]
       summary: Devolve o estado da base de dados.
-      description: Devolve se a base de dados está disponível ou abaixo.
+      description: Diz se a API consegue falar com a base de dados.
+      operationId: verSaude
       security: []
       responses:
         "200":
@@ -142,14 +143,22 @@ paths:
               schema:
                 type: object
                 required: [estado]
+                properties:
+                  estado:
+                    type: string
+                    enum: [ok]
                 example: { "estado": "ok" }
         "503":
-          description: A base de dados está abaixo.
+          description: A base de dados está indisponível.
           content:
             application/json:
               schema:
                 type: object
                 required: [estado]
+                properties:
+                  estado:
+                    type: string
+                    enum: [down]
                 example: { "estado": "down" }
 
   # ---------- Recursos ----------
@@ -307,7 +316,9 @@ paths:
         "404":
           $ref: "#/components/responses/NaoEncontrado"
         "409":
-          description: O recurso ainda tem reservas futuras (RECURSO_COM_RESERVAS)
+          description: |
+            O recurso tem reservas associadas, mesmo que passadas, canceladas ou rejeitadas
+            (RECURSO_COM_RESERVAS). Nesse caso só se pode desativar.
           content:
             application/json:
               schema:
@@ -972,6 +983,8 @@ components:
       properties:
         nome:
           type: string
+          minLength: 3
+          maxLength: 100
           example: Computador 08
         tipo:
           type: string
@@ -979,6 +992,7 @@ components:
           example: EQUIPAMENTO
         descricao:
           type: string
+          maxLength: 500
           nullable: true
           example: "Um computador."
         localizacao:
@@ -987,6 +1001,9 @@ components:
           example: null
         capacidade:
           type: integer
+          minimum: 1
+          maximum: 200
+          description: Obrigatória nas salas. Nos equipamentos não se envia, ou vai a null.
           nullable: true
           example: null
         requerAprovacao:
@@ -998,12 +1015,17 @@ components:
 
     RecursoAtualizacao:
       type: object
+      description: Pelo menos um dos campos abaixo. O tipo não se altera.
+      minProperties: 1
       properties:
         nome:
           type: string
+          minLength: 3
+          maxLength: 100
           example: Computador 08
         descricao:
           type: string
+          maxLength: 500
           nullable: true
           example: "Um computador."
         localizacao:
@@ -1012,6 +1034,9 @@ components:
           example: null
         capacidade:
           type: integer
+          minimum: 1
+          maximum: 200
+          description: Numa sala não pode ir a null. Num equipamento não se envia, ou vai a null.
           nullable: true
           example: null
         requerAprovacao:
@@ -1023,7 +1048,7 @@ components:
 
     Recurso:
       type: object
-      required: [id, nome, tipo, descricao, localizacao, capacidade, requerAprovacao, ativo]
+      required: [id, nome, tipo, descricao, localizacao, capacidade, requerAprovacao, ativo, criadoEm, atualizadoEm]
       properties:
         id:
           type: integer
@@ -1053,6 +1078,12 @@ components:
         ativo:
           type: boolean
           example: true
+        criadoEm:
+          type: string
+          format: date-time
+        atualizadoEm:
+          type: string
+          format: date-time
 
     ReservaEntrada:
       type: object

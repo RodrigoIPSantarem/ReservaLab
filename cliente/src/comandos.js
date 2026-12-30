@@ -27,7 +27,13 @@ function exigir(opcoes, ...nomes) {
 // Lê uma data e hora de Lisboa e devolve-a em UTC, como a API pede.
 function lerDataHora(texto, opcao) {
   const data = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(texto) ? deLisboa(texto) : null;
-  if (!data || isNaN(data)) throw erroDeUso(`--${opcao} tem de ser como 2026-12-28T10:30.`);
+  // O JavaScript aceita 30 de fevereiro e passa-o para março. Por isso converte-se a data
+  // de volta para Lisboa e confirma-se que é a que a pessoa escreveu.
+  const valida = data && !isNaN(data) && `${emLisboa(data).dia}T${emLisboa(data).hora}` === texto;
+  if (!valida) {
+    const exemplo = opcao === "dia" ? "2026-12-28" : "2026-12-28T10:30";
+    throw erroDeUso(`--${opcao} tem de ser como ${exemplo}.`);
+  }
   return data.toISOString();
 }
 

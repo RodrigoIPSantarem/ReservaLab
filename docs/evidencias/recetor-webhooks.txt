@@ -1,0 +1,23 @@
+$ node recetor.js --segredo (escondido) --falhar 2
+Recetor à escuta em http://localhost:4000/webhook
+A FALHAR   ping (8560ca92-61fc-4636-9201-c128134d4c8a): respondi 500 de propósito
+A FALHAR   ping (8560ca92-61fc-4636-9201-c128134d4c8a): respondi 500 de propósito
+RECEBIDO   ping (8560ca92-61fc-4636-9201-c128134d4c8a): assinatura válida
+{ mensagem: 'Teste do ReservaLab' }
+RECEBIDO   reserva.aprovada (bfc43573-1735-4c56-8499-d33c917112f1): assinatura válida
+{
+  id: 805,
+  recursoId: 534,
+  utilizadorId: 491,
+  inicio: '2026-12-29T14:00:00.000Z',
+  fim: '2026-12-29T17:00:00.000Z',
+  estado: 'APROVADA',
+  motivoRejeicao: null
+}
+RECUSADO   assinatura inválida
+
+Registo das tentativas em GET /webhooks/{id}/entregas (evento, tentativa, código HTTP, sucesso):
+ping                1  500  false
+ping                2  500  false
+ping                3  200  true
+reserva.aprovada    1  200  true

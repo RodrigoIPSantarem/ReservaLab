@@ -1,4 +1,4 @@
-// Regras das reservas (R1 a R8, R10 e R11 do README).
+// Regras das reservas (R1 a R8 e R10 a R12 do README).
 // Não conhece o Express: recebe dados e devolve dados, ou lança um ErroApp.
 const { setTimeout: esperar } = require("node:timers/promises");
 const prisma = require("../db/prisma");
