@@ -11,16 +11,6 @@ Datasource "db": PostgreSQL database "reservalab_teste", schema "public" at "127
 2 migrations found in prisma/migrations
 
 
-┌─────────────────────────────────────────────────────────┐
-│  Update available 6.19.3 -> 8.0.1                       │
-│                                                         │
-│  This is a major update - please follow the guide at    │
-│  https://pris.ly/d/major-version-upgrade                │
-│                                                         │
-│  Run the following to update                            │
-│    npm i --save-dev prisma@latest                       │
-│    npm i @prisma/client@latest                          │
-└─────────────────────────────────────────────────────────┘
 No pending migrations to apply.
 
 > backend@1.0.0 test
