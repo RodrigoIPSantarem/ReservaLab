@@ -319,7 +319,7 @@ Não usamos utilizações triviais (por exemplo, corrigir um erro ortográfico) 
 
 - **Finalidade:** testes da interface e evidências.
 - **O que foi pedido:** fazer a lista de testes da interface e as capturas de ecrã.
-- **O que foi aproveitado:** a lista de 21 verificações, as capturas e as saídas do recetor e do cliente. Foram obtidas no ambiente da IA, com o código do projeto e os dados de demonstração. De 28 a 30 de dezembro, o Rodrigo repetiu os testes à mão e substituiu as capturas, exceto a 09; a IA ligou-as ao documento e cortou a barra do browser na 04.
+- **O que foi aproveitado:** a lista de 21 verificações, as capturas e as saídas do recetor e do cliente. Foram obtidas no ambiente da IA, com o código do projeto e os dados de demonstração. De 28 a 30 de dezembro, o Rodrigo repetiu os testes à mão e substituiu as capturas, exceto a 09; a IA ligou-as ao documento.
 - **Onde:** `docs/testes-interface.md`, `docs/evidencias/` e `README.md`.
 - **Código gerado pela IA:** sim, a lista na totalidade. O guião que executou os passos não faz parte do projeto.
 

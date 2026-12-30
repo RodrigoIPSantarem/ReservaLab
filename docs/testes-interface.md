@@ -15,7 +15,7 @@ Lista de verificação do site: o que se faz, o que tem de acontecer e a captura
 | I01 | Abrir o Catálogo, filtrar por tipo e pesquisar "labor" | O filtro esconde os outros tipos; a pesquisa mostra só o Laboratório 3.02 | [01](evidencias/interface/01-catalogo-v3.png) |
 | I02 | Pesquisar "zzz" | Aparece "Nenhum recurso encontrado." | [02](evidencias/interface/02-vazio-v3.png) |
 | I03 | Abrir o Catálogo com a ligação lenta | Aparece "A carregar..." até chegarem os dados | [03](evidencias/interface/03-carregar-v3.png) |
-| I04 | Desligar a API e abrir o Catálogo; ligar a API e carregar em "Tentar de novo" | Mostra o erro; depois mostra os recursos sem recarregar a página | [04](evidencias/interface/04-erro-v4.jpg) |
+| I04 | Desligar a API e abrir o Catálogo; ligar a API e carregar em "Tentar de novo" | Mostra o erro; depois mostra os recursos sem recarregar a página | [04](evidencias/interface/04-errov2.png) |
 | I21 | Abrir um endereço que não existe | Página 404 com ligação para o início | [22](evidencias/interface/22-404v2.png) |
 
 ## Contas e permissões
